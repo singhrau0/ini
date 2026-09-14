@@ -1,6 +1,9 @@
 import Hero from '../components/home/Hero'
 import {
+  SecurityStrip,
   Positioning,
+  Proof,
+  Ladder,
   Capabilities,
   Architecture,
   Flagship,
@@ -21,11 +24,14 @@ export default function Home() {
     <>
       <Seo jsonLd={organizationLd} />
       <Hero />
+      <SecurityStrip />
       <Positioning />
+      <Proof />
       <Capabilities />
       <Architecture />
       <Flagship />
       <Process />
+      <Ladder />
       <Deployment />
       <Industries />
       <Stats />

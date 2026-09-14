@@ -2,12 +2,15 @@ import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Reveal, Eyebrow, SectionHead, Button, Arrow, Tag } from '../ui/Primitives'
 import ControlPlane from './ControlPlane'
-import { solutions, deployments, process } from '../../data/solutions'
+import BoundaryDiagram from '../security/BoundaryDiagram'
+import SectorIcon from '../ui/SectorIcon'
+import { solutions, deployments, process, ladder } from '../../data/solutions'
 import { industries } from '../../data/industries'
 import { products } from '../../data/products'
 import { insights } from '../../data/insights'
 import { faqGroups } from '../../data/faq'
 import { stats } from '../../data/site'
+import { caseStudies, shippedProof } from '../../data/proof'
 
 /* ------------------------------------------------------- The problem we solve */
 
@@ -22,7 +25,7 @@ export function Positioning() {
   ]
 
   return (
-    <section className="relative bg-white">
+    <section className="relative bg-canvas">
       <div className="wrap py-24 md:py-32">
         <div className="grid gap-14 lg:grid-cols-[1fr_1.15fr] lg:gap-20">
           <Reveal>
@@ -322,6 +325,9 @@ export function Industries() {
             {industries.map((ind, i) => (
               <Reveal key={ind.name} delay={(i % 2) * 0.06} className="bg-white">
                 <div className="group h-full p-6 transition-colors duration-300 hover:bg-cobalt-50">
+                  <span className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-ink/[.09] bg-canvas text-ink-60 transition-colors duration-300 group-hover:border-cobalt/30 group-hover:bg-white group-hover:text-cobalt">
+                    <SectorIcon name={ind.icon} className="h-[22px] w-[22px]" />
+                  </span>
                   <h3 className="font-display text-[16px] font-medium tracking-tighter2 text-ink">{ind.name}</h3>
                   <p className="mt-2.5 font-mono text-2xs uppercase tracking-[.1em] text-cobalt">{ind.workflow}</p>
                   <p className="mt-3.5 text-[13px] leading-relaxed text-ink-60">{ind.detail}</p>
@@ -491,6 +497,255 @@ export function InsightsStrip() {
             </Reveal>
           ))}
         </div>
+      </div>
+    </section>
+  )
+}
+
+/* ------------------------------------------------------------------ Proof */
+
+/** Real delivered work, high on the page. Sourced from src/data/proof.js —
+    see the rules at the top of that file before adding anything here. */
+export function Proof() {
+  const cs = caseStudies[0]
+  if (!cs) return null
+
+  return (
+    <section className="relative overflow-hidden bg-ink text-white">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-[.06]"
+        style={{
+          backgroundImage:
+            'linear-gradient(rgba(255,255,255,.6) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.6) 1px,transparent 1px)',
+          backgroundSize: '80px 80px',
+        }}
+      />
+      <div className="pointer-events-none absolute right-[-12%] top-[-30%] h-[560px] w-[560px] rounded-full bg-cobalt/25 blur-[140px]" />
+      <div className="pointer-events-none absolute left-[-10%] bottom-[-35%] h-[420px] w-[420px] rounded-full bg-cobalt/15 blur-[130px]" />
+
+      <div className="wrap relative py-24 md:py-32">
+        <Reveal>
+          <SectionHead
+            tone="dark"
+            eyebrow="Proof"
+            title={<>Not a deck. <span className="em-serif text-white/55">A deployment.</span></>}
+            sub="The most recent one, anonymised to sector at the client’s preference."
+          />
+        </Reveal>
+
+        <div className="mt-16 grid gap-10 lg:grid-cols-[1.1fr_.9fr] lg:gap-16">
+          <Reveal>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Tag tone="dark">{cs.sector}</Tag>
+              <Tag tone="dark">{cs.tag}</Tag>
+            </div>
+
+            <h3 className="display mt-7 text-[clamp(1.75rem,2.6vw+.9rem,2.75rem)] text-white">
+              {cs.headline}
+            </h3>
+
+            <p className="mt-7 max-w-xl text-[16px] leading-relaxed text-white/60">{cs.challenge}</p>
+
+            <ul className="mt-9 space-y-3.5">
+              {cs.highlights.map((h) => (
+                <li key={h} className="flex gap-3.5 text-[14.5px] leading-relaxed text-white/70">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden className="mt-[5px] h-3.5 w-3.5 shrink-0 text-cobalt-400">
+                    <path d="M3 8.5 6.2 11.7 13 4.9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  {h}
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-10 flex flex-wrap gap-3">
+              <Button to={`/portfolio/${cs.slug}`} variant="light" size="md">
+                Read the case study <Arrow />
+              </Button>
+              <Button to="/portfolio" variant="onDark" size="md">
+                All work
+              </Button>
+            </div>
+          </Reveal>
+
+          <div className="space-y-6">
+            <Reveal delay={0.08}>
+              <div className="grid gap-px overflow-hidden rounded-2xl border border-white/12 bg-white/10 sm:grid-cols-3 lg:grid-cols-1">
+                {cs.outcomes.map((o) => (
+                  <div key={o.label} className="bg-ink p-6 transition-colors duration-300 hover:bg-white/[.04]">
+                    <div className="display text-[clamp(1.75rem,2vw+1rem,2.25rem)] text-white">{o.metric}</div>
+                    <div className="mt-2 text-[13px] leading-snug text-white/45">{o.label}</div>
+                  </div>
+                ))}
+              </div>
+            </Reveal>
+
+            <Reveal delay={0.12}>
+              <div className="rounded-2xl border border-white/12 p-6">
+                <div className="eyebrow !text-white/40">Also shipped and running</div>
+                <ul className="mt-5 space-y-3">
+                  {shippedProof.map((s) => (
+                    <li key={s.name}>
+                      <Link
+                        to={s.to}
+                        className="group flex items-baseline justify-between gap-4 border-b border-white/[.07] pb-3 last:border-0 last:pb-0"
+                      >
+                        <span className="text-[14.5px] font-medium tracking-[-.01em] text-white/85 transition-colors group-hover:text-white">
+                          {s.name}
+                        </span>
+                        <span className="text-right text-[12.5px] leading-snug text-white/40">{s.what}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* --------------------------------------------------------- Commercial ladder */
+
+/** The Discovery → Operate path, visible so a visitor self-qualifies before
+    they ever get on a call. Data lives in src/data/solutions.js. */
+export function Ladder() {
+  return (
+    <section className="relative bg-canvas">
+      <div className="wrap py-24 md:py-32">
+        <Reveal>
+          <SectionHead
+            eyebrow="How we engage"
+            title={<>Start small. <span className="em-serif text-ink-40">Escalate only if it works.</span></>}
+            sub="Six steps, each one a decision point you control. Nobody is asked to commit to a platform before a single workflow has proven it can be approved."
+          />
+        </Reveal>
+
+        <div className="mt-16">
+          {/* Progress rail */}
+          <div aria-hidden className="relative mb-10 hidden h-px bg-ink/[.1] lg:block">
+            <div className="absolute inset-y-0 left-0 w-1/6 bg-cobalt" />
+            {ladder.map((_, i) => (
+              <span
+                key={i}
+                className={`absolute top-1/2 h-2 w-2 -translate-y-1/2 rounded-full ${
+                  i === 0 ? 'bg-cobalt' : 'bg-ink/15'
+                }`}
+                style={{ left: `calc(${(i / (ladder.length - 1)) * 100}% - 4px)` }}
+              />
+            ))}
+          </div>
+
+          <ol className="grid gap-px overflow-hidden rounded-2xl border border-ink/[.09] bg-ink/[.09] sm:grid-cols-2 lg:grid-cols-6">
+            {ladder.map((l, i) => (
+              <Reveal key={l.stage} delay={i * 0.05} className="bg-white">
+                <li className="group relative flex h-full flex-col p-6 transition-colors duration-300 hover:bg-cobalt-50">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-2xs tracking-[.14em] text-cobalt">0{i + 1}</span>
+                    {i === 0 && <Tag tone="accent">Free</Tag>}
+                  </div>
+
+                  <h3 className="mt-5 font-display text-[17px] font-medium tracking-tighter2 text-ink">
+                    {l.stage}
+                  </h3>
+                  <p className="mt-2 text-[13px] font-medium leading-snug text-ink-80">{l.offer}</p>
+                  <p className="mt-3 text-[12.5px] leading-relaxed text-ink-60">{l.detail}</p>
+
+                  <div className="mt-auto pt-6">
+                    <span className="font-mono text-2xs uppercase tracking-[.12em] text-ink-40">
+                      {l.price}
+                    </span>
+                  </div>
+                </li>
+              </Reveal>
+            ))}
+          </ol>
+        </div>
+
+        <Reveal delay={0.1}>
+          <div className="mt-10 flex flex-col items-start justify-between gap-6 rounded-2xl border border-ink/[.09] bg-white p-8 sm:flex-row sm:items-center">
+            <div>
+              <h3 className="font-display text-[19px] font-medium tracking-tighter2">
+                Step one costs nothing and takes thirty minutes.
+              </h3>
+              <p className="mt-2 max-w-xl text-[14.5px] leading-relaxed text-ink-60">
+                One blocked workflow, mapped end to end. You leave with the
+                architecture and the approval path whether or not you work with us.
+              </p>
+            </div>
+            <Button to="/book" size="md" className="shrink-0">
+              Book the review <Arrow />
+            </Button>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  )
+}
+
+/* --------------------------------------------------------------- Security */
+
+/** Sits directly below the hero: a CISO reading this site should hit the data
+    boundary before the marketing. The diagram is the same one on /security. */
+export function SecurityStrip() {
+  const pills = [
+    { t: 'Permission-aware retrieval', d: 'Inherits the ACLs your documents already carry' },
+    { t: 'Controlled egress', d: 'You can enumerate every place a prompt can go' },
+    { t: 'Per-query audit trail', d: 'Who asked, which model, which documents' },
+    { t: 'No training on your data', d: 'Never used to train a model for anyone else' },
+  ]
+
+  return (
+    <section className="relative bg-white">
+      <div className="wrap py-24 md:py-32">
+        <div className="grid gap-10 lg:grid-cols-[1fr_.9fr] lg:items-end lg:gap-16">
+          <Reveal>
+            <Eyebrow>Security first</Eyebrow>
+            <h2 className="display mt-5 text-[clamp(1.9rem,3.2vw+.8rem,3.25rem)]">
+              Your data never leaves{' '}
+              <span className="em-serif text-ink-40">the boundary you approved.</span>
+            </h2>
+            <p className="lede mt-7 max-w-xl">
+              The question that stops enterprise AI is not whether the model is
+              good. It is where the data goes, who can see what came back, and
+              whether you can prove it afterwards. So that is what we design first.
+            </p>
+          </Reveal>
+
+          <Reveal delay={0.06}>
+            <dl className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
+              {pills.map((p) => (
+                <div key={p.t} className="border-t border-ink/[.09] pt-4">
+                  <dt className="flex items-start gap-2.5 text-[14px] font-medium tracking-[-.015em] text-ink">
+                    <svg viewBox="0 0 16 16" fill="none" aria-hidden className="mt-[3px] h-3.5 w-3.5 shrink-0 text-cobalt">
+                      <path d="M3 8.5 6.2 11.7 13 4.9" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    {p.t}
+                  </dt>
+                  <dd className="mt-1.5 pl-6 text-[12.5px] leading-relaxed text-ink-60">{p.d}</dd>
+                </div>
+              ))}
+            </dl>
+          </Reveal>
+        </div>
+
+        {/* Full width: the diagram needs the room to read properly. */}
+        <Reveal delay={0.1}>
+          <BoundaryDiagram className="mt-14" />
+        </Reveal>
+
+        <Reveal delay={0.14}>
+          <div className="mt-10 flex flex-wrap gap-3">
+            <Button to="/security" size="md">
+              How we secure this <Arrow />
+            </Button>
+            <Button to="/book" variant="outline" size="md">
+              Book a review
+            </Button>
+          </div>
+        </Reveal>
       </div>
     </section>
   )

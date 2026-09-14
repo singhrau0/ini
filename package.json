@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node ./scripts/postbuild.mjs",
+    "build": "vite build && vite build --ssr src/entry-prerender.jsx --outDir dist-ssr --logLevel warn && node ./scripts/postbuild.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

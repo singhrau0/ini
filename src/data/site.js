@@ -1,3 +1,9 @@
+/* ↓ Live scheduling. Cal.com is connected to Aman's Google Calendar, so a
+   visitor picking a slot gets the calendar invite and the video link issued by
+   Cal.com immediately — no manual confirmation step on our side.
+   Change this one line to move the booking elsewhere. */
+const BOOKING_URL = 'https://cal.com/amaninikola/30min'
+
 export const site = {
   name: 'iNikola',
   legalName: 'iNikola Technologies',
@@ -13,10 +19,53 @@ export const site = {
   maps: 'https://maps.app.goo.gl/joPCHKuJnSJF9kez7',
   linkedin: 'https://www.linkedin.com/company/inikola',
   founded: '2024',
-  /* Booking: set VITE_BOOKING_URL to a Cal.com / Calendly link to enable the
-     embedded scheduler. Without it, /book renders the lead form in demo mode. */
-  bookingUrl: import.meta.env?.VITE_BOOKING_URL || '',
+  /* Booking.
+     Paste your Cal.com or Calendly event link here — that is all that is
+     needed. /book then embeds the live scheduler, the visitor picks a slot,
+     and Cal/Calendly issues the Google Meet link and the calendar invite to
+     both sides (connect your Google Calendar once, inside their dashboard).
+     Every "Book a demo" CTA on the site already points at /book.
+
+     Examples:
+       https://cal.com/inikola/30min
+       https://calendly.com/inikola/30min
+
+     VITE_BOOKING_URL still overrides this, so staging and production can
+     differ without a code change. Leave both blank and /book falls back to
+     the request form, which also works. */
+  bookingUrl: import.meta.env?.VITE_BOOKING_URL || BOOKING_URL,
   brochure: '/brochures/iNikola_Enterprise_AI_Brochure.pdf',
+
+  /* Statutory identifiers shown in the footer and on /security.
+     Each renders ONLY when non-empty, so the footer never displays an empty
+     label. Paste the real values here — they are standard trust signals in
+     Indian B2B and conspicuous by their absence on a governance vendor. */
+  legal: {
+    cin: '',
+    gst: '',
+    registeredAddress: '',
+  },
+
+  /* Our own compliance posture, surfaced on /security.
+     IMPORTANT: `certified` must stay false until a certificate is actually in
+     hand. Publishing an unheld certification is the one claim on this site
+     that a security questionnaire will catch, and it ends the deal when it
+     does. To publish a real one, set certified: true and fill every field —
+     a CISO checks the standard, the issuing body and the certificate number. */
+  compliance: {
+    certified: false,
+    standard: '',        // e.g. 'ISO/IEC 27001:2022'
+    body: '',            // issuing / certification body
+    certNumber: '',
+    issued: '',
+    expires: '',
+    scope: '',
+    // Shown when certified is false.
+    inProgress: 'ISO/IEC 27001 readiness is underway.',
+    roadmapNote:
+      'We do not hold a published certificate today. The controls described on this page are the ones we operate now, and we will name the standard, issuing body and certificate number here the moment one is issued rather than before.',
+  },
+
   features: {
     // Flip to true once real, written-approval client quotes exist.
     // See src/data/testimonials.js — nothing here is invented as a real quote.
@@ -29,6 +78,7 @@ export const nav = [
   { label: 'Products', to: '/products' },
   { label: 'R&D', to: '/rnd' },
   { label: 'Portfolio', to: '/portfolio' },
+  { label: 'Security', to: '/security' },
   { label: 'Team', to: '/team' },
   { label: 'FAQ', to: '/faq' },
 ]
@@ -49,6 +99,7 @@ export const footerNav = [
     title: 'Company',
     links: [
       { label: 'About', to: '/about' },
+      { label: 'Security', to: '/security' },
       { label: 'Team', to: '/team' },
       { label: 'Portfolio', to: '/portfolio' },
       { label: 'Careers', to: '/careers' },

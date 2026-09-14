@@ -207,6 +207,17 @@
   }
 }
 
+/* Prerendered pages ship framer-motion's initial styles (opacity:0 and a
+   translate), which would leave a JavaScript-disabled visitor — or a
+   locked-down corporate browser — looking at a blank page. The no-js class is
+   set in index.html and removed by an inline script before first paint, so
+   this only ever applies when scripting is genuinely unavailable.
+   The :not() guard keeps deliberate partial opacities (0.7, 0.5 …) intact. */
+html.no-js [style*='opacity:0']:not([style*='opacity:0.']) {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
 @layer utilities {
   .text-balance {
     text-wrap: balance;

@@ -9,7 +9,7 @@ static bundle to S3.
 ```bash
 npm install
 npm run dev      # http://localhost:3000
-npm run build    # → dist/ (bundle + per-route HTML + sitemap + robots)
+npm run build    # → dist/ (bundle + prerendered per-route HTML + sitemap + robots)
 npm run preview
 ```
 
@@ -52,12 +52,26 @@ is lost, but it is a worse experience. Set the variable.
 Paste a Cal.com or Calendly link and `/book` embeds the live scheduler. Leave it
 blank and `/book` shows a request form instead — which also works.
 
-### 3. Testimonials
+### 3. Testimonials and proof
 
 `src/data/testimonials.js` is **empty on purpose**. The section is built and
 styled but hidden. Add real, written-approval client quotes there, then set
 `features.testimonials: true` in `src/data/site.js`. Do not ship invented
 quotes — a fabricated testimonial is the fastest way to lose an enterprise deal.
+
+The same rule governs `src/data/proof.js` and the `kind: 'client'` entries in
+`src/data/portfolio.js`: only engagements that actually happened, anonymised to
+sector where there is no written permission to name the client.
+
+### 4. Statutory identifiers and compliance  → `src/data/site.js`
+
+- `site.legal` — CIN, GSTIN and registered address. Each renders in the footer
+  only once set, so nothing appears half-filled.
+- `site.compliance` — our own posture, shown on `/security`. Keep
+  `certified: false` until a certificate is genuinely in hand; publishing an
+  unheld certification is the one claim on this site a security questionnaire
+  will catch. To publish a real one, set `certified: true` and fill the
+  standard, issuing body, certificate number, dates and scope.
 
 ---
 
@@ -87,9 +101,35 @@ it is the single content rule with no exceptions.
 
 ---
 
-## SEO
+## SEO and rendering without JavaScript
 
-- `npm run build` writes a static HTML file per route with real `<title>`,
+`npm run build` runs three steps: the client bundle, an SSR bundle
+(`src/entry-prerender.jsx` → `dist-ssr/`), and `scripts/postbuild.mjs`, which
+**prerenders every route's markup into `#root`**. Services, proof, security
+detail and contact info are therefore in the HTML a crawler or a
+JavaScript-disabled browser receives — no execution required. The build fails if
+any public route prerenders to less than 500 characters of text, so an empty
+shell can never ship unnoticed.
+
+Two things make this work, and both matter if you change them:
+
+- **`src/AppRoutes.jsx` is the single route tree.** The client passes lazily
+  loaded pages into it; the prerenderer passes eagerly imported ones, because
+  `renderToString` cannot suspend on `React.lazy` and would otherwise bake the
+  loading spinner into every static page. Add a route in both `AppRoutes.jsx`
+  and `src/data/routes.js`.
+- **The prerendered markup is deliberately *not* hydrated** (see the comment in
+  `src/main.jsx`). An exact server/client match is not achievable here — the
+  hero canvas, framer-motion initial styles, locale-formatted dates and
+  code-split routes all diverge — so `createRoot` renders over it predictably
+  instead of React silently falling back after a hydration error.
+
+Because framer-motion ships `opacity:0` in its initial styles, a `no-js` class
+on `<html>` (removed by an inline script before first paint) drives a CSS rule
+in `src/styles/index.css` that forces those elements visible when scripting is
+genuinely unavailable. Without it the prerendered page would be blank.
+
+- Per-route HTML also carries real `<title>`,
   description, canonical and Open Graph tags, so crawlers and link unfurlers get
   correct metadata without executing JavaScript.
 - `sitemap.xml` and `robots.txt` are generated from `src/data/routes.js`.

@@ -1,10 +1,39 @@
-/* Two kinds of entry, deliberately labelled differently on the page:
+/* Three kinds of entry, deliberately labelled differently on the page:
+   kind: 'client'     → real delivered client engagements. Anonymised to sector
+                        where we do not hold written permission to name them.
+                        NEVER add an entry here that did not actually happen.
    kind: 'shipped'    → products we have actually built and run (named, verifiable)
    kind: 'blueprint'  → reference architectures we deliver; described as patterns,
                         not claimed as specific named-client case studies.
    Replace or extend with real, client-approved case studies as they are cleared. */
 
 export const portfolio = [
+  {
+    slug: 'edtech-private-ai-lms',
+    kind: 'client',
+    /* CraftingBrain — external client, published anonymised by agreement. */
+    title: 'AI-powered LMS with native private AI',
+    subtitle: 'Education technology client · live in 4 weeks',
+    tag: 'Private AI',
+    sector: 'EdTech · India',
+    timeline: '4 weeks, kickoff to live',
+    challenge:
+      'The client needed AI running through the whole learning experience — content generation, assessment support and learner guidance — without routing student data through a third-party inference API. Sending learner records to a public model endpoint was not something the business was prepared to sign off on.',
+    approach:
+      'We built the learning platform and its AI layer together rather than bolting a model onto a finished product. Inference runs natively inside the client\u2019s own deployment boundary, so learner data never leaves infrastructure they control. Identity, access control and audit logging were designed in from the first architecture session rather than retrofitted before launch.',
+    outcomes: [
+      { metric: '4 weeks', label: 'Kickoff to a live, deployed platform' },
+      { metric: 'Zero', label: 'Learner data leaving the client boundary' },
+      { metric: 'Native', label: 'Private model, no third-party inference API' },
+    ],
+    stack: ['Private model serving', 'Retrieval', 'Role-based access control', 'Audit logging', 'React', 'Python'],
+    highlights: [
+      'Private model served inside the client\u2019s own infrastructure',
+      'AI capability built into the platform, not attached afterwards',
+      'Access control and audit logging designed in from the start',
+      'Delivered end to end — platform, AI layer and deployment',
+    ],
+  },
   {
     slug: 'posting-expert-platform',
     kind: 'shipped',

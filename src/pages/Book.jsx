@@ -1,5 +1,6 @@
 import PageHeader from '../components/ui/PageHeader'
 import LeadForm from '../components/forms/LeadForm'
+import CalEmbed, { calLinkFrom } from '../components/forms/CalEmbed'
 import { Reveal, Eyebrow } from '../components/ui/Primitives'
 import { Seo } from '../lib/seo'
 import { site } from '../data/site'
@@ -11,8 +12,31 @@ const agenda = [
   { t: 'The architecture', d: 'The least expensive boundary that clears the blockers, with a rough shape and timeline.' },
 ]
 
+/* Cal.com and Calendly both accept an `embed` flag that strips their own site
+   chrome so the scheduler sits inside our page rather than looking like a
+   second website. Built with URL so a link that already carries query params
+   (a Cal.com team link, say) is not corrupted. */
+function embedUrl(raw) {
+  try {
+    const u = new URL(raw)
+    if (u.hostname.includes('calendly.com')) {
+      u.searchParams.set('hide_gdpr_banner', '1')
+      u.searchParams.set('background_color', 'ffffff')
+      u.searchParams.set('primary_color', '1b3be8')
+    } else {
+      u.searchParams.set('embed', 'true')
+      if (!u.searchParams.has('layout')) u.searchParams.set('layout', 'month_view')
+      u.searchParams.set('theme', 'light')
+    }
+    return u.toString()
+  } catch {
+    return raw
+  }
+}
+
 export default function Book() {
   const hasScheduler = Boolean(site.bookingUrl)
+  const calLink = calLinkFrom(site.bookingUrl)
 
   return (
     <>
@@ -28,15 +52,27 @@ export default function Book() {
           <div className="grid gap-12 lg:grid-cols-[1.25fr_.75fr] lg:gap-16">
             <Reveal>
               {hasScheduler ? (
-                <div className="overflow-hidden rounded-2xl border border-ink/[.09] bg-white">
-                  <iframe
-                    title="Book a session with iNikola"
-                    src={site.bookingUrl}
-                    className="h-[760px] w-full"
-                    style={{ border: 0 }}
-                    loading="lazy"
-                  />
-                </div>
+                calLink ? (
+                  <CalEmbed calLink={calLink} />
+                ) : (
+                  /* A non-Cal.com scheduler (Calendly etc.) still embeds fine
+                     as a plain iframe — only Cal.com needs its own script. */
+                  <div>
+                    <div className="overflow-hidden rounded-2xl border border-ink/[.09] bg-white">
+                      <iframe
+                        title="Book a session with iNikola"
+                        src={embedUrl(site.bookingUrl)}
+                        className="h-[1180px] w-full sm:h-[900px]"
+                        style={{ border: 0 }}
+                        allow="camera; microphone; fullscreen; clipboard-write"
+                      />
+                    </div>
+                    <p className="mt-4 text-[13.5px] leading-relaxed text-ink-60">
+                      Pick a slot and the calendar invite plus the video link reach
+                      your inbox straight away.
+                    </p>
+                  </div>
+                )
               ) : (
                 <LeadForm
                   source="demo-request"

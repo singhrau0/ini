@@ -1,13 +1,21 @@
+/* Named leadership, shown with photo and LinkedIn on /team and /about.
+   A trust-and-governance pitch from an anonymous-feeling site is a
+   contradiction — every entry here should have a real face and a real profile
+   link. Paste the LinkedIn URL below; the link only renders when it is set. */
 export const leadership = [
   {
     name: 'Aman Kasaudhan',
     role: 'Founder & Chief Executive',
     focus: 'Enterprise AI strategy, architecture and delivery',
+    bio: 'Leads architecture and delivery on enterprise AI engagements — from the first approval conversation with a CISO through to the system running in production. Works hands-on across retrieval, agent design and the governance layer that gets those systems signed off.',
     image: '/team/founder.jpeg',
     linkedin: '',
   },
 ]
 
+/* Every entry needs a real photo. Initials-in-a-circle placeholders read as a
+   thin team to exactly the enterprise buyer this site is aimed at, so add a
+   headshot to /public/team/ before adding someone here. */
 export const team = [
   { name: 'Aman Kasaudhan', role: 'Founder & Chief Executive', focus: 'Enterprise AI strategy & architecture', image: '/team/founder.jpeg', linkedin: '' },
   { name: 'Bilal Ahmed', role: 'Product Manager', focus: 'Cloud infrastructure & scalable systems', image: '/team/bilal.jpeg', linkedin: '' },
@@ -17,12 +25,6 @@ export const team = [
   { name: 'Trisha Kollabattula', role: 'Automation Architect', focus: 'Workflow automation & integrations', image: '/team/trisha.jpg', linkedin: '' },
   { name: 'Vishakha Pandole', role: 'ML Engineer', focus: 'Machine learning & model evaluation', image: '/team/vishakha.jpeg', linkedin: '' },
   { name: 'Afsheen Sultana', role: 'Full Stack Engineer', focus: 'Enterprise applications & interfaces', image: '/team/afsheen.jpeg', linkedin: '' },
-  { name: 'Divya Sri', role: 'Deployment Engineer', focus: 'CI/CD, infrastructure & production systems', image: '/team/divya.jpeg', linkedin: '' },
-  { name: 'Shiwang', role: 'AI Engineer', focus: 'Retrieval systems & applied LLM engineering', image: null, linkedin: '' },
-  { name: 'Rohan Roy', role: 'Backend Engineer', focus: 'Server architecture & service design', image: null, linkedin: '' },
-  { name: 'Poorna Chand', role: 'Embedded Systems Engineer', focus: 'Edge compute & hardware integration', image: null, linkedin: '' },
-  { name: 'Vinay Nidamanuri', role: 'IoT Engineer', focus: 'Device connectivity & edge networks', image: null, linkedin: '' },
-  { name: 'Sai Vishal', role: 'ML Engineer', focus: 'Data science & model performance', image: null, linkedin: '' },
 ]
 
 export const values = [

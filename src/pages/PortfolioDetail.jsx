@@ -15,7 +15,7 @@ export default function PortfolioDetail() {
     <>
       <Seo />
       <PageHeader
-        eyebrow={p.kind === 'shipped' ? 'Shipped platform' : 'Reference architecture'}
+        eyebrow={{ client: 'Client case study', shipped: 'Shipped platform', blueprint: 'Reference architecture' }[p.kind]}
         title={p.title}
         sub={p.subtitle}
         trail={[
@@ -26,8 +26,8 @@ export default function PortfolioDetail() {
         aside={
           <div className="rounded-xl border border-ink/[.09] bg-white p-6">
             <div className="flex flex-wrap gap-2.5">
-              <Tag tone={p.kind === 'shipped' ? 'live' : 'accent'}>
-                {p.kind === 'shipped' ? 'Shipped' : 'Blueprint'}
+              <Tag tone={p.kind === 'blueprint' ? 'accent' : 'live'}>
+                {{ client: 'Delivered', shipped: 'Shipped', blueprint: 'Blueprint' }[p.kind]}
               </Tag>
               <Tag>{p.tag}</Tag>
             </div>
@@ -70,6 +70,16 @@ export default function PortfolioDetail() {
                 </div>
               </Reveal>
 
+              {p.kind === 'client' && (
+                <Reveal delay={0.1}>
+                  <p className="mt-12 rounded-xl border border-ink/[.09] bg-canvas p-6 text-[14px] leading-relaxed text-ink-60">
+                    A real engagement, published anonymised to sector because we
+                    do not hold written permission to name the client. We can put
+                    you in touch with references directly where the client agrees.
+                  </p>
+                </Reveal>
+              )}
+
               {p.kind === 'blueprint' && (
                 <Reveal delay={0.1}>
                   <p className="mt-12 rounded-xl border border-ink/[.09] bg-canvas p-6 text-[14px] leading-relaxed text-ink-60">
@@ -83,6 +93,31 @@ export default function PortfolioDetail() {
             </div>
 
             <div className="lg:sticky lg:top-28 lg:self-start">
+              {p.outcomes && (
+                <Reveal delay={0.06}>
+                  <div className="mb-6 overflow-hidden rounded-2xl border border-ink/[.09] bg-ink text-white">
+                    <div className="p-7 pb-0 md:p-8 md:pb-0">
+                      <Eyebrow className="!text-white/50">Outcome</Eyebrow>
+                    </div>
+                    <div className="mt-6 grid gap-px bg-white/10">
+                      {p.outcomes.map((o) => (
+                        <div key={o.label} className="bg-ink px-7 py-5 md:px-8">
+                          <div className="font-display text-[28px] font-medium tracking-tightest text-white">
+                            {o.metric}
+                          </div>
+                          <div className="mt-1.5 text-[13px] leading-snug text-white/50">{o.label}</div>
+                        </div>
+                      ))}
+                    </div>
+                    {p.timeline && (
+                      <div className="border-t border-white/10 px-7 py-4 font-mono text-2xs uppercase tracking-[.12em] text-white/40 md:px-8">
+                        {p.timeline}
+                      </div>
+                    )}
+                  </div>
+                </Reveal>
+              )}
+
               <Reveal delay={0.1}>
                 <div className="rounded-2xl border border-ink/[.09] bg-canvas p-7 md:p-8">
                   <Eyebrow>Stack</Eyebrow>

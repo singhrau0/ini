@@ -66,6 +66,13 @@ export const routes = [
     priority: 0.8,
   },
   {
+    path: '/security',
+    title: `Security, Governance & Compliance — ${BRAND}`,
+    description:
+      'How iNikola secures enterprise AI: the data path a question takes, the controls built into every engagement, deployment boundaries, our website subprocessors and our own compliance posture.',
+    priority: 0.9,
+  },
+  {
     path: '/about',
     title: `About ${BRAND} — Enterprise AI Engineering & Secure AI Enablement`,
     description:

@@ -1,10 +1,14 @@
 /**
  * Post-build:
- *  1. Writes a static HTML file per route with real <title>, description,
+ *  1. Prerenders each route's markup into #root, so services, proof and
+ *     contact details are in the document a crawler or a JavaScript-disabled
+ *     browser receives. The client hydrates this markup rather than
+ *     discarding it (see src/main.jsx).
+ *  2. Writes a static HTML file per route with real <title>, description,
  *     canonical, Open Graph tags and JSON-LD, so crawlers and link unfurlers
  *     get correct metadata without executing the app.
- *  2. Emits sitemap.xml (public routes only) and robots.txt.
- *  3. Copies index.html to 404.html for S3 / static-host SPA fallback.
+ *  3. Emits sitemap.xml (public routes only) and robots.txt.
+ *  4. Copies index.html to 404.html for S3 / static-host SPA fallback.
  */
 import { mkdir, readFile, writeFile, copyFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -14,6 +18,15 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const dist = join(root, 'dist')
 
 const { routes } = await import(join(root, 'src/data/routes.js'))
+
+/* Built by `vite build --ssr src/entry-prerender.jsx` in the npm build script. */
+const { render: renderApp } = await import(join(root, 'dist-ssr/entry-prerender.js'))
+
+/* Below this, a route has clearly rendered a shell rather than a page and the
+   build should fail loudly rather than silently shipping an empty document. */
+const MIN_TEXT_CHARS = 500
+const textLength = (html) =>
+  html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().length
 const ORIGIN = process.env.SITE_ORIGIN || 'https://inikola.com'
 
 const esc = (s = '') =>
@@ -68,6 +81,13 @@ const render = (route) => {
     `<meta property="og:type" content="${route.type === 'article' ? 'article' : 'website'}" />`
   )
 
+  /* Prerendered body. Must match what the client renders for the same URL,
+     or hydration in src/main.jsx will discard it and re-render. */
+  const appHtml = renderApp(route.path)
+  const thin = textLength(appHtml) < MIN_TEXT_CHARS
+  if (thin && !route.noindex) thinRoutes.push(route.path)
+  html = html.replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`)
+
   const extra = []
   if (route.noindex) extra.push('<meta name="robots" content="noindex, nofollow" />')
   if (route.path === '/') {
@@ -79,6 +99,7 @@ const render = (route) => {
 }
 
 let written = 0
+const thinRoutes = []
 for (const route of routes) {
   const html = render(route)
   if (route.path === '/') {
@@ -122,4 +143,15 @@ await writeFile(
   `User-agent: *\nAllow: /\n${disallow}\n\nSitemap: ${ORIGIN}/sitemap.xml\n`
 )
 
-console.log(`postbuild: ${written} route pages, sitemap.xml, robots.txt, 404.html`)
+if (thinRoutes.length) {
+  console.error(
+    `postbuild: ${thinRoutes.length} route(s) prerendered to less than ${MIN_TEXT_CHARS} characters of text:\n  ` +
+      thinRoutes.join('\n  ') +
+      '\nThese would reach crawlers and no-JS visitors as an empty page.'
+  )
+  process.exit(1)
+}
+
+console.log(
+  `postbuild: ${written} route pages prerendered, sitemap.xml, robots.txt, 404.html`
+)
