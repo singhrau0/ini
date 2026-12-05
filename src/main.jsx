@@ -30,4 +30,12 @@ const tree = (
  * the page. Content still paints early, and every element framer-motion
  * starts at opacity:0 is invisible in the prerendered markup too, so the
  * handover is not visible to the user. */
-createRoot(container).render(tree)
+// CloudFront's S3 REST origin does not resolve directory index documents.
+// Its error fallback serves this app for campaign folder URLs. Navigate to
+// the real object before rendering the route tree, preserving attribution.
+const campaignPath = window.location.pathname.replace(/\/+$/, '')
+if (['/lp/generic', '/lp/security-focus'].includes(campaignPath)) {
+  window.location.replace(`${campaignPath}/index.html${window.location.search}${window.location.hash}`)
+} else {
+  createRoot(container).render(tree)
+}

@@ -200,7 +200,8 @@ Two standalone Vite entries preserve the supplied campaign designs and page head
 - `https://inikola.com/lp/generic/`
 - `https://inikola.com/lp/security-focus/`
 
-Use the trailing slash for static S3 hosting. These pages are intentionally absent
+Folder URLs redirect to their explicit `index.html` object when CloudFront serves
+the SPA fallback. Query parameters and fragments survive the redirect. These pages are intentionally absent
 from public navigation and the sitemap, and include `noindex`. They remain publicly
 accessible to anyone with the URL; they are not access-controlled pages.
 
