@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js', landing_variant: 'security-focus' });
+</script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-53ZJRVD7"></script>
+<link rel="canonical" href="https://inikola.com/lp/security-focus/">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iNikola Secure Enterprise AI</title>
+<meta name="description" content="iNikola engineers custom AI agents, chatbots and automation for Indian fintechs, NBFCs, insurers and growing businesses, deployed inside the boundary your data is allowed to live in. Book a free 30 minute architecture review.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="iNikola Secure Enterprise AI">
+<meta property="og:description" content="Custom AI agents and chatbots, built for production and approved by your security team.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://inikola.com/og-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B0C0E'/%3E%3Ccircle cx='16' cy='13' r='6' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M13 21h6M14 24h4' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  /* Direction: iNikola brand. Warm paper and near black ink, one electric blue accent used sparingly,
+     Geist for text, Geist Mono for labels and system data, an italic serif only for the accent word.
+     Dark "control room" bands with a faint engineering grid carry the architecture story.
+     Single theme by choice, matching inikola.com. */
+  --paper: #F6F6F3;
+  --paper-2: #EFEFEB;
+  --card: #FFFFFF;
+  --ink: #0B0C0E;
+  --ink-2: #2B2E33;
+  --muted: #62666D;
+  --line: #E3E3DE;
+  --blue: #2440F0;
+  --blue-soft: #E9ECFE;
+  --green: #1FA463;
+  --amber: #B7791F;
+  --night: #0B0C0E;
+  --night-2: #141619;
+  --night-3: #1C1F23;
+  --night-line: #26292E;
+  --night-ink: #EDEEF0;
+  --night-muted: #9097A1;
+
+  --font: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, Menlo, monospace;
+  --serif: "Instrument Serif", Georgia, serif;
+
+  --s-25: 2px; --s-50: 4px; --s-75: 8px; --s-100: 12px; --s-200: 16px; --s-300: 24px; --s-400: 32px;
+  --s-500: 40px; --s-600: 48px; --s-700: 64px; --s-800: 80px; --s-900: 96px;
+  --r-sm: 4px; --r-md: 6px; --r-lg: 8px; --r-xl: 12px; --r-2xl: 16px; --r-3xl: 24px; --r-full: 9999px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: light;
+}
+
+/* Text styles */
+.heading-1 { font-size: 72px; line-height: 72px; font-weight: 500; letter-spacing: -0.035em; }
+.heading-2 { font-size: 48px; line-height: 48px; font-weight: 500; letter-spacing: -0.03em; }
+.heading-3 { font-size: 36px; line-height: 40px; font-weight: 500; letter-spacing: -0.025em; }
+.heading-5 { font-size: 24px; line-height: 32px; font-weight: 500; letter-spacing: -0.015em; }
+.heading-6 { font-size: 20px; line-height: 28px; font-weight: 500; letter-spacing: -0.01em; }
+.title-2 { font-size: 18px; line-height: 28px; font-weight: 400; }
+.title-3 { font-size: 16px; line-height: 24px; font-weight: 500; }
+.title-4 { font-size: 14px; line-height: 20px; font-weight: 500; }
+.body-3 { font-size: 16px; line-height: 24px; font-weight: 400; }
+.body-6 { font-size: 14px; line-height: 20px; font-weight: 400; }
+.button-md { font-size: 16px; line-height: 24px; font-weight: 500; }
+.button-sm { font-size: 14px; line-height: 20px; font-weight: 500; }
+.caption-2 { font-size: 14px; line-height: 20px; font-weight: 400; }
+.label { font-family: var(--mono); font-size: 12px; line-height: 16px; font-weight: 400; letter-spacing: 0.12em; text-transform: uppercase; }
+.hl { box-shadow: inset 0 -0.38em 0 rgba(36,64,240,0.16); border-radius: 2px; }
+.night .hl, .tile.dark .hl, .case .hl, .final-card .hl { box-shadow: inset 0 -0.38em 0 rgba(142,160,255,0.28); }
+.accent { font-family: var(--serif); font-style: italic; font-weight: 400; color: var(--blue); letter-spacing: -0.01em; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+p, li, dd { margin: 0; text-wrap: pretty; }
+@media (max-width: 900px) {
+  .heading-1 { font-size: 48px; line-height: 48px; }
+  .heading-2 { font-size: 36px; line-height: 40px; }
+  .heading-3 { font-size: 30px; line-height: 36px; }
+}
+@media (max-width: 480px) { .heading-1 { font-size: 40px; line-height: 44px; } }
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 24px; -webkit-font-smoothing: antialiased; }
+svg { max-width: 100%; }
+.i { width: 18px; height: 18px; flex: none; }
+.i-lg { width: 22px; height: 22px; flex: none; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 var(--s-400); }
+@media (max-width: 600px) { .wrap { padding: 0 var(--s-200); } }
+.muted { color: var(--muted); }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.skip { position: absolute; left: var(--s-200); top: var(--s-200); z-index: 200; background: var(--ink); color: #fff; padding: var(--s-75) var(--s-100); border-radius: var(--r-full); transform: translateY(-200%); transition: transform 300ms var(--ease); text-decoration: none; }
+.skip:focus { transform: none; }
+
+/* Buttons (pill, like inikola.com) */
+.btn { display: inline-flex; align-items: center; gap: var(--s-75); padding: var(--s-100) var(--s-300); border-radius: var(--r-full); border: 1px solid var(--ink); background: var(--ink); color: #fff; text-decoration: none; cursor: pointer; font-family: var(--font); transition: transform 300ms var(--ease), background-color 300ms var(--ease), box-shadow 300ms var(--ease); }
+.btn .i { transition: transform 300ms var(--ease); }
+.btn:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(11,12,14,0.18); }
+.btn:hover .i { transform: translateX(3px); }
+.btn:active { transform: scale(0.98); }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn.light { background: #fff; color: var(--ink); border-color: #fff; }
+.btn.sm { padding: var(--s-75) var(--s-200); }
+.btn[disabled] { opacity: 0.6; cursor: progress; transform: none; box-shadow: none; }
+
+/* Nav */
+.nav-shell { position: fixed; top: var(--s-200); left: 0; right: 0; z-index: 60; display: flex; justify-content: center; padding: 0 var(--s-200); pointer-events: none; }
+.nav { pointer-events: auto; width: min(1180px, 100%); display: flex; align-items: center; justify-content: space-between; gap: var(--s-300); padding: var(--s-75) var(--s-75) var(--s-75) var(--s-300); border-radius: var(--r-full); background: rgba(246,246,243,0.72); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); border: 1px solid rgba(227,227,222,0.9); }
+.logo { display: inline-flex; align-items: center; gap: var(--s-75); color: var(--ink); text-decoration: none; font-weight: 600; letter-spacing: -0.02em; }
+.logo svg { width: 20px; height: 20px; }
+.nav-links { display: flex; gap: var(--s-400); }
+.nav-links a { color: var(--muted); text-decoration: none; transition: color 300ms var(--ease); }
+.nav-links a:hover, .nav-links a[aria-current="true"] { color: var(--ink); }
+.menu-toggle { display: none; width: 40px; height: 40px; border: 0; background: transparent; cursor: pointer; position: relative; border-radius: var(--r-full); color: var(--ink); }
+.menu-toggle span { position: absolute; left: 11px; width: 18px; height: 1.5px; background: currentColor; transition: transform 500ms var(--ease); }
+.menu-toggle span:nth-child(1) { top: 16px; } .menu-toggle span:nth-child(2) { top: 23px; }
+.menu-open .menu-toggle span:nth-child(1) { transform: translateY(3.5px) rotate(45deg); }
+.menu-open .menu-toggle span:nth-child(2) { transform: translateY(-3.5px) rotate(-45deg); }
+.mobile-menu { position: fixed; inset: 0; z-index: 50; background: rgba(246,246,243,0.94); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); padding: 120px var(--s-300) var(--s-300); display: flex; flex-direction: column; gap: var(--s-300); opacity: 0; pointer-events: none; transition: opacity 300ms var(--ease); }
+.menu-open .mobile-menu { opacity: 1; pointer-events: auto; }
+.mobile-menu a { color: var(--ink); text-decoration: none; opacity: 0; transform: translateY(24px); transition: opacity 500ms var(--ease), transform 500ms var(--ease); }
+.menu-open .mobile-menu a { opacity: 1; transform: none; }
+@media (max-width: 860px) { .nav-links, .nav > .btn { display: none; } .menu-toggle { display: block; } }
+@media (min-width: 861px) { .mobile-menu { display: none; } }
+
+/* Hero */
+.hero { position: relative; padding: 160px 0 0; overflow: hidden; }
+.hero::before { content: ""; position: absolute; right: -10%; top: -20%; width: 70%; height: 90%; background: radial-gradient(closest-side, rgba(36,64,240,0.10), rgba(36,64,240,0) 70%); pointer-events: none; }
+.hero-grid { position: relative; display: grid; grid-template-columns: 1.05fr 1fr; gap: var(--s-700); align-items: center; }
+@media (max-width: 1000px) { .hero-grid { grid-template-columns: 1fr; gap: var(--s-600); } .hero { padding-top: 128px; } }
+.hero-copy { display: grid; gap: var(--s-300); justify-items: start; }
+.chip-row { display: flex; align-items: center; gap: var(--s-100); flex-wrap: wrap; color: var(--muted); }
+.pill-chip { display: inline-flex; align-items: center; gap: var(--s-75); padding: var(--s-50) var(--s-100); border: 1px solid var(--line); border-radius: var(--r-full); background: var(--card); color: var(--ink-2); }
+.dot { width: 6px; height: 6px; border-radius: var(--r-full); background: var(--green); box-shadow: 0 0 0 3px rgba(31,164,99,0.15); }
+.hero h1 { max-width: 680px; }
+.hero h1 .accent { position: relative; display: inline-block; padding-right: 0.06em; }
+.hero h1 .accent::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0.02em; height: 2px; background: var(--blue); opacity: 0.35; border-radius: var(--r-full); }
+.hero .lead { max-width: 560px; color: var(--ink-2); }
+.cta-note { max-width: 420px; }
+.trust { display: flex; align-items: center; gap: var(--s-75); color: var(--muted); }
+.trust .i { color: var(--green); }
+
+/* Hero visual: boundary trace (animated, modelled on the data boundary diagram on inikola.com) */
+@property --spin { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.trace { position: relative; background: var(--night); color: var(--night-ink); border-radius: var(--r-3xl); padding: var(--s-75); box-shadow: 0 48px 96px -32px rgba(11,12,14,0.55), 0 0 0 1px rgba(255,255,255,0.05) inset; isolation: isolate; }
+.trace::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: conic-gradient(from var(--spin), transparent 0deg, rgba(108,132,255,0.0) 200deg, rgba(108,132,255,0.75) 300deg, rgba(175,188,255,0.9) 330deg, transparent 360deg); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: spin 7s linear infinite; pointer-events: none; z-index: 1; }
+@keyframes spin { to { --spin: 360deg; } }
+.trace::after { content: ""; position: absolute; inset: -40px -20px auto; height: 240px; background: radial-gradient(closest-side, rgba(36,64,240,0.28), transparent); filter: blur(20px); z-index: -1; pointer-events: none; }
+.trace-inner { position: relative; border-radius: var(--r-2xl); background: var(--night-2); background-image: linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px); background-size: 24px 24px; padding: var(--s-200); display: grid; gap: var(--s-200); }
+.trace-top { display: flex; justify-content: space-between; align-items: center; color: var(--night-muted); gap: var(--s-200); }
+.lights { display: flex; gap: var(--s-75); }
+.lights i { width: 8px; height: 8px; border-radius: var(--r-full); background: var(--night-line); display: block; }
+.live { display: inline-flex; align-items: center; gap: var(--s-75); font-size: 11px; }
+.live .pulse { width: 6px; height: 6px; border-radius: var(--r-full); background: #7EE0AE; box-shadow: 0 0 0 0 rgba(126,224,174,0.5); animation: pulse 2s var(--ease) infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(126,224,174,0.5); } 100% { box-shadow: 0 0 0 8px rgba(126,224,174,0); } }
+
+.roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-25); padding: var(--s-25); border-radius: var(--r-xl); background: var(--night-3); border: 1px solid var(--night-line); }
+.role { position: relative; overflow: hidden; font-family: var(--mono); font-size: 12px; line-height: 16px; letter-spacing: 0.02em; background: transparent; color: var(--night-muted); border: 0; border-radius: var(--r-lg); padding: var(--s-75) var(--s-75); cursor: pointer; transition: background-color 300ms var(--ease), color 300ms var(--ease); white-space: nowrap; }
+.role:hover { color: var(--night-ink); }
+.role:active { transform: translateY(1px); }
+.role[aria-selected="true"] { background: rgba(255,255,255,0.07); color: var(--night-ink); }
+.role .prog { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #8EA0FF; transform: scaleX(0); transform-origin: left; }
+.role[aria-selected="true"] .prog.run { transform: scaleX(1); transition: transform var(--dur, 9000ms) linear; }
+
+.q { font-size: 15px; line-height: 24px; color: var(--night-ink); background: var(--night-3); border: 1px solid var(--night-line); border-radius: var(--r-xl); padding: var(--s-100) var(--s-200); min-height: 98px; }
+.q .label { color: var(--night-muted); display: flex; align-items: center; gap: var(--s-75); margin-bottom: var(--s-50); font-size: 11px; }
+.caret { display: inline-block; width: 2px; height: 16px; margin-left: 2px; vertical-align: -2px; background: #8EA0FF; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.pii { white-space: nowrap; border-radius: var(--r-sm); transition: background-color 500ms var(--ease), color 500ms var(--ease); }
+.pii.masked { background: rgba(36,64,240,0.28); color: #C9D2FF; font-family: var(--mono); font-size: 13px; padding: 0 var(--s-50); }
+
+.boundary { position: relative; border: 1px dashed rgba(142,160,255,0.38); border-radius: var(--r-xl); padding: var(--s-300) var(--s-50) var(--s-200); background: rgba(36,64,240,0.04); }
+.b-label { position: absolute; top: -9px; left: var(--s-100); display: inline-flex; align-items: center; gap: var(--s-50); padding: 0 var(--s-75); background: var(--night-2); color: #AFBCFF; font-size: 10px; line-height: 16px; letter-spacing: 0.1em; }
+.b-label .i { width: 12px; height: 12px; }
+.rail { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); }
+.track { position: absolute; top: 17px; left: 10%; right: 10%; height: 2px; background: var(--night-line); border-radius: var(--r-full); overflow: hidden; }
+.track-fill { position: absolute; inset: 0; background: linear-gradient(90deg, #2440F0, #8EA0FF); transform: scaleX(0); transform-origin: left; transition: transform 600ms var(--ease); }
+.track-fill.stop { background: linear-gradient(90deg, #2440F0, #E5AA52); }
+.packet { position: absolute; top: 12px; left: calc(10% - 6px); width: 12px; height: 12px; border-radius: var(--r-full); background: #DDE3FF; box-shadow: 0 0 0 4px rgba(108,132,255,0.25), 0 0 18px 4px rgba(108,132,255,0.6); opacity: 0; transition: transform 600ms var(--ease), opacity 300ms var(--ease), background-color 300ms var(--ease), box-shadow 300ms var(--ease); z-index: 2; }
+.packet.on { opacity: 1; }
+.packet.bad { background: #F2C67E; box-shadow: 0 0 0 4px rgba(229,170,82,0.25), 0 0 18px 4px rgba(229,170,82,0.6); }
+.st { position: relative; display: grid; justify-items: center; gap: var(--s-50); text-align: center; padding: 0 var(--s-25); transition: opacity 500ms var(--ease); }
+.st .ic { position: relative; width: 36px; height: 36px; border-radius: var(--r-full); display: grid; place-items: center; background: var(--night-3); border: 1px solid var(--night-line); color: var(--night-muted); transition: border-color 500ms var(--ease), background-color 500ms var(--ease), color 500ms var(--ease), transform 500ms var(--ease); z-index: 1; }
+.st .ic .i { width: 16px; height: 16px; }
+.st .ic::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; border: 1px solid currentColor; opacity: 0; }
+.st .nm { font-family: var(--mono); font-size: 10px; line-height: 16px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--night-muted); }
+.st .vl { font-family: var(--mono); font-size: 11px; line-height: 16px; color: var(--night-ink); min-height: 32px; opacity: 0; transform: translateY(4px); transition: opacity 500ms var(--ease), transform 500ms var(--ease); }
+.st.lit .ic { border-color: rgba(108,132,255,0.8); background: rgba(36,64,240,0.22); color: #C9D2FF; transform: scale(1.06); }
+.st.lit .ic::after, .st.stop .ic::after { animation: ring 900ms var(--ease) 1; }
+@keyframes ring { 0% { opacity: 0.8; transform: scale(1); } 100% { opacity: 0; transform: scale(1.7); } }
+.st.stop .ic { border-color: rgba(229,170,82,0.85); background: rgba(183,121,31,0.22); color: #F2C67E; transform: scale(1.06); }
+.st.stop .vl { color: #F2C67E; }
+.st.lit .vl, .st.stop .vl, .st.off .vl { opacity: 1; transform: none; }
+.st.off { opacity: 0.35; }
+
+.egress { display: flex; align-items: center; justify-content: space-between; gap: var(--s-200); border: 1px solid var(--night-line); border-radius: var(--r-xl); padding: var(--s-75) var(--s-100); color: var(--night-muted); font-family: var(--mono); font-size: 11px; line-height: 16px; transition: border-color 500ms var(--ease), background-color 500ms var(--ease); }
+.egress span { display: inline-flex; align-items: center; gap: var(--s-75); }
+.egress .i { width: 14px; height: 14px; }
+.egress b { font-weight: 400; color: var(--night-muted); }
+.egress.hit { border-color: rgba(229,170,82,0.7); background: rgba(183,121,31,0.12); animation: shake 500ms var(--ease) 1; }
+.egress.hit b, .egress.hit .i { color: #F2C67E; }
+@keyframes shake { 20% { transform: translateX(-4px); } 40% { transform: translateX(4px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(2px); } }
+
+.answer { border-radius: var(--r-xl); padding: var(--s-200); background: var(--night-3); border: 1px solid var(--night-line); display: grid; align-content: start; gap: var(--s-75); font-size: 15px; line-height: 24px; min-height: 176px; }
+.answer .label { color: var(--night-muted); font-size: 11px; }
+.answer .w { opacity: 0; transition: opacity 400ms var(--ease); }
+.answer .w.on { opacity: 1; }
+.tags { display: flex; flex-wrap: wrap; gap: var(--s-75); }
+.tag { justify-self: start; font-family: var(--mono); font-size: 12px; line-height: 16px; border-radius: var(--r-full); padding: var(--s-25) var(--s-100); opacity: 0; transform: translateY(6px); transition: opacity 500ms var(--ease), transform 500ms var(--ease); }
+.tag.on { opacity: 1; transform: none; }
+.tag.cite { background: rgba(36,64,240,0.22); color: #AFBCFF; }
+.tag.deny { background: rgba(183,121,31,0.22); color: #F2C67E; }
+.log { display: grid; gap: var(--s-50); font-family: var(--mono); font-size: 11px; line-height: 16px; color: var(--night-muted); min-height: 76px; align-content: start; }
+.log div { display: flex; gap: var(--s-100); opacity: 0; transform: translateY(6px); transition: opacity 500ms var(--ease), transform 500ms var(--ease); }
+.log div.on { opacity: 1; transform: none; }
+.log em { font-style: normal; color: #7EE0AE; min-width: 72px; }
+.log em.bad { color: #F2C67E; }
+.log b { color: var(--night-ink); font-weight: 400; }
+@media (max-width: 480px) { .st .vl { font-size: 10px; } .role { font-size: 11px; padding: var(--s-75) var(--s-25); } .role .xl, .egress .xl { display: none; } }
+@media (prefers-reduced-motion: reduce) { .trace::before { animation: none; opacity: 0.4; } .live .pulse, .caret { animation: none; } .egress.hit { animation: none; } .st .ic::after { animation: none !important; } }
+
+/* Deployment strip (from inikola.com) */
+.deploy { margin-top: var(--s-800); border-top: 1px solid var(--line); padding: var(--s-300) 0 var(--s-600); display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s-300); }
+.deploy div { display: grid; gap: var(--s-25); }
+.deploy .label { color: var(--muted); font-size: 11px; }
+@media (max-width: 800px) { .deploy { grid-template-columns: repeat(2, 1fr); } }
+
+/* Sections */
+main section { padding: var(--s-900) 0; }
+.sec-head { display: grid; gap: var(--s-200); max-width: 680px; margin-bottom: var(--s-600); }
+.sec-head .label { color: var(--blue); }
+.split-head { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-600); align-items: end; margin-bottom: var(--s-600); }
+.split-head .sec-head { margin-bottom: 0; }
+@media (max-width: 900px) { .split-head { grid-template-columns: 1fr; gap: var(--s-200); } }
+.reveal.pre { opacity: 0; transform: translateY(32px); }
+.reveal.in { opacity: 1; transform: none; transition: opacity 800ms var(--ease), transform 800ms var(--ease); }
+
+/* Problem */
+.problems { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: var(--r-3xl); background: var(--card); overflow: hidden; }
+.problem { padding: var(--s-400); display: grid; gap: var(--s-200); align-content: start; border-right: 1px solid var(--line); }
+.problem:last-child { border-right: 0; }
+.problem .num { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.problem .i-lg { color: var(--blue); }
+@media (max-width: 900px) { .problems { grid-template-columns: 1fr; } .problem { border-right: 0; border-bottom: 1px solid var(--line); } .problem:last-child { border-bottom: 0; } }
+
+/* Dark band: architecture */
+.night { background: var(--night); color: var(--night-ink); position: relative; overflow: hidden; }
+.night::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px); background-size: 48px 48px; pointer-events: none; }
+.night::after { content: ""; position: absolute; right: -15%; top: -30%; width: 60%; height: 80%; background: radial-gradient(closest-side, rgba(36,64,240,0.28), rgba(36,64,240,0)); pointer-events: none; }
+.night .wrap { position: relative; z-index: 1; }
+.night .muted { color: var(--night-muted); }
+.night .sec-head .label { color: #8EA0FF; }
+.arch { display: grid; grid-template-columns: 1fr 1.15fr; gap: var(--s-700); align-items: center; }
+@media (max-width: 960px) { .arch { grid-template-columns: 1fr; gap: var(--s-500); } }
+.stack { display: grid; gap: var(--s-75); }
+.layer { display: grid; grid-template-columns: 40px 1fr auto; gap: var(--s-200); align-items: center; padding: var(--s-200) var(--s-300); border-radius: var(--r-xl); background: rgba(255,255,255,0.03); border: 1px solid var(--night-line); transition: border-color 500ms var(--ease), background-color 500ms var(--ease), transform 500ms var(--ease); }
+.layer:hover { border-color: rgba(142,160,255,0.5); background: rgba(36,64,240,0.08); transform: translateX(4px); }
+.layer .ico { width: 40px; height: 40px; border-radius: var(--r-lg); display: grid; place-items: center; background: rgba(255,255,255,0.05); color: #AFBCFF; }
+.layer h3 { font-size: 16px; line-height: 24px; font-weight: 500; }
+.layer p { font-size: 14px; line-height: 20px; color: var(--night-muted); }
+.layer .label { color: var(--night-muted); font-size: 11px; }
+.layer.core { border-color: rgba(142,160,255,0.45); background: rgba(36,64,240,0.12); }
+.arch-points { display: grid; gap: var(--s-300); margin-top: var(--s-400); }
+.arch-points div { display: flex; gap: var(--s-100); align-items: flex-start; }
+.arch-points .i { color: #8EA0FF; margin-top: var(--s-25); }
+
+/* Tagline reveal */
+.tagline { padding: 128px 0; }
+.tagline p { max-width: 900px; font-size: 48px; line-height: 56px; font-weight: 500; letter-spacing: -0.03em; }
+.tagline .w { opacity: 0.22; transition: opacity 600ms var(--ease); }
+.tagline .w.on { opacity: 1; }
+.tagline .accent .w { color: var(--blue); }
+@media (max-width: 700px) { .tagline p { font-size: 30px; line-height: 36px; } .tagline { padding: var(--s-900) 0; } }
+
+/* Bento */
+.bento { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--s-200); }
+.tile { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-3xl); padding: var(--s-400); display: grid; gap: var(--s-200); align-content: start; transition: transform 500ms var(--ease), box-shadow 500ms var(--ease); }
+.tile:hover { transform: translateY(-3px); box-shadow: 0 24px 48px -24px rgba(11,12,14,0.18); }
+.tile.w3 { grid-column: span 3; } .tile.w4 { grid-column: span 4; } .tile.w2 { grid-column: span 2; }
+@media (max-width: 960px) { .bento { grid-template-columns: 1fr; } .tile.w3, .tile.w4, .tile.w2 { grid-column: auto; } }
+.tile-top { display: flex; justify-content: space-between; align-items: center; }
+.tile-ico { width: 44px; height: 44px; border-radius: var(--r-xl); background: var(--paper); border: 1px solid var(--line); display: grid; place-items: center; color: var(--ink); }
+.weeks { font-family: var(--mono); font-size: 12px; line-height: 16px; color: var(--muted); border: 1px solid var(--line); border-radius: var(--r-full); padding: var(--s-25) var(--s-100); }
+.tile ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-75); }
+.tile li { display: flex; gap: var(--s-75); align-items: center; color: var(--ink-2); font-size: 14px; line-height: 20px; }
+.tile li .i { width: 16px; height: 16px; color: var(--blue); }
+.tile.dark { background: var(--night); color: var(--night-ink); border-color: var(--night); }
+.tile.dark .muted { color: var(--night-muted); }
+.tile.dark .tile-ico { background: var(--night-3); border-color: var(--night-line); color: #AFBCFF; }
+.tile.dark .weeks { color: var(--night-muted); border-color: var(--night-line); }
+.tile.dark li { color: var(--night-ink); }
+.tile.dark li .i { color: #8EA0FF; }
+
+/* Industries */
+.inds { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line); }
+.ind { padding: var(--s-300) var(--s-300) var(--s-300) 0; display: grid; gap: var(--s-100); align-content: start; border-bottom: 1px solid var(--line); }
+.ind .i-lg { color: var(--blue); }
+@media (max-width: 900px) { .inds { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .inds { grid-template-columns: 1fr; } }
+
+/* Process */
+.process { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-300); position: relative; }
+.process::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 1px; background: var(--line); }
+.pstep { position: relative; display: grid; gap: var(--s-200); align-content: start; padding-top: var(--s-500); }
+.pstep::before { content: ""; position: absolute; left: 0; top: 0; width: 15px; height: 15px; border-radius: var(--r-full); background: var(--paper); border: 1px solid var(--muted); }
+.pstep:first-child::before { background: var(--blue); border-color: var(--blue); box-shadow: 0 0 0 4px var(--blue-soft); }
+.pstep .label { color: var(--muted); }
+@media (max-width: 900px) { .process { grid-template-columns: 1fr; } .process::before { display: none; } }
+
+/* Proof */
+.built { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s-200); }
+.prod { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-2xl); padding: var(--s-300); display: grid; gap: var(--s-75); align-content: start; }
+.prod .label { color: var(--muted); font-size: 11px; }
+@media (max-width: 960px) { .built { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .built { grid-template-columns: 1fr; } }
+.case { margin-top: var(--s-300); background: var(--night); color: var(--night-ink); border-radius: var(--r-3xl); padding: var(--s-500); display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--s-500); align-items: center; }
+.case .muted { color: var(--night-muted); }
+.case-stats { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-300); }
+.case-stats div { display: grid; gap: var(--s-75); border-top: 1px solid var(--night-line); padding-top: var(--s-200); }
+.stat { font-size: 48px; line-height: 48px; font-weight: 500; letter-spacing: -0.03em; }
+@media (max-width: 900px) { .case { grid-template-columns: 1fr; padding: var(--s-400) var(--s-300); } .stat { font-size: 36px; line-height: 40px; } }
+.casebox { margin-top: var(--s-300); border: 1px dashed #C9C9C2; border-radius: var(--r-2xl); padding: var(--s-300); display: flex; gap: var(--s-200); align-items: center; color: var(--muted); }
+
+/* FAQ */
+.faq-grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: var(--s-700); }
+@media (max-width: 900px) { .faq-grid { grid-template-columns: 1fr; gap: var(--s-400); } }
+details { border-top: 1px solid var(--line); padding: var(--s-300) 0; }
+details:last-child { border-bottom: 1px solid var(--line); }
+summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: var(--s-300); font-size: 18px; line-height: 28px; font-weight: 500; letter-spacing: -0.01em; }
+summary::-webkit-details-marker { display: none; }
+summary .pm { width: 28px; height: 28px; border-radius: var(--r-full); border: 1px solid var(--line); display: grid; place-items: center; flex: none; transition: transform 500ms var(--ease), background-color 300ms var(--ease); }
+details[open] summary .pm { transform: rotate(45deg); background: var(--ink); color: #fff; border-color: var(--ink); }
+details p { margin-top: var(--s-100); color: var(--muted); max-width: 620px; }
+
+/* Final CTA */
+.final { padding: var(--s-900) 0; }
+.final-card { background: var(--night); color: var(--night-ink); border-radius: 32px; padding: var(--s-700); display: grid; grid-template-columns: 1fr 1.1fr; gap: var(--s-700); position: relative; overflow: hidden; }
+.final-card::before { content: ""; position: absolute; left: -10%; bottom: -40%; width: 60%; height: 90%; background: radial-gradient(closest-side, rgba(36,64,240,0.30), rgba(36,64,240,0)); pointer-events: none; }
+.final-card > * { position: relative; }
+@media (max-width: 960px) { .final-card { grid-template-columns: 1fr; padding: var(--s-400) var(--s-300); gap: var(--s-500); border-radius: var(--r-3xl); } }
+.final-card .muted { color: var(--night-muted); }
+.included { list-style: none; padding: 0; margin: var(--s-400) 0 0; display: grid; gap: var(--s-200); }
+.included li { display: flex; gap: var(--s-100); align-items: flex-start; }
+.included .i { color: #8EA0FF; margin-top: var(--s-25); }
+.contact-alt { margin-top: var(--s-400); padding-top: var(--s-300); border-top: 1px solid var(--night-line); display: grid; gap: var(--s-50); }
+.contact-alt a { color: var(--night-ink); }
+form { background: var(--card); color: var(--ink); border-radius: var(--r-3xl); padding: var(--s-400); display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-200); }
+@media (max-width: 560px) { form { grid-template-columns: 1fr; padding: var(--s-300); } }
+.field { display: grid; gap: var(--s-75); align-content: start; }
+.field.full, .form-foot, .success { grid-column: 1 / -1; }
+.field input, .field select, .field textarea { font: 400 16px/24px var(--font); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-xl); padding: var(--s-100) var(--s-200); width: 100%; transition: border-color 300ms var(--ease), background-color 300ms var(--ease); }
+.field textarea { min-height: 96px; resize: vertical; }
+.field input:hover, .field select:hover, .field textarea:hover { border-color: #C9C9C2; }
+.field input:focus, .field select:focus, .field textarea:focus { background: #fff; }
+.field[data-invalid="true"] input, .field[data-invalid="true"] select { border-color: var(--amber); }
+.err { display: none; color: var(--amber); font-size: 14px; line-height: 20px; }
+.field[data-invalid="true"] .err { display: block; }
+.form-foot { display: grid; gap: var(--s-100); }
+.form-foot .btn { justify-content: center; width: 100%; padding: var(--s-200); }
+.success { display: none; gap: var(--s-75); padding: var(--s-300); border-radius: var(--r-xl); background: var(--paper); }
+form.done .field, form.done .form-foot { display: none; }
+form.done .success { display: grid; }
+
+
+/* Booking launcher */
+.launch { background: var(--card); color: var(--ink); border-radius: var(--r-3xl); padding: var(--s-400); display: grid; gap: var(--s-300); align-content: start; }
+.launch .label { color: var(--blue); }
+.steps-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-200); counter-reset: s; }
+.steps-list li { display: grid; grid-template-columns: 32px 1fr; column-gap: var(--s-200); row-gap: var(--s-25); counter-increment: s; }
+.steps-list li::before { content: counter(s); grid-row: span 2; width: 32px; height: 32px; border-radius: var(--r-full); background: var(--blue-soft); color: var(--blue); display: grid; place-items: center; font-weight: 600; font-size: 14px; line-height: 20px; }
+.launch .btn { justify-content: center; }
+/* Booking modal */
+.bk-overlay { position: fixed; inset: 0; z-index: 300; background: rgba(11,12,14,0.56); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: grid; place-items: center; padding: var(--s-200); opacity: 0; transition: opacity 300ms var(--ease); }
+.bk-overlay.open { opacity: 1; }
+.bk-overlay[hidden] { display: none; }
+.bk { background: var(--card); color: var(--ink); width: min(720px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; border-radius: var(--r-3xl); padding: var(--s-400); transform: translateY(24px); transition: transform 500ms var(--ease); }
+.bk-overlay.open .bk { transform: none; }
+.bk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s-200); }
+.bk-head .label { color: var(--blue); }
+.bk-x { width: 40px; height: 40px; border-radius: var(--r-full); border: 1px solid var(--line); background: var(--paper); color: var(--ink); display: grid; place-items: center; cursor: pointer; flex: none; transition: background-color 300ms var(--ease); }
+.bk-x:hover { background: var(--paper-2); }
+.bk-x:focus-visible, .chips button:focus-visible, .days button:focus-visible, .slots button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.bk-prog { height: 4px; border-radius: var(--r-full); background: var(--paper-2); margin: var(--s-300) 0; overflow: hidden; }
+.bk-prog span { display: block; height: 100%; width: 100%; background: var(--blue); transform-origin: left; transform: scaleX(0.25); transition: transform 500ms var(--ease); }
+.bk form { background: none; padding: 0; display: block; border-radius: 0; }
+.bk-step { border: 0; margin: 0; padding: 0; display: grid; gap: var(--s-300); }
+.bk-step[hidden], .bk-done[hidden] { display: none; }
+.bk-step legend { padding: 0; margin-bottom: var(--s-200); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-200); }
+@media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } .bk { padding: var(--s-300); } }
+.check { display: flex; gap: var(--s-100); align-items: center; cursor: pointer; }
+.check input { width: 18px; height: 18px; accent-color: var(--blue); }
+.chips, .days, .slots { display: flex; flex-wrap: wrap; gap: var(--s-75); }
+.chips button, .days button, .slots button { font: 500 14px/20px var(--font); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-full); padding: var(--s-75) var(--s-200); cursor: pointer; transition: background-color 300ms var(--ease), border-color 300ms var(--ease), color 300ms var(--ease), transform 300ms var(--ease); }
+.chips button:hover, .days button:hover, .slots button:hover { border-color: #C9C9C2; }
+.chips button:active, .days button:active, .slots button:active { transform: scale(0.98); }
+.chips button[aria-checked="true"], .days button[aria-checked="true"], .slots button[aria-checked="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.days { flex-wrap: nowrap; overflow-x: auto; padding-bottom: var(--s-50); }
+.days button { border-radius: var(--r-xl); display: grid; gap: var(--s-25); text-align: center; min-width: 72px; padding: var(--s-100); flex: none; }
+.days button small { font-size: 12px; line-height: 16px; font-weight: 400; opacity: 0.8; }
+.slots button[disabled] { opacity: 0.4; cursor: not-allowed; }
+.field[data-invalid="true"] .chips button { border-color: var(--amber); }
+.bk-foot { display: flex; gap: var(--s-100); justify-content: flex-end; margin-top: var(--s-400); }
+.bk-foot .btn { justify-content: center; }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn.ghost:hover { box-shadow: none; background: var(--paper); }
+.bk-note { margin-top: var(--s-200); text-align: right; }
+.bk-foot[hidden], .bk-foot [hidden] { display: none !important; }
+@media (max-width: 560px) { .bk-foot .btn { flex: 1; } .bk-note { text-align: left; } }
+.bk-done { display: grid; gap: var(--s-200); justify-items: start; }
+.done-ic { width: 48px; height: 48px; border-radius: var(--r-full); background: var(--blue-soft); color: var(--blue); display: grid; place-items: center; }
+body.bk-lock { overflow: hidden; }
+
+/* Form v2: need cards, option cards, industry combobox */
+.q-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-100); }
+.needs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-75); }
+.needs button, .opts button { font: inherit; text-align: left; display: grid; gap: var(--s-25); padding: var(--s-100) var(--s-200); border-radius: var(--r-xl); border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; transition: background-color 300ms var(--ease), border-color 300ms var(--ease), color 300ms var(--ease), transform 300ms var(--ease), opacity 300ms var(--ease); }
+.needs button b, .opts button b { font-size: 14px; line-height: 20px; font-weight: 600; }
+.needs button span, .opts button span { font-size: 12px; line-height: 16px; color: var(--muted); }
+.needs button:hover, .opts button:hover { border-color: #C9C9C2; }
+.needs button:active, .opts button:active { transform: scale(0.98); }
+.needs button:focus-visible, .opts button:focus-visible, .combo-box input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.needs button[aria-pressed="true"], .opts button[aria-checked="true"] { background: var(--blue-soft); border-color: var(--blue); }
+.needs button[aria-pressed="true"] b, .opts button[aria-checked="true"] b { color: var(--blue); }
+.needs button.dim { opacity: 0.45; }
+.needs button.wide { grid-column: 1 / -1; }
+.opts { display: grid !important; grid-template-columns: repeat(4, 1fr); gap: var(--s-75); }
+.opts.three { grid-template-columns: repeat(3, 1fr); }
+.opts button { border-radius: var(--r-xl) !important; padding: var(--s-100) var(--s-200) !important; }
+@media (max-width: 560px) { .needs { grid-template-columns: 1fr; } .opts { grid-template-columns: 1fr 1fr; } .opts.three { grid-template-columns: 1fr; } }
+.field[data-invalid="true"] .needs button, .field[data-invalid="true"] .opts button, .field[data-invalid="true"] .combo-box input { border-color: var(--amber); }
+.combo { position: relative; }
+.combo-box { position: relative; }
+.combo-box input { font: 400 16px/24px var(--font); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-xl); padding: var(--s-100) var(--s-500) var(--s-100) var(--s-200); width: 100%; transition: border-color 300ms var(--ease); }
+.combo-box input:hover { border-color: #C9C9C2; }
+.combo-chev { position: absolute; right: var(--s-200); top: 50%; transform: translateY(-55%); color: var(--muted); pointer-events: none; font-size: 18px; }
+.combo-list { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 20; list-style: none; margin: 0; padding: var(--s-75); background: #fff; border: 1px solid var(--line); border-radius: var(--r-xl); box-shadow: 0 16px 40px -16px rgba(11,12,14,0.25); max-height: 280px; overflow-y: auto; }
+.combo-list[hidden] { display: none; }
+.combo-list .grp { font-family: var(--mono); font-size: 12px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding: var(--s-100) var(--s-100) var(--s-50); }
+.combo-list .opt { font-size: 14px; line-height: 20px; padding: var(--s-75) var(--s-100); border-radius: var(--r-lg, 8px); cursor: pointer; display: flex; justify-content: space-between; }
+.combo-list .opt:hover, .combo-list .opt.act { background: var(--paper); }
+.combo-list .opt[aria-selected="true"] { color: var(--blue); font-weight: 600; }
+.combo-list .none { font-size: 14px; line-height: 20px; padding: var(--s-100); color: var(--muted); }
+
+/* Footer (inikola.com style) */
+footer { background: var(--night); color: var(--night-ink); padding: var(--s-700) 0 var(--s-400); }
+.foot-top { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: var(--s-400); padding-bottom: var(--s-500); border-bottom: 1px solid var(--night-line); }
+@media (max-width: 900px) { .foot-top { grid-template-columns: 1fr 1fr; } }
+.foot-top .label { color: var(--night-muted); font-size: 11px; display: block; margin-bottom: var(--s-200); }
+.foot-top p { color: var(--night-muted); max-width: 320px; }
+.foot-top a { color: var(--night-ink); text-decoration: none; display: block; margin-bottom: var(--s-100); font-size: 14px; line-height: 20px; }
+.foot-top a:hover { color: #AFBCFF; }
+.foot-bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--s-200); padding-top: var(--s-300); color: var(--night-muted); font-size: 14px; line-height: 20px; }
+.foot-bottom nav { display: flex; gap: var(--s-300); }
+.foot-bottom a { color: var(--night-muted); text-decoration: none; }
+.foot-bottom a:hover { color: var(--night-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 1ms !important; animation: none !important; scroll-behavior: auto !important; }
+  .reveal.pre { opacity: 1; transform: none; }
+  .tagline .w { opacity: 1; }
+}
+</style>
+</head>
+<body>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-53ZJRVD7" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
+<a class="skip button-sm" href="#main">Skip to content</a>
+
+<div class="nav-shell">
+  <nav class="nav" aria-label="Main">
+    <a class="logo title-3" href="#top"><svg class="i-lg" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M176,232a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,232Zm40-128a87.55,87.55,0,0,1-33.64,69.21A16.24,16.24,0,0,0,176,186v6a16,16,0,0,1-16,16H96a16,16,0,0,1-16-16v-6a16,16,0,0,0-6.23-12.66A87.59,87.59,0,0,1,40,104.49C39.74,56.83,78.26,17.14,125.88,16A88,88,0,0,1,216,104Zm-16,0a72,72,0,0,0-73.74-72c-39,.92-70.47,33.39-70.26,72.39a71.65,71.65,0,0,0,27.64,56.3A32,32,0,0,1,96,186v6h64v-6a32.15,32.15,0,0,1,12.47-25.35A71.65,71.65,0,0,0,200,104Zm-16.11-9.34a57.6,57.6,0,0,0-46.56-46.55,8,8,0,0,0-2.66,15.78c16.57,2.79,30.63,16.85,33.44,33.45A8,8,0,0,0,176,104a9,9,0,0,0,1.35-.11A8,8,0,0,0,183.89,94.66Z"/></svg>iNikola</a>
+    <div class="nav-links button-sm">
+      <a href="#solutions">Solutions</a>
+      <a href="#architecture">Security</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <a class="btn sm button-sm" href="#book">Book a review <svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></a>
+    <button class="menu-toggle" type="button" id="menuToggle" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><span></span><span></span></button>
+  </nav>
+</div>
+<div class="mobile-menu heading-3" id="mobileMenu" aria-hidden="true" inert>
+  <a href="#solutions">Solutions</a>
+  <a href="#architecture">Security</a>
+  <a href="#how">How it works</a>
+  <a href="#faq">FAQ</a>
+  <a href="#book">Book a review</a>
+</div>
+
+<main id="main">
+  <section class="hero" id="top" style="padding-bottom:0">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="chip-row"><span class="pill-chip label"><span class="dot"></span>Enterprise AI engineering</span><span class="label">Hyderabad · India</span></div>
+          <h1 class="heading-1" id="headline"><span class="hl">Secure</span> AI agents and chatbots, <span class="accent">customized</span> for your business</h1>
+          <p class="title-2 lead" id="subhead">We take your AI use case from blocked to a <span class="hl">security approved</span> system in production, built around your own rules and deployed inside the boundary <span class="hl">your data</span> is already allowed to live in.</p>
+          <a class="btn button-md" href="#book">Book an architecture review <svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></a>
+          <p class="caption-2 muted cta-note">A 30 minute working session on one workflow your security team has not approved yet. No deck, no obligation.</p>
+          <p class="trust caption-2"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg> From the team behind HR Bot, EvalSea and Posting Expert</p>
+        </div>
+
+        <div class="trace" role="region" aria-label="Animated demo: three requests moving through an approved AI boundary">
+          <div class="trace-inner">
+            <div class="trace-top"><div class="lights"><i></i><i></i><i></i></div><span class="label live"><span class="pulse"></span>Boundary trace · sample data</span></div>
+            <div class="roles" role="tablist" aria-label="Choose a scenario">
+              <button class="role" type="button" role="tab" data-s="claims" aria-selected="true">Claims<span class="xl"> handler</span><span class="prog"></span></button>
+              <button class="role" type="button" role="tab" data-s="branch" aria-selected="false">Branch<span class="xl"> staff</span><span class="prog"></span></button>
+              <button class="role" type="button" role="tab" data-s="public" aria-selected="false">Public AI<span class="prog"></span></button>
+            </div>
+            <div class="q"><span class="label" id="asker"></span><span id="qtext"></span><span class="caret" id="caret"></span></div>
+            <div class="boundary">
+              <span class="b-label label"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z"/></svg><span id="bname">Approved boundary · customer VPC</span></span>
+              <div class="rail" id="rail">
+                <div class="track"><div class="track-fill" id="fill"></div></div>
+                <div class="packet" id="packet"></div>
+                <div class="st"><span class="ic"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M200,112a8,8,0,0,1-8,8H152a8,8,0,0,1,0-16h40A8,8,0,0,1,200,112Zm-8,24H152a8,8,0,0,0,0,16h40a8,8,0,0,0,0-16Zm40-80V200a16,16,0,0,1-16,16H40a16,16,0,0,1-16-16V56A16,16,0,0,1,40,40H216A16,16,0,0,1,232,56ZM216,200V56H40V200H216Zm-80.26-34a8,8,0,1,1-15.5,4c-2.63-10.26-13.06-18-24.25-18s-21.61,7.74-24.25,18a8,8,0,1,1-15.5-4,39.84,39.84,0,0,1,17.19-23.34,32,32,0,1,1,45.12,0A39.76,39.76,0,0,1,135.75,166ZM96,136a16,16,0,1,0-16-16A16,16,0,0,0,96,136Z"/></svg></span><span class="nm">Identity</span><span class="vl"></span></div>
+                <div class="st"><span class="ic"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></svg></span><span class="nm">Gateway</span><span class="vl"></span></div>
+                <div class="st"><span class="ic"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,66.34l-40-40A8,8,0,0,0,168,24H88A16,16,0,0,0,72,40V56H56A16,16,0,0,0,40,72V216a16,16,0,0,0,16,16H168a16,16,0,0,0,16-16V200h16a16,16,0,0,0,16-16V72A8,8,0,0,0,213.66,66.34ZM168,216H56V72h76.69L168,107.31v84.53c0,.06,0,.11,0,.16s0,.1,0,.16V216Zm32-32H184V104a8,8,0,0,0-2.34-5.66l-40-40A8,8,0,0,0,136,56H88V40h76.69L200,75.31Zm-56-32a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h48A8,8,0,0,1,144,152Zm0,32a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h48A8,8,0,0,1,144,184Z"/></svg></span><span class="nm">Retrieval</span><span class="vl"></span></div>
+                <div class="st"><span class="ic"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M152,96H104a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V104A8,8,0,0,0,152,96Zm-8,48H112V112h32Zm88,0H216V112h16a8,8,0,0,0,0-16H216V56a16,16,0,0,0-16-16H160V24a8,8,0,0,0-16,0V40H112V24a8,8,0,0,0-16,0V40H56A16,16,0,0,0,40,56V96H24a8,8,0,0,0,0,16H40v32H24a8,8,0,0,0,0,16H40v40a16,16,0,0,0,16,16H96v16a8,8,0,0,0,16,0V216h32v16a8,8,0,0,0,16,0V216h40a16,16,0,0,0,16-16V160h16a8,8,0,0,0,0-16Zm-32,56H56V56H200v95.87s0,.09,0,.13,0,.09,0,.13V200Z"/></svg></span><span class="nm">Model</span><span class="vl"></span></div>
+                <div class="st"><span class="ic"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M53.92,34.62A8,8,0,1,0,42.08,45.38L61.32,66.55C25,88.84,9.38,123.2,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208a127.11,127.11,0,0,0,52.07-10.83l22,24.21a8,8,0,1,0,11.84-10.76Zm47.33,75.84,41.67,45.85a32,32,0,0,1-41.67-45.85ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.16,133.16,0,0,1,25,128c4.69-8.79,19.66-33.39,47.35-49.38l18,19.75a48,48,0,0,0,63.66,70l14.73,16.2A112,112,0,0,1,128,192Zm6-95.43a8,8,0,0,1,3-15.72,48.16,48.16,0,0,1,38.77,42.64,8,8,0,0,1-7.22,8.71,6.39,6.39,0,0,1-.75,0,8,8,0,0,1-8-7.26A32.09,32.09,0,0,0,134,96.57Zm113.28,34.69c-.42.94-10.55,23.37-33.36,43.8a8,8,0,1,1-10.67-11.92A132.77,132.77,0,0,0,231.05,128a133.15,133.15,0,0,0-23.12-30.77C185.67,75.19,158.78,64,128,64a118.37,118.37,0,0,0-19.36,1.57A8,8,0,1,1,106,49.79,134,134,0,0,1,128,48c34.88,0,66.57,13.26,91.66,38.35,18.83,18.83,27.3,37.62,27.65,38.41A8,8,0,0,1,247.31,131.26Z"/></svg></span><span class="nm">DLP out</span><span class="vl"></span></div>
+              </div>
+            </div>
+            <div class="egress" id="egress"><span><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24a104,104,0,0,0,0,208,8,8,0,0,0,5-14.23h0c-1.12-.91-20.88-17.32-31.06-49.77h26a8,8,0,0,0,0-16H98.08a140.17,140.17,0,0,1,0-48h59.88A138,138,0,0,1,160,128a8,8,0,0,0,16,0,154.7,154.7,0,0,0-1.84-24h38.51A87.61,87.61,0,0,1,216,128a8,8,0,0,0,16,0A104.11,104.11,0,0,0,128,24ZM107.59,42.4A135.28,135.28,0,0,0,85.29,88H49.63A88.29,88.29,0,0,1,107.59,42.4Zm0,171.2a88.29,88.29,0,0,1-58-45.6H85.29A135.28,135.28,0,0,0,107.59,213.6ZM81.84,152H43.33a88.15,88.15,0,0,1,0-48H81.84a157.44,157.44,0,0,0,0,48ZM102,88a115.11,115.11,0,0,1,26-45,115.27,115.27,0,0,1,26,45Zm68.75,0a135.28,135.28,0,0,0-22.3-45.6,88.29,88.29,0,0,1,58,45.6Zm50.95,85.66L203.31,192l18.35,18.34a8,8,0,0,1-11.32,11.32L192,203.31l-18.34,18.35a8,8,0,0,1-11.32-11.32L180.69,192l-18.35-18.34a8,8,0,0,1,11.32-11.32L192,180.69l18.34-18.35a8,8,0,0,1,11.32,11.32Z"/></svg>Public AI tools<span class="xl"> · outside boundary</span></span><b id="egressState">egress blocked</b></div>
+            <div class="answer" aria-live="polite" id="answer"></div>
+            <div class="log" id="log"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="deploy" aria-label="Deployment options">
+        <div><span class="title-4">Approved API</span><span class="label">Enterprise terms</span></div>
+        <div><span class="title-4">Customer VPC</span><span class="label">Private endpoint</span></div>
+        <div><span class="title-4">Private cloud</span><span class="label">On premise</span></div>
+        <div><span class="title-4">Air gapped</span><span class="label">Zero egress</span></div>
+        <div><span class="title-4">Hybrid</span><span class="label">Policy router</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:var(--s-800)">
+    <div class="wrap">
+      <div class="split-head">
+        <div class="sec-head reveal"><span class="label">The real blocker</span><h2 class="heading-2">AI adoption is not the hard part. <span class="accent">Approval is.</span></h2></div>
+        <p class="title-2 muted reveal">The model is rarely the hard part. Getting a system your security, compliance and business teams will all sign off on is.</p>
+      </div>
+      <div class="problems reveal">
+        <div class="problem"><span class="num">01</span><svg class="i-lg" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z"/></svg><h3 class="heading-6">Who can see what?</h3><p class="body-3 muted">A chatbot wired to company documents can surface files people were never allowed to open, unless retrieval follows existing permissions.</p></div>
+        <div class="problem"><span class="num">02</span><svg class="i-lg" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M160,40A88.09,88.09,0,0,0,81.29,88.67,64,64,0,1,0,72,216h88a88,88,0,0,0,0-176Zm0,160H72a48,48,0,0,1,0-96c1.1,0,2.2,0,3.29.11A88,88,0,0,0,72,128a8,8,0,0,0,16,0,72,72,0,1,1,72,72Zm37.66-93.66a8,8,0,0,1,0,11.32l-48,48a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L144,148.69l42.34-42.35A8,8,0,0,1,197.66,106.34Z"/></svg><h3 class="heading-6">Where does our data go?</h3><p class="body-3 muted">Teams paste policies, code and customer records into public tools. AI has to work inside the boundary you have already approved.</p></div>
+        <div class="problem"><span class="num">03</span><svg class="i-lg" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M200,48H136V16a8,8,0,0,0-16,0V48H56A32,32,0,0,0,24,80V192a32,32,0,0,0,32,32H200a32,32,0,0,0,32-32V80A32,32,0,0,0,200,48Zm16,144a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V80A16,16,0,0,1,56,64H200a16,16,0,0,1,16,16Zm-52-56H92a28,28,0,0,0,0,56h72a28,28,0,0,0,0-56Zm-24,16v24H116V152ZM80,164a12,12,0,0,1,12-12h8v24H92A12,12,0,0,1,80,164Zm84,12h-8V152h8a12,12,0,0,1,0,24ZM72,108a12,12,0,1,1,12,12A12,12,0,0,1,72,108Zm88,0a12,12,0,1,1,12,12A12,12,0,0,1,160,108Z"/></svg><h3 class="heading-6">What can the agent do?</h3><p class="body-3 muted">Agents that update records or send messages need limits, approvals and an audit trail before anyone trusts them in production.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="night" id="architecture">
+    <div class="wrap arch">
+      <div>
+        <div class="sec-head reveal"><span class="label">Secure by architecture</span><h2 class="heading-2">One <span class="hl">security</span> layer between your people and every model</h2><p class="title-2 muted">Security is designed in from the first diagram, so your approval process has something concrete to review.</p></div>
+        <div class="arch-points reveal">
+          <div><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg><p class="body-3"><span class="hl">Model agnostic</span>: enterprise APIs, open weight models or private SLMs, chosen per workload</p></div>
+          <div><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg><p class="body-3">Retrieval reads your documents at question time, without retraining a model on them</p></div>
+          <div><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg><p class="body-3">Cloud, GPU and API costs shown separately from the build, so you see what you run</p></div>
+        </div>
+      </div>
+      <div class="stack reveal" aria-label="iNikola reference architecture">
+        <div class="layer"><span class="ico"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M72,128a134.63,134.63,0,0,1-14.16,60.47,8,8,0,1,1-14.32-7.12A118.8,118.8,0,0,0,56,128,71.73,71.73,0,0,1,83,71.8,8,8,0,1,1,93,84.29,55.76,55.76,0,0,0,72,128Zm56-8a8,8,0,0,0-8,8,184.12,184.12,0,0,1-23,89.1,8,8,0,0,0,14,7.76A200.19,200.19,0,0,0,136,128,8,8,0,0,0,128,120Zm0-32a40,40,0,0,0-40,40,8,8,0,0,0,16,0,24,24,0,0,1,48,0,214.09,214.09,0,0,1-20.51,92A8,8,0,1,0,146,226.83,230,230,0,0,0,168,128,40,40,0,0,0,128,88Zm0-64A104.11,104.11,0,0,0,24,128a87.76,87.76,0,0,1-5,29.33,8,8,0,0,0,15.09,5.33A103.9,103.9,0,0,0,40,128a88,88,0,0,1,176,0,282.24,282.24,0,0,1-5.29,54.45,8,8,0,0,0,6.3,9.4,8.22,8.22,0,0,0,1.55.15,8,8,0,0,0,7.84-6.45A298.37,298.37,0,0,0,232,128,104.12,104.12,0,0,0,128,24ZM94.4,152.17A8,8,0,0,0,85,158.42a151,151,0,0,1-17.21,45.44,8,8,0,0,0,13.86,8,166.67,166.67,0,0,0,19-50.25A8,8,0,0,0,94.4,152.17ZM128,56a72.85,72.85,0,0,0-9,.56,8,8,0,0,0,2,15.87A56.08,56.08,0,0,1,184,128a252.12,252.12,0,0,1-1.92,31A8,8,0,0,0,189,168a8.39,8.39,0,0,0,1,.06,8,8,0,0,0,7.92-7,266.48,266.48,0,0,0,2-33A72.08,72.08,0,0,0,128,56Zm57.93,128.25a8,8,0,0,0-9.75,5.75c-1.46,5.69-3.15,11.4-5,17a8,8,0,0,0,5,10.13,7.88,7.88,0,0,0,2.55.42,8,8,0,0,0,7.58-5.46c2-5.92,3.79-12,5.35-18.05A8,8,0,0,0,185.94,184.26Z"/></svg></span><div><h3>Identity and access</h3><p>SSO, MFA, role based permissions</p></div><span class="label">Layer 1</span></div>
+        <div class="layer core"><span class="ico"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></svg></span><div><h3>iNikola secure AI gateway</h3><p>Policy enforcement, DLP, model routing, tool authorisation</p></div><span class="label">Control</span></div>
+        <div class="layer"><span class="ico"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,66.34l-40-40A8,8,0,0,0,168,24H88A16,16,0,0,0,72,40V56H56A16,16,0,0,0,40,72V216a16,16,0,0,0,16,16H168a16,16,0,0,0,16-16V200h16a16,16,0,0,0,16-16V72A8,8,0,0,0,213.66,66.34ZM168,216H56V72h76.69L168,107.31v84.53c0,.06,0,.11,0,.16s0,.1,0,.16V216Zm32-32H184V104a8,8,0,0,0-2.34-5.66l-40-40A8,8,0,0,0,136,56H88V40h76.69L200,75.31Zm-56-32a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h48A8,8,0,0,1,144,152Zm0,32a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h48A8,8,0,0,1,144,184Z"/></svg></span><div><h3>Permission aware RAG and agents</h3><p>Approved documents, databases, APIs and tools</p></div><span class="label">Layer 3</span></div>
+        <div class="layer"><span class="ico"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M152,96H104a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V104A8,8,0,0,0,152,96Zm-8,48H112V112h32Zm88,0H216V112h16a8,8,0,0,0,0-16H216V56a16,16,0,0,0-16-16H160V24a8,8,0,0,0-16,0V40H112V24a8,8,0,0,0-16,0V40H56A16,16,0,0,0,40,56V96H24a8,8,0,0,0,0,16H40v32H24a8,8,0,0,0,0,16H40v40a16,16,0,0,0,16,16H96v16a8,8,0,0,0,16,0V216h32v16a8,8,0,0,0,16,0V216h40a16,16,0,0,0,16-16V160h16a8,8,0,0,0,0-16Zm-32,56H56V56H200v95.87s0,.09,0,.13,0,.09,0,.13V200Z"/></svg></span><div><h3>Approved models</h3><p>Private SLM, open weight model or enterprise API</p></div><span class="label">Layer 4</span></div>
+        <div class="layer"><span class="ico"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H128a8,8,0,0,1,0-16h88A8,8,0,0,1,224,128ZM128,72h88a8,8,0,0,0,0-16H128a8,8,0,0,0,0,16Zm88,112H128a8,8,0,0,0,0,16h88a8,8,0,0,0,0-16ZM82.34,42.34,56,68.69,45.66,58.34A8,8,0,0,0,34.34,69.66l16,16a8,8,0,0,0,11.32,0l32-32A8,8,0,0,0,82.34,42.34Zm0,64L56,132.69,45.66,122.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Zm0,64L56,196.69,45.66,186.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Z"/></svg></span><div><h3>Evaluation, audit and operations</h3><p>Every question, answer and action logged and monitored</p></div><span class="label">Layer 5</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tagline" aria-label="Our promise">
+    <div class="wrap"><p id="taglineText">Your AI should know what each person is allowed to see,<br>and do only what <span class="accent">you approve.</span></p></div>
+  </section>
+
+  <section id="solutions" style="padding-top:0">
+    <div class="wrap">
+      <div class="split-head">
+        <div class="sec-head reveal"><span class="label">What we engineer</span><h2 class="heading-2">Build something new, or <span class="hl">secure</span> what you already run</h2></div>
+        <p class="title-2 muted reveal">Every system is <span class="hl">customized</span> to your data, roles and security rules. Timelines are indicative and confirmed after technical scoping.</p>
+      </div>
+      <div class="bento">
+        <article class="tile w4 dark reveal">
+          <div class="tile-top"><span class="tile-ico"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M168,112a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,112Zm-8,24H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16Zm72-8A104,104,0,0,1,79.12,219.82L45.07,231.17a16,16,0,0,1-20.24-20.24l11.35-34.05A104,104,0,1,1,232,128Zm-16,0A88,88,0,1,0,51.81,172.06a8,8,0,0,1,.66,6.54L40,216,77.4,203.53a7.85,7.85,0,0,1,2.53-.42,8,8,0,0,1,4,1.08A88,88,0,0,0,216,128Z"/></svg></span><span class="weeks">2 to 5 weeks</span></div>
+          <h3 class="heading-5">Knowledge copilots and chatbots your team can trust</h3>
+          <p class="body-3 muted">Assistants that answer from your own policies, SOPs and documents, with citations, and only from what the person asking is allowed to see.</p>
+          <ul><li><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg> Website and WhatsApp chatbots</li><li><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg> Policy, SOP and HR assistants</li><li><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg> Permission aware document search</li></ul>
+        </article>
+        <article class="tile w2 reveal">
+          <div class="tile-top"><span class="tile-ico"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></svg></span><span class="weeks">1 to 3 weeks</span></div>
+          <h3 class="heading-6"><span class="hl">AI security</span> assessment and hardening</h3>
+          <p class="body-6 muted">Already running chatbots, RAG or agents? Agent security and RAG security testing shows what they can access, expose and execute, then we fix what we find.</p>
+        </article>
+        <article class="tile w3 reveal">
+          <div class="tile-top"><span class="tile-ico"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M245.66,74.34l-32-32a8,8,0,0,0-11.32,11.32L220.69,72H208c-49.33,0-61.05,28.12-71.38,52.92-9.38,22.51-16.92,40.59-49.48,42.84a40,40,0,1,0,.1,16c43.26-2.65,54.34-29.15,64.14-52.69C161.41,107,169.33,88,208,88h12.69l-18.35,18.34a8,8,0,0,0,11.32,11.32l32-32A8,8,0,0,0,245.66,74.34ZM48,200a24,24,0,1,1,24-24A24,24,0,0,1,48,200Z"/></svg></span><span class="weeks">2 to 6 weeks</span></div>
+          <h3 class="heading-6">Agents that act, with your sign off</h3>
+          <p class="body-6 muted">Agents and workflow automation that take real actions in your CRM and tools, with approval steps, least privilege access and rollback.</p>
+          <ul><li><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg> Support and helpdesk agents</li><li><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg> Operations and back office automation</li></ul>
+        </article>
+        <article class="tile w3 reveal">
+          <div class="tile-top"><span class="tile-ico"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M128,112a28,28,0,0,0-8,54.83V184a8,8,0,0,0,16,0V166.83A28,28,0,0,0,128,112Zm0,40a12,12,0,1,1,12-12A12,12,0,0,1,128,152Zm80-72H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z"/></svg></span><span class="weeks">3 to 8 weeks</span></div>
+          <h3 class="heading-6">Private AI inside your boundary</h3>
+          <p class="body-6 muted">The right model for each job, deployed in your VPC, on your servers or behind an approved API, with cost and quality benchmarks.</p>
+          <ul><li><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg> Open weight and small language models</li><li><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg> Air gapped and hybrid deployments</li></ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head reveal"><span class="label">Who we build for</span><h2 class="heading-3">Regulated, data heavy teams in India</h2></div>
+      <div class="inds">
+        <div class="ind reveal"><svg class="i-lg" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M24,104H48v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16H208V104h24a8,8,0,0,0,4.19-14.81l-104-64a8,8,0,0,0-8.38,0l-104,64A8,8,0,0,0,24,104Zm40,0H96v64H64Zm80,0v64H112V104Zm48,64H160V104h32ZM128,41.39,203.74,88H52.26ZM248,208a8,8,0,0,1-8,8H16a8,8,0,0,1,0-16H240A8,8,0,0,1,248,208Z"/></svg><h3 class="title-3">NBFC and fintech</h3><p class="body-6 muted">Credit policy copilots, loan operations agents</p></div>
+        <div class="ind reveal"><svg class="i-lg" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M240,126.63A112.44,112.44,0,0,0,51.75,53.75a111.56,111.56,0,0,0-35.7,72.88A16,16,0,0,0,32,144h88v56a32,32,0,0,0,64,0,8,8,0,0,0-16,0,16,16,0,0,1-32,0V144h88a16,16,0,0,0,16-17.37ZM32,128l0,0a96.15,96.15,0,0,1,76.2-85.89C96.48,58,81.85,86.11,80.17,128Zm64.15,0c1.39-30.77,10.53-52.81,18.3-66.24A106.44,106.44,0,0,1,128,43.16a106.31,106.31,0,0,1,13.52,18.6C154.8,84.7,159,109.28,159.82,128Zm79.65,0c-1.68-41.89-16.31-70-28-85.94A96.07,96.07,0,0,1,224,128Z"/></svg><h3 class="title-3">Insurance and TPA</h3><p class="body-6 muted">Claims document agents, policy questions</p></div>
+        <div class="ind reveal"><svg class="i-lg" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M201.89,54.66A103.43,103.43,0,0,0,128.79,24H128A104,104,0,0,0,24,128v56a24,24,0,0,0,24,24H64a24,24,0,0,0,24-24V144a24,24,0,0,0-24-24H40.36A88.12,88.12,0,0,1,190.54,65.93,87.39,87.39,0,0,1,215.65,120H192a24,24,0,0,0-24,24v40a24,24,0,0,0,24,24h24a24,24,0,0,1-24,24H136a8,8,0,0,0,0,16h56a40,40,0,0,0,40-40V128A103.41,103.41,0,0,0,201.89,54.66ZM64,136a8,8,0,0,1,8,8v40a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V136Zm128,56a8,8,0,0,1-8-8V144a8,8,0,0,1,8-8h24v56Z"/></svg><h3 class="title-3">BPO and KPO</h3><p class="body-6 muted">Process agents with each client's data kept separate</p></div>
+        <div class="ind reveal"><svg class="i-lg" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M240,208H224V96a16,16,0,0,0-16-16H144V32a16,16,0,0,0-24.88-13.32L39.12,72A16,16,0,0,0,32,85.34V208H16a8,8,0,0,0,0,16H240a8,8,0,0,0,0-16ZM208,96V208H144V96ZM48,85.34,128,32V208H48ZM112,112v16a8,8,0,0,1-16,0V112a8,8,0,1,1,16,0Zm-32,0v16a8,8,0,0,1-16,0V112a8,8,0,1,1,16,0Zm0,56v16a8,8,0,0,1-16,0V168a8,8,0,0,1,16,0Zm32,0v16a8,8,0,0,1-16,0V168a8,8,0,0,1,16,0Z"/></svg><h3 class="title-3">GCCs</h3><p class="body-6 muted">Engineering copilots across wikis and tickets</p></div>
+        <div class="ind reveal"><svg class="i-lg" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,40V76a8,8,0,0,1-16,0V48H180a8,8,0,0,1,0-16h36A8,8,0,0,1,224,40Zm-8,132a8,8,0,0,0-8,8v28H180a8,8,0,0,0,0,16h36a8,8,0,0,0,8-8V180A8,8,0,0,0,216,172ZM76,208H48V180a8,8,0,0,0-16,0v36a8,8,0,0,0,8,8H76a8,8,0,0,0,0-16ZM40,84a8,8,0,0,0,8-8V48H76a8,8,0,0,0,0-16H40a8,8,0,0,0-8,8V76A8,8,0,0,0,40,84Zm136,92a8,8,0,0,1-6.41-3.19,52,52,0,0,0-83.2,0,8,8,0,1,1-12.8-9.62A67.94,67.94,0,0,1,101,141.51a40,40,0,1,1,53.94,0,67.94,67.94,0,0,1,27.43,21.68A8,8,0,0,1,176,176Zm-48-40a24,24,0,1,0-24-24A24,24,0,0,0,128,136Z"/></svg><h3 class="title-3">HR and hiring</h3><p class="body-6 muted">AI interview, screening and HR assistants</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" style="background:var(--paper-2)">
+    <div class="wrap">
+      <div class="sec-head reveal"><span class="label">How we work</span><h2 class="heading-2">From first call to <span class="accent">production</span></h2></div>
+      <div class="process">
+        <div class="pstep reveal"><span class="label">Week 0 · Free</span><h3 class="heading-6">Architecture review</h3><p class="body-3 muted">A 30 minute working session with the engineers who would build it. One workflow, the likely risks, deployment options and an indicative timeline.</p></div>
+        <div class="pstep reveal"><span class="label">Weeks 1 to 8</span><h3 class="heading-6">Fixed scope pilot</h3><p class="body-3 muted">A clear scope and project fee, then a working pilot with real users and agreed acceptance tests. Infrastructure costs are listed separately.</p></div>
+        <div class="pstep reveal"><span class="label">Ongoing</span><h3 class="heading-6">Production and operations</h3><p class="body-3 muted">Integrations, hardening and rollout, followed by a defined support plan covering monitoring, evaluation and change.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="split-head">
+        <div class="sec-head reveal"><span class="label">Proof of work</span><h2 class="heading-3">AI products our team has shipped</h2></div>
+        <p class="title-2 muted reveal">Real systems in use, from learning platforms and exam evaluation to voice based hiring.</p>
+      </div>
+      <div class="built">
+        <div class="prod reveal"><span class="label">Education</span><h3 class="title-3">Crafting Brain LMS</h3><p class="body-6 muted">AI integrated learning platform and workflow automation</p></div>
+        <div class="prod reveal"><span class="label">Assessment</span><h3 class="title-3">EvalSea</h3><p class="body-6 muted">AI exam evaluation and assessment automation</p></div>
+        <div class="prod reveal"><span class="label">Marketing</span><h3 class="title-3">Posting Expert</h3><p class="body-6 muted">AI enabled marketing and publishing platform</p></div>
+        <div class="prod reveal"><span class="label">Hiring</span><h3 class="title-3">HR Bot</h3><p class="body-6 muted">Voice based recruitment and interview assistant</p></div>
+        <div class="prod reveal"><span class="label">Operations</span><h3 class="title-3">EMS</h3><p class="body-6 muted">Management system with AI assistant and automation</p></div>
+      </div>
+      <div class="case reveal">
+        <div><span class="label" style="color:#8EA0FF">Case study · EdTech</span><h3 class="heading-3" style="margin-top:var(--s-200)">Not a deck. <span class="accent" style="color:#AFBCFF">A deployment.</span></h3><p class="body-3 muted" style="margin-top:var(--s-200)">A private AI learning platform for an education client, built and deployed inside the client's own boundary.</p></div>
+        <div class="case-stats"><div><span class="stat">4 weeks</span><span class="caption-2 muted">from kickoff to a live, deployed platform</span></div><div><span class="stat">Zero</span><span class="caption-2 muted">learner data leaving the client's boundary</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" style="background:var(--paper-2)">
+    <div class="wrap faq-grid">
+      <div class="sec-head reveal" style="align-self:start"><span class="label">FAQ</span><h2 class="heading-3">Questions security and business teams ask us</h2><p class="body-3 muted">Something else on your mind? Bring it to the review.</p></div>
+      <div class="reveal">
+        <details><summary>Do you train AI models on our data? <span class="pm"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></svg></span></summary><p class="body-3">Not by default. Most assistants use retrieval: the model reads your approved documents when a question is asked, without being retrained. Fine tuning is a separate option we suggest only when it is clearly worth it.</p></details>
+        <details><summary>Can it run in our own cloud or on our servers? <span class="pm"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></svg></span></summary><p class="body-3">Yes. We deploy through an approved enterprise API, in your VPC, in a private cloud or on premise, fully air gapped, or as a hybrid with policy based routing. The choice follows your data sensitivity, budget and existing setup.</p></details>
+        <details><summary>How is pricing worked out? <span class="pm"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></svg></span></summary><p class="body-3">Project based. After the free review we share a fixed or milestone based quote. Cloud, GPU and AI API costs are listed separately and ideally billed to you directly. Maintenance is a defined package, quoted up front.</p></details>
+        <details><summary>How fast can we have something working? <span class="pm"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></svg></span></summary><p class="body-3">Smaller automations and chatbots can go live within a few weeks, and most pilots run in weeks rather than months. We share an indicative range on the first call and confirm it after technical scoping.</p></details>
+        <details><summary>We already run a chatbot. Can you help? <span class="pm"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></svg></span></summary><p class="body-3">Yes. Our assessment and hardening service checks what your chatbot, RAG pipeline or agents can access, expose and execute, tests them, and fixes what we find.</p></details>
+        <details><summary>Who will we actually work with? <span class="pm"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></svg></span></summary><p class="body-3">The engineers who design and build your system join from the first call, so architecture and security questions get answered directly.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="final" id="book">
+    <div class="wrap">
+      <div class="final-card">
+        <div class="reveal">
+          <span class="label" style="color:#8EA0FF">Secure enterprise AI · Free 30 minute review</span>
+          <h2 class="heading-2" style="margin-top:var(--s-200)">Book an architecture <span class="accent" style="color:#AFBCFF">review</span></h2>
+          <p class="title-2 muted" style="margin-top:var(--s-200)">Bring one workflow, whether it is a new idea or an AI system your security team has not approved yet.</p>
+          <ul class="included body-3">
+            <li><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg> Review of your use case and current setup</li>
+            <li><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg> Likely risks and how to control them</li>
+            <li><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg> Deployment options and an indicative timeline</li>
+            <li><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg> A fixed quote before any work starts, with no obligation</li>
+          </ul>
+          <div class="contact-alt caption-2 muted">Prefer email or phone? <span><a href="mailto:contact@inikola.com">contact@inikola.com</a> · +91 93050 09726</span></div>
+        </div>
+        <div class="launch reveal">
+          <span class="label">4 short steps</span>
+          <ol class="steps-list body-3">
+            <li><b class="title-3">What you need</b><span class="muted">Pick up to 2 areas and describe the problem in a few lines</span></li>
+            <li><b class="title-3">About you</b><span class="muted">Name, work email, phone, company, role and industry</span></li>
+            <li><b class="title-3">Timing and budget</b><span class="muted">When you want to start and where the budget stands</span></li>
+            <li><b class="title-3">Pick a 30 minute slot</b><span class="muted">Choose a day and time that suits you, in India time</span></li>
+          </ol>
+          <button class="btn button-md" type="button" data-book>Book an architecture review <svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></button>
+          <p class="caption-2 muted">We call within 1 business hour on working days to confirm your slot.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="bk-overlay" id="bkOverlay" hidden>
+  <div class="bk" role="dialog" aria-modal="true" aria-labelledby="bkTitle" id="bk">
+    <div class="bk-head">
+      <div>
+        <span class="label" id="bkStepLabel">Step 1 of 4</span>
+        <h2 class="heading-5" id="bkTitle">Book an architecture review</h2>
+      </div>
+      <button class="bk-x" type="button" id="bkClose" aria-label="Close"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button>
+    </div>
+    <div class="bk-prog" aria-hidden="true"><span id="bkBar"></span></div>
+    <form id="leadForm" novalidate>
+      <input type="hidden" name="ag" id="h-ag"><input type="hidden" name="gclid" id="h-gclid"><input type="hidden" name="utm_source" id="h-us"><input type="hidden" name="utm_medium" id="h-um"><input type="hidden" name="utm_campaign" id="h-uc"><input type="hidden" name="page" id="h-page">
+      <fieldset class="bk-step" data-step="1">
+        <legend class="title-2">What do you need help with?</legend>
+        <div class="field full"><span class="q-head"><span class="title-4" id="l-need">Pick up to 2</span><span class="caption-2 muted" id="needCount">0 of 2 selected</span></span>
+          <div class="needs" role="group" aria-labelledby="l-need" id="needs">
+            <button type="button" aria-pressed="false" data-v="Build an AI application, copilot or chatbot"><b>Build</b><span>An AI application, copilot or chatbot</span></button>
+            <button type="button" aria-pressed="false" data-v="Let our teams use AI safely on company documents and data"><b>Use AI safely</b><span>Let teams use AI on company documents and data</span></button>
+            <button type="button" aria-pressed="false" data-v="Automate a workflow or process with AI agents"><b>Automate</b><span>A workflow or process with AI agents</span></button>
+            <button type="button" aria-pressed="false" data-v="Test or secure an AI system we already have"><b>Test or secure</b><span>An AI system we already have</span></button>
+            <button type="button" aria-pressed="false" data-v="Set up AI policies, governance or compliance"><b>Govern</b><span>AI policies, governance or compliance</span></button>
+            <button type="button" aria-pressed="false" data-v="Run, monitor or improve AI that is already live"><b>Run and improve</b><span>AI that is already live</span></button>
+            <button type="button" aria-pressed="false" data-v="Train our teams on AI"><b>Train</b><span>Our teams on AI</span></button>
+            <button type="button" aria-pressed="false" data-v="A delivery partner for an AI project we are running"><b>Delivery partner</b><span>For an AI project we are running</span></button>
+            <button type="button" aria-pressed="false" data-v="Not sure yet, we need advice on where to start" class="wide"><b>Not sure yet</b><span>We need advice on where to start</span></button>
+          </div><input type="hidden" name="need"><span class="err">Choose at least one option.</span></div>
+        <div class="field full" data-min="15"><span class="q-head"><label class="title-4" for="f-problem">In 2 to 3 lines, what problem are you trying to solve?</label><span class="caption-2 muted" id="probCount">0 / 400</span></span>
+          <textarea id="f-problem" name="problem" maxlength="400" required placeholder="For example: Our support team spends hours searching policy PDFs. We want answers with sources, but customer data cannot leave our servers."></textarea><span class="err">Add a line or two about the problem, so we can prepare.</span></div>
+      </fieldset>
+
+      <fieldset class="bk-step" data-step="2" hidden>
+        <legend class="title-2">About you</legend>
+        <div class="grid2">
+          <div class="field"><label class="title-4" for="f-name">Full name</label><input id="f-name" name="name" autocomplete="name" required><span class="err">Enter your name.</span></div>
+          <div class="field"><label class="title-4" for="f-email">Work email</label><input id="f-email" name="email" type="email" autocomplete="email" required><span class="err">Enter a valid work email, like name@company.com.</span></div>
+          <div class="field"><label class="title-4" for="f-phone">Phone (WhatsApp preferred)</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" required placeholder="+91"><span class="err">Enter a phone number with at least 10 digits.</span></div>
+          <div class="field"><label class="title-4" for="f-company">Company</label><input id="f-company" name="company" autocomplete="organization" required><span class="err">Enter your company name.</span></div>
+          <div class="field"><label class="title-4" for="f-role">Your role</label><select id="f-role" name="role" required><option value="">Select</option><option>Founder, CEO or MD</option><option>CTO, CIO or IT head</option><option>Head of AI or data</option><option>COO or operations head</option><option>CISO or security head</option><option>Business or function head</option><option>Other</option></select><span class="err">Choose your role.</span></div>
+          <div class="field"><label class="title-4" for="f-size">Company size</label><select id="f-size" name="size" required><option value="">Select</option><option>1 to 50</option><option>51 to 250</option><option>251 to 1,000</option><option>1,000+</option></select><span class="err">Choose a company size.</span></div>
+        </div>
+        <div class="field full combo-field"><label class="title-4" for="f-industry-q" id="l-ind">Your industry</label>
+          <div class="combo" id="combo">
+            <div class="combo-box"><input id="f-industry-q" type="text" role="combobox" aria-expanded="false" aria-controls="indList" aria-autocomplete="list" autocomplete="off" placeholder="Search or choose your industry"><span class="combo-chev" aria-hidden="true">⌄</span></div>
+            <ul class="combo-list" id="indList" role="listbox" aria-labelledby="l-ind" hidden></ul>
+          </div><input type="hidden" name="industry" id="f-industry"><span class="err">Choose your industry.</span></div>
+        <label class="check body-6"><input type="checkbox" name="whatsapp_consent" id="f-wa" value="yes" checked> Send my booking confirmation and reminders on WhatsApp</label>
+      </fieldset>
+
+      <fieldset class="bk-step" data-step="3" hidden>
+        <legend class="title-2">Timing and budget</legend>
+        <div class="field full"><span class="title-4" id="l-start">When do you want to start?</span>
+          <div class="chips opts" role="radiogroup" aria-labelledby="l-start" data-name="start" data-required>
+            <button type="button" role="radio" aria-checked="false" data-v="Within 1 month"><b>Within 1 month</b><span>Ready to begin</span></button>
+            <button type="button" role="radio" aria-checked="false" data-v="1 to 3 months"><b>1 to 3 months</b><span>Planning the next step</span></button>
+            <button type="button" role="radio" aria-checked="false" data-v="3 to 6 months"><b>3 to 6 months</b><span>On the roadmap</span></button>
+            <button type="button" role="radio" aria-checked="false" data-v="Just researching"><b>Just researching</b><span>Exploring options</span></button>
+          </div><input type="hidden" name="start"><span class="err">Choose when you want to start.</span></div>
+        <div class="field full"><span class="title-4" id="l-budget">Is there a budget for this?</span>
+          <div class="chips opts three" role="radiogroup" aria-labelledby="l-budget" data-name="budget" data-required>
+            <button type="button" role="radio" aria-checked="false" data-v="Yes, approved"><b>Yes, approved</b><span>Budget is in place</span></button>
+            <button type="button" role="radio" aria-checked="false" data-v="Being planned this quarter or year"><b>Being planned</b><span>This quarter or year</span></button>
+            <button type="button" role="radio" aria-checked="false" data-v="Not yet, we need a business case first"><b>Not yet</b><span>We need a business case first</span></button>
+          </div><input type="hidden" name="budget"><span class="err">Choose an option.</span></div>
+      </fieldset>
+
+      <fieldset class="bk-step" data-step="4" hidden>
+        <legend class="title-2">Pick a 30 minute slot</legend>
+        <p class="body-6 muted">All times are India time (IST). Our team confirms your slot on a short call.</p>
+        <div class="field full"><span class="title-4" id="l-day">Day</span><div class="days" id="days" role="radiogroup" aria-labelledby="l-day"></div></div>
+        <div class="field full"><span class="title-4" id="l-slot">Time</span><div class="slots" id="slots" role="radiogroup" aria-labelledby="l-slot"></div><span class="err" id="slotErr">Choose a day and a time, or ask us to call you.</span></div>
+        <input type="hidden" name="slot_date"><input type="hidden" name="slot_time">
+        <label class="check body-6"><input type="checkbox" name="call_me" id="f-callme" value="yes"> None of these work, call me to find a time</label>
+      </fieldset>
+
+      <div class="bk-done" id="bkDone" hidden tabindex="-1">
+        <span class="done-ic"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z"/></svg></span>
+        <h3 class="heading-5">Your review is requested</h3>
+        <p class="body-3" id="doneSlot"></p>
+        <p class="body-6 muted">Our team will contact you to confirm availability and arrange your review.</p>
+        <button class="btn button-md" type="button" id="bkDoneClose">Done</button>
+      </div>
+
+      <p id="deliveryStatus" role="status" class="body-6"></p>
+      <div class="bk-foot" id="bkFoot">
+        <button class="btn ghost button-md" type="button" id="bkBack" hidden><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg> Back</button>
+        <button class="btn button-md" type="button" id="bkNext">Continue <svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></button>
+        <button class="btn button-md" type="submit" id="submitBtn" hidden>Request this slot <svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></button>
+      </div>
+      <p class="caption-2 muted bk-note">Your details are used only to arrange and prepare the review.</p>
+    </form>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div><a class="logo title-3" href="#top" style="color:var(--night-ink);margin-bottom:var(--s-200)"><svg class="i-lg" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M176,232a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,232Zm40-128a87.55,87.55,0,0,1-33.64,69.21A16.24,16.24,0,0,0,176,186v6a16,16,0,0,1-16,16H96a16,16,0,0,1-16-16v-6a16,16,0,0,0-6.23-12.66A87.59,87.59,0,0,1,40,104.49C39.74,56.83,78.26,17.14,125.88,16A88,88,0,0,1,216,104Zm-16,0a72,72,0,0,0-73.74-72c-39,.92-70.47,33.39-70.26,72.39a71.65,71.65,0,0,0,27.64,56.3A32,32,0,0,1,96,186v6h64v-6a32.15,32.15,0,0,1,12.47-25.35A71.65,71.65,0,0,0,200,104Zm-16.11-9.34a57.6,57.6,0,0,0-46.56-46.55,8,8,0,0,0-2.66,15.78c16.57,2.79,30.63,16.85,33.44,33.45A8,8,0,0,0,176,104a9,9,0,0,0,1.35-.11A8,8,0,0,0,183.89,94.66Z"/></svg>iNikola</a><p class="body-6"><span class="hl">Secure Enterprise AI</span>, built for your business. From a blocked AI use case to security approved production.</p></div>
+      <div><span class="label">Solutions</span><a href="#solutions">Knowledge copilots</a><a href="#solutions">Agentic automation</a><a href="#solutions">Private and secure AI</a><a href="#solutions">Assessment and hardening</a></div>
+      <div><span class="label">This page</span><a href="#architecture">Security approach</a><a href="#how">How we work</a><a href="#faq">FAQ</a><a href="#book">Book a review</a></div>
+      <div><span class="label">Contact</span><a href="mailto:contact@inikola.com">contact@inikola.com</a><a href="tel:+919305009726">+91 93050 09726</a><a href="#top">Hyderabad, Telangana, India</a></div>
+    </div>
+    <div class="foot-bottom"><span>© 2026 iNikola Technologies. All rights reserved.</span><nav aria-label="Legal"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="#top">Back to top</a></nav></div>
+  </div>
+</footer>
+
+<script type="module">
+import { submitCampaignLead, trackCampaign } from "/src/lib/campaign.js";
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* Boundary trace demo: three scenarios, auto plays while in view, user can pick one */
+  var S = {
+    claims: {
+      asker: "Insurance claims copilot", boundary: "Approved boundary · customer VPC",
+      q: 'Summarise claim CLM 20418 for Ravi Kumar, mobile <span class="pii" data-mask="•••• •• 210">98450 12210</span>, and list missing documents.',
+      steps: ["role: claims", "PII masked", "4 permitted", "private LLM", "clean"], stopAt: -1, egress: false,
+      label: "Copilot answer",
+      answer: "Claim CLM 20418 is a cashless hospitalisation claim under review. Two documents are missing: the final hospital bill and the discharge summary. Request both from the hospital desk.",
+      tags: [["cite", "Claims SOP · 4.2"], ["cite", "Claim file CLM 20418"]],
+      log: [["identity", "sso → <b>claims_handler</b>"], ["gateway", "dlp masked <b>1 phone number</b>"], ["audit", "event written · <b>immutable</b>"]]
+    },
+    branch: {
+      asker: "Credit policy copilot · NBFC", boundary: "Approved boundary · private cloud",
+      q: "What is the approval rule for gold loans above our high value threshold?",
+      steps: ["role: branch", "allowed", "0 permitted", "not called", "not called"], stopAt: 2, egress: false,
+      label: "Copilot answer",
+      answer: "That policy is limited to the Credit Risk team, so I cannot share it. I can show the customer facing gold loan FAQ, or route your question to your branch manager.",
+      tags: [["deny", "Restricted by ACL"]],
+      log: [["identity", "sso → <b>branch_staff</b>"], ["retrieval", "credit policy → <b>denied by ACL</b>", 1], ["audit", "event written · <b>immutable</b>"]]
+    },
+    public: {
+      asker: "Ops user · public chatbot", boundary: "Approved boundary · customer VPC",
+      q: "Paste this customer list into a public chatbot and clean up the formatting.",
+      steps: ["role: ops", "confidential", "not called", "not called", "not called"], stopAt: 1, egress: true,
+      label: "Gateway response",
+      answer: "Public AI tools are not approved for confidential data. Use the internal copilot instead, which formats the file without it leaving your boundary.",
+      tags: [["deny", "Egress blocked at edge"]],
+      log: [["gateway", "classification → <b>confidential</b>"], ["egress", "public endpoint → <b>blocked</b>", 1], ["audit", "event written · <b>immutable</b>"]]
+    }
+  };
+  var order = ["claims", "branch", "public"], cur = 0, run = 0, auto = true, visible = false, playing = false;
+  var $ = function (id) { return document.getElementById(id); };
+  var sts = document.querySelectorAll(".st"), tabs = document.querySelectorAll(".role");
+  function wait(ms, id) { return new Promise(function (res, rej) { setTimeout(function () { id === run ? res() : rej(); }, ms); }); }
+  function movePacket(i) { var w = $("rail").offsetWidth; $("packet").style.transform = "translateX(" + (w * 0.2 * i) + "px)"; }
+  function reset(d) {
+    $("asker").innerHTML = '<span>' + d.asker + '</span>'; $("bname").textContent = d.boundary;
+    $("qtext").innerHTML = ""; $("answer").innerHTML = ""; $("log").innerHTML = "";
+    $("egress").classList.remove("hit"); $("egressState").textContent = "egress blocked";
+    $("fill").style.transform = "scaleX(0)"; $("fill").classList.remove("stop");
+    var p = $("packet"); p.classList.remove("on", "bad"); p.style.transition = "none"; movePacket(0); p.offsetWidth; p.style.transition = "";
+    sts.forEach(function (s) { s.classList.remove("lit", "stop", "off"); s.querySelector(".vl").textContent = ""; });
+  }
+  function buildAnswer(d) {
+    var a = $("answer");
+    a.innerHTML = '<span class="label">' + d.label + '</span><span class="body">' + d.answer.split(" ").map(function (w) { return '<span class="w">' + w + ' </span>'; }).join("") + '</span><span class="tags">' + d.tags.map(function (t) { return '<span class="tag ' + t[0] + '">' + t[1] + '</span>'; }).join("") + '</span>';
+    $("log").innerHTML = d.log.map(function (l) { return '<div><em' + (l[2] ? ' class="bad"' : '') + '>' + l[0] + '</em><span>' + l[1] + '</span></div>'; }).join("");
+  }
+  function finalState(d) {
+    reset(d); $("qtext").innerHTML = d.q; $("caret").style.display = "none";
+    var pii = $("qtext").querySelector(".pii"); if (pii) { pii.textContent = pii.dataset.mask; pii.classList.add("masked"); }
+    var end = d.stopAt >= 0 ? d.stopAt : 4;
+    sts.forEach(function (s, i) { s.querySelector(".vl").textContent = d.steps[i]; s.classList.add(i < end || d.stopAt < 0 ? "lit" : i === end ? "stop" : "off"); });
+    $("fill").style.transform = "scaleX(" + (end / 4) + ")"; if (d.stopAt >= 0) $("fill").classList.add("stop");
+    if (d.egress) $("egress").classList.add("hit");
+    buildAnswer(d); document.querySelectorAll(".answer .w, .tag, .log div").forEach(function (e) { e.classList.add("on"); });
+  }
+  async function play(key) {
+    var id = ++run, d = S[key];
+    tabs.forEach(function (t) { var on = t.dataset.s === key; t.setAttribute("aria-selected", on ? "true" : "false"); t.querySelector(".prog").classList.remove("run"); });
+    if (reduce) { finalState(d); return; }
+    reset(d); $("caret").style.display = "";
+    var bar = document.querySelector('.role[data-s="' + key + '"] .prog');
+    if (auto) { bar.style.setProperty("--dur", "11500ms"); bar.offsetWidth; bar.classList.add("run"); }
+    try {
+      /* 1. type the request */
+      var tmp = document.createElement("div"); tmp.innerHTML = d.q; var piiHtml = tmp.querySelector(".pii");
+      var parts = d.q.split(/(<span class="pii"[^>]*>[^<]*<\/span>)/);
+      for (var p = 0; p < parts.length; p++) {
+        if (parts[p].indexOf("pii") > -1) { $("qtext").insertAdjacentHTML("beforeend", parts[p]); await wait(160, id); continue; }
+        for (var c = 0; c < parts[p].length; c++) { $("qtext").insertAdjacentText("beforeend", parts[p][c]); if (c % 2) await wait(22, id); }
+      }
+      await wait(350, id); $("caret").style.display = "none";
+      /* 2. packet walks the boundary */
+      var pk = $("packet"), end = d.stopAt >= 0 ? d.stopAt : 4;
+      pk.classList.add("on"); await wait(200, id);
+      for (var i = 0; i <= end; i++) {
+        movePacket(i); $("fill").style.transform = "scaleX(" + (i / 4) + ")";
+        await wait(i ? 560 : 120, id);
+        var s = sts[i]; s.querySelector(".vl").textContent = d.steps[i];
+        if (i === end && d.stopAt >= 0) { s.classList.add("stop"); pk.classList.add("bad"); $("fill").classList.add("stop"); }
+        else s.classList.add("lit");
+        if (i === 1) { var pii = $("qtext").querySelector(".pii"); if (pii) { pii.textContent = pii.dataset.mask; pii.classList.add("masked"); } }
+        await wait(260, id);
+      }
+      if (d.egress) { $("egress").classList.add("hit"); await wait(300, id); }
+      for (var k = end + 1; k < 5; k++) { sts[k].querySelector(".vl").textContent = d.steps[k]; sts[k].classList.add("off"); }
+      pk.classList.remove("on");
+      /* 3. answer streams in, then audit rows */
+      buildAnswer(d); var ws = document.querySelectorAll(".answer .w");
+      for (var w = 0; w < ws.length; w++) { ws[w].classList.add("on"); await wait(38, id); }
+      var tg = document.querySelectorAll(".tag"); for (var t = 0; t < tg.length; t++) { tg[t].classList.add("on"); await wait(160, id); }
+      var lg = document.querySelectorAll(".log div"); for (var l = 0; l < lg.length; l++) { lg[l].classList.add("on"); await wait(220, id); }
+      /* 4. hold, then next scenario */
+      await wait(3200, id);
+      if (auto && visible) { cur = (cur + 1) % order.length; play(order[cur]); } else playing = false;
+    } catch (e) { /* superseded by a newer run */ }
+  }
+  tabs.forEach(function (t) { t.addEventListener("click", function () { auto = false; cur = order.indexOf(t.dataset.s); play(t.dataset.s); }); });
+  window.addEventListener("resize", function () { var a = document.querySelectorAll(".st.lit, .st.stop"); if (a.length) { var p = $("packet"); p.style.transition = "none"; movePacket(a.length - 1); p.offsetWidth; p.style.transition = ""; } });
+  if (reduce || !("IntersectionObserver" in window)) { finalState(S.claims); }
+  else {
+    finalState(S.claims);
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) { visible = e.isIntersecting; if (visible && !playing) { playing = true; play(order[cur]); } });
+    }, { threshold: 0.35 }).observe(document.querySelector(".trace"));
+  }
+
+  /* Ad group headlines (?ag=...) */
+  var copy = {
+    chatbot: ['<span class="hl">Secure</span> AI chatbots, <span class="accent">customized</span> for your business', "Website, WhatsApp and internal chatbots that answer from your own documents, with citations and role based access, deployed inside your approved boundary."],
+    agents: ['<span class="hl">Secure</span> AI agents, <span class="accent">customized</span> to your workflows', "Agents for support, sales, HR and operations, with approval steps, least privilege access and a full audit trail."],
+    automation: ['<span class="hl">Secure</span> AI automation, <span class="accent">customized</span> to how you work', "Automate repetitive back office work with AI that fits your tools, keeps people in the loop and passes your security review."],
+    support: ['<span class="hl">Secure</span> AI support agents, <span class="accent">customized</span> to your knowledge', "Resolve routine queries faster with AI that answers from your knowledge base, respects access rules and hands off cleanly to your team."],
+    hr: ['<span class="hl">Secure</span> AI interview bots, <span class="accent">customized</span> to your hiring', "From the team behind HR Bot: voice and chat interviews, screening and HR assistants, tailored to your roles and secured for candidate data."]
+  };
+  try {
+    var ag = new URLSearchParams(window.location.search).get("ag");
+    if (ag && Object.prototype.hasOwnProperty.call(copy, ag)) { document.getElementById("headline").innerHTML = copy[ag][0]; document.getElementById("subhead").textContent = copy[ag][1]; }
+  } catch (e) {}
+
+  /* Mobile menu */
+  var toggle = document.getElementById("menuToggle"), menu = document.getElementById("mobileMenu");
+  function setMenu(open) {
+    document.body.classList.toggle("menu-open", open);
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    menu.setAttribute("aria-hidden", open ? "false" : "true");
+    menu.inert = !open;
+    var links = menu.querySelectorAll("a"), step = Math.min(60, Math.floor(400 / links.length));
+    links.forEach(function (a, i) { a.style.transitionDelay = open ? (i * step) + "ms" : "0ms"; });
+  }
+  toggle.addEventListener("click", function () { setMenu(!document.body.classList.contains("menu-open")); });
+  menu.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", function () { setMenu(false); }); });
+
+  /* Current section in nav */
+  var navLinks = document.querySelectorAll(".nav-links a");
+  if ("IntersectionObserver" in window) {
+    var so = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) navLinks.forEach(function (a) { a.setAttribute("aria-current", a.getAttribute("href") === "#" + e.target.id ? "true" : "false"); }); });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    ["solutions", "architecture", "how", "faq"].forEach(function (id) { var el = document.getElementById(id); if (el) so.observe(el); });
+  }
+
+  /* Scroll reveals (below the first screen only, once) */
+  if (!reduce && "IntersectionObserver" in window) {
+    var ro = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); e.target.classList.remove("pre"); ro.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach(function (el) { if (el.getBoundingClientRect().top > window.innerHeight) { el.classList.add("pre"); ro.observe(el); } });
+  }
+
+  /* Tagline reveal, word by word */
+  var tag = document.getElementById("taglineText");
+  (function wrapWords(node) {
+    Array.prototype.slice.call(node.childNodes).forEach(function (ch) {
+      if (ch.nodeType === 3) {
+        var frag = document.createDocumentFragment();
+        ch.textContent.split(/(\s+)/).forEach(function (part) {
+          if (!part) return;
+          if (/^\s+$/.test(part)) frag.appendChild(document.createTextNode(part));
+          else { var s = document.createElement("span"); s.className = "w"; s.textContent = part; frag.appendChild(s); }
+        });
+        node.replaceChild(frag, ch);
+      } else if (ch.nodeType === 1 && ch.tagName !== "BR") wrapWords(ch);
+    });
+  })(tag);
+  var words = tag.querySelectorAll(".w");
+  if (reduce) words.forEach(function (w) { w.classList.add("on"); });
+  else {
+    var ticking = false;
+    var update = function () { var line = window.innerHeight * 0.72; words.forEach(function (w) { if (!w.classList.contains("on") && w.getBoundingClientRect().top < line) w.classList.add("on"); }); ticking = false; };
+    window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    update();
+  }
+
+  /* Booking modal: four steps and a preferred-time request (not live availability). */
+  /* Preferred review times in IST; the team confirms availability after delivery. */
+  var SLOTS = { days: 10, times: ["10:00","10:30","11:00","11:30","12:00","12:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30"] };
+  var overlay = document.getElementById("bkOverlay"), form = document.getElementById("leadForm"), emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  var step = 1, lastFocus = null, started = false;
+  var steps = form.querySelectorAll(".bk-step"), bar = document.getElementById("bkBar"), stepLabel = document.getElementById("bkStepLabel");
+  var nextB = document.getElementById("bkNext"), backB = document.getElementById("bkBack"), subB = document.getElementById("submitBtn");
+  var qs = new URLSearchParams(location.search);
+  ["ag","gclid","utm_source","utm_medium","utm_campaign"].forEach(function (k, i) { var el = document.getElementById(["h-ag","h-gclid","h-us","h-um","h-uc"][i]); if (el) el.value = qs.get(k) || ""; });
+  document.getElementById("h-page").value = location.href;
+  var agUse = { chatbot: "AI chatbot", agents: "AI agent", automation: "Workflow automation", support: "Customer support AI", hr: "HR assistant" };
+  function track(ev, extra) { trackCampaign(ev, extra); }
+
+  function openBk(e) {
+    if (e) e.preventDefault();
+    lastFocus = document.activeElement; overlay.hidden = false; document.body.classList.add("bk-lock");
+    requestAnimationFrame(function () { overlay.classList.add("open"); });
+    if (!started) { started = true; track("form_start"); }
+    setTimeout(function () { var f = steps[step - 1] ? steps[step - 1].querySelector("input:not([type=hidden]), select, button") : null; (f || document.getElementById("bkClose")).focus(); }, 60);
+  }
+  function closeBk() { overlay.classList.remove("open"); document.body.classList.remove("bk-lock"); setTimeout(function () { overlay.hidden = true; if (lastFocus) lastFocus.focus(); }, 300); }
+  document.querySelectorAll('a[href="#book"], [data-book]').forEach(function (a) { a.addEventListener("click", function (e) { var mm = document.body.classList.contains("menu-open"); if (mm && document.getElementById("menuToggle")) document.getElementById("menuToggle").click(); openBk(e); }); });
+  document.getElementById("bkClose").addEventListener("click", closeBk);
+  document.getElementById("bkDoneClose").addEventListener("click", closeBk);
+  overlay.addEventListener("click", function (e) { if (e.target === overlay) closeBk(); });
+  document.addEventListener("keydown", function (e) {
+    if (overlay.hidden) return;
+    if (e.key === "Escape") closeBk();
+    if (e.key === "Tab") { var f = [].slice.call(overlay.querySelectorAll("button:not([hidden]):not([disabled]), input:not([type=hidden]), select, textarea")).filter(function (x) { return x.offsetParent !== null; }); if (!f.length) return; var first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
+  });
+
+  /* chip radio groups */
+  function pick(group, btn) { group.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-checked", b === btn ? "true" : "false"); }); var hid = group.parentNode.querySelector('input[name="' + group.dataset.name + '"]'); if (hid) hid.value = btn.dataset.v; var f = group.closest(".field"); if (f) f.dataset.invalid = "false"; }
+  form.querySelectorAll(".chips").forEach(function (g) { g.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) pick(g, b); }); });
+  /* Q1: pick up to 2 */
+  var needsEl = document.getElementById("needs"), needHidden = form.querySelector('input[name="need"]');
+  function syncNeeds() {
+    var on = [].slice.call(needsEl.querySelectorAll('button[aria-pressed="true"]'));
+    needHidden.value = on.map(function (b) { return b.dataset.v; }).join(" | ");
+    document.getElementById("needCount").textContent = on.length + " of 2 selected";
+    needsEl.querySelectorAll("button").forEach(function (b) { b.classList.toggle("dim", on.length >= 2 && b.getAttribute("aria-pressed") !== "true"); });
+    if (on.length) needsEl.closest(".field").dataset.invalid = "false";
+  }
+  needsEl.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var on = b.getAttribute("aria-pressed") === "true", count = needsEl.querySelectorAll('button[aria-pressed="true"]').length;
+    if (!on && count >= 2) return;
+    b.setAttribute("aria-pressed", on ? "false" : "true"); syncNeeds();
+  });
+  var agNeed = { chatbot: "Build an AI application, copilot or chatbot", support: "Build an AI application, copilot or chatbot", hr: "Build an AI application, copilot or chatbot", agents: "Automate a workflow or process with AI agents", automation: "Automate a workflow or process with AI agents" };
+  if (agNeed[qs.get("ag")]) { needsEl.querySelectorAll("button").forEach(function (b) { if (b.dataset.v === agNeed[qs.get("ag")]) b.setAttribute("aria-pressed", "true"); }); syncNeeds(); }
+  /* Q2: character count */
+  var prob = document.getElementById("f-problem"); prob.addEventListener("input", function () { document.getElementById("probCount").textContent = prob.value.length + " / 400"; });
+  /* Q6: searchable, grouped industry list */
+  var IND = [["Financial services", ["Banking / NBFC / lending", "Insurance", "Wealth / AMC / broking", "Payments / fintech"]], ["Health", ["Pharma / healthcare / life sciences"]], ["Technology and services", ["Global Capability Centre (GCC)", "IT services / BPM / KPO"]], ["Industry", ["Manufacturing / engineering"]], ["Consumer and education", ["Education", "Retail / e-commerce"]], ["Public and professional", ["Legal / professional services", "Government / PSU"]], ["", ["Other"]]];
+  var cq = document.getElementById("f-industry-q"), cl = document.getElementById("indList"), ch = document.getElementById("f-industry"), act = -1;
+  function renderInd(filter) {
+    var f = (filter || "").toLowerCase(), html = "", n = 0;
+    IND.forEach(function (g) {
+      var items = g[1].filter(function (x) { return !f || x.toLowerCase().indexOf(f) > -1 || g[0].toLowerCase().indexOf(f) > -1; });
+      if (!items.length) return;
+      if (g[0]) html += '<li class="grp" role="presentation">' + g[0] + "</li>";
+      items.forEach(function (x) { html += '<li class="opt" role="option" id="ind-' + n + '" data-v="' + x + '" aria-selected="' + (ch.value === x) + '">' + x + (ch.value === x ? "<span>✓</span>" : "") + "</li>"; n++; });
+    });
+    cl.innerHTML = html || '<li class="none">No match. Choose Other.</li>'; act = -1;
+  }
+  function openInd() { renderInd(cq.value === ch.value ? "" : cq.value); cl.hidden = false; cq.setAttribute("aria-expanded", "true"); }
+  function closeInd() { cl.hidden = true; cq.setAttribute("aria-expanded", "false"); cq.removeAttribute("aria-activedescendant"); if (cq.value !== ch.value) cq.value = ch.value; }
+  function pickInd(v) { ch.value = v; cq.value = v; cq.closest(".field").dataset.invalid = "false"; closeInd(); }
+  cq.addEventListener("focus", openInd); cq.addEventListener("click", openInd);
+  cq.addEventListener("input", function () { renderInd(cq.value); cl.hidden = false; cq.setAttribute("aria-expanded", "true"); });
+  cq.addEventListener("keydown", function (e) {
+    var opts = cl.querySelectorAll(".opt");
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (cl.hidden) openInd(); opts = cl.querySelectorAll(".opt"); if (!opts.length) return; act = (act + (e.key === "ArrowDown" ? 1 : -1) + opts.length) % opts.length; opts.forEach(function (o, i) { o.classList.toggle("act", i === act); }); opts[act].scrollIntoView({ block: "nearest" }); cq.setAttribute("aria-activedescendant", opts[act].id); }
+    else if (e.key === "Enter") { e.preventDefault(); if (act > -1 && opts[act]) pickInd(opts[act].dataset.v); else if (opts.length === 1) pickInd(opts[0].dataset.v); }
+    else if (e.key === "Escape") { if (!cl.hidden) { e.stopPropagation(); closeInd(); } }
+  });
+  cl.addEventListener("mousedown", function (e) { var o = e.target.closest(".opt"); if (o) { e.preventDefault(); pickInd(o.dataset.v); } });
+  cq.addEventListener("blur", function () { setTimeout(closeInd, 120); });
+
+  /* validation */
+  function check(f) {
+    if (f.querySelector(".needs")) { var okn = !!needHidden.value; f.dataset.invalid = okn ? "false" : "true"; return okn; }
+    if (f.querySelector(".combo")) { var okc = !!document.getElementById("f-industry").value; f.dataset.invalid = okc ? "false" : "true"; return okc; }
+    var g = f.querySelector(".chips");
+    if (g) { var ok0 = !g.hasAttribute("data-required") || !!f.querySelector('input[name="' + g.dataset.name + '"]').value; f.dataset.invalid = ok0 ? "false" : "true"; return ok0; }
+    var el = f.querySelector("input:not([type=hidden]), select, textarea");
+    if (!el || !el.required) return true;
+    var v = el.value.trim(), ok = v !== "";
+    if (ok && f.dataset.min) ok = v.length >= +f.dataset.min;
+    if (ok && el.type === "email") ok = emailRe.test(v);
+    if (ok && el.type === "tel") ok = v.replace(/\D/g, "").length >= 10;
+    f.dataset.invalid = ok ? "false" : "true"; el.setAttribute("aria-invalid", ok ? "false" : "true");
+    return ok;
+  }
+  form.querySelectorAll(".field").forEach(function (f) { var el = f.querySelector("input:not([type=hidden]), select, textarea"); if (el) { el.addEventListener("blur", function () { if (f.dataset.invalid === "true" || el.value) check(f); }); ["input", "change"].forEach(function (ev) { el.addEventListener(ev, function () { if (f.dataset.invalid === "true") check(f); }); }); } });
+  function validStep(n) { var bad = null; steps[n - 1].querySelectorAll(".field").forEach(function (f) { if (f.querySelector("#days")) return; if (!check(f) && !bad) bad = f; }); if (bad) { var x = bad.querySelector("input:not([type=hidden]), select, textarea, button"); if (x) x.focus(); return false; } return true; }
+
+  /* slots */
+  var DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var daysEl = document.getElementById("days"), slotsEl = document.getElementById("slots"), chosenDay = null;
+  function istNow() { var d = new Date(); return new Date(d.getTime() + (d.getTimezoneOffset() + 330) * 60000); }
+  function buildDays() {
+    var now = istNow(), d = new Date(now.getFullYear(), now.getMonth(), now.getDate()), out = [], guard = 0;
+    while (out.length < SLOTS.days && guard < 30) { guard++; var dow = d.getDay(); if (dow !== 0 && dow !== 6) out.push(new Date(d)); d.setDate(d.getDate() + 1); }
+    daysEl.innerHTML = "";
+    out.forEach(function (day, i) {
+      var b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", "false");
+      var iso = day.getFullYear() + "-" + String(day.getMonth() + 1).padStart(2, "0") + "-" + String(day.getDate()).padStart(2, "0");
+      b.dataset.v = iso; b.innerHTML = "<small>" + (i === 0 && day.getDate() === now.getDate() ? "Today" : DOW[day.getDay()]) + "</small>" + day.getDate() + " " + MON[day.getMonth()];
+      daysEl.appendChild(b);
+    });
+  }
+  function buildSlots(iso) {
+    var now = istNow(), todayIso = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+    slotsEl.innerHTML = "";
+    SLOTS.times.forEach(function (t) {
+      var b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", "false"); b.dataset.v = t;
+      var hh = +t.slice(0, 2), mm = t.slice(3); b.textContent = (hh > 12 ? hh - 12 : hh) + ":" + mm + (hh >= 12 ? " pm" : " am");
+      if (iso === todayIso) { var mins = hh * 60 + +mm, nowM = now.getHours() * 60 + now.getMinutes(); if (mins < nowM + 120) b.disabled = true; }
+      slotsEl.appendChild(b);
+    });
+  }
+  daysEl.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; daysEl.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-checked", x === b ? "true" : "false"); }); chosenDay = b.dataset.v; form.slot_date.value = chosenDay; form.slot_time.value = ""; buildSlots(chosenDay); });
+  slotsEl.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b || b.disabled) return; slotsEl.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-checked", x === b ? "true" : "false"); }); form.slot_time.value = b.dataset.v; slotsEl.closest(".field").dataset.invalid = "false"; track("slot_selected", { slot_date: form.slot_date.value, slot_time: b.dataset.v }); });
+  slotsEl.innerHTML = '<p class="body-6 muted">Choose a day first.</p>';
+  buildDays();
+
+  function show(n) {
+    step = n;
+    steps.forEach(function (s) { s.hidden = +s.dataset.step !== n; });
+    bar.style.transform = "scaleX(" + (n / 4) + ")"; stepLabel.textContent = "Step " + n + " of 4";
+    backB.hidden = n === 1; nextB.hidden = n === 4; subB.hidden = n !== 4;
+    var f = steps[n - 1].querySelector("input:not([type=hidden]), select, button"); if (f) f.focus();
+  }
+  nextB.addEventListener("click", function () { if (!validStep(step)) return; track("form_step", { step: step }); show(step + 1); });
+  backB.addEventListener("click", function () { show(step - 1); });
+
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    if (subB.disabled) return;
+    for (var n = 1; n <= 3; n++) { if (!validStep(n)) { show(n); return; } }
+    var callMe = document.getElementById("f-callme").checked, sf = slotsEl.closest(".field");
+    if (!callMe && !(form.slot_date.value && form.slot_time.value)) { sf.dataset.invalid = "true"; return; }
+    sf.dataset.invalid = "false";
+    document.getElementById("deliveryStatus").textContent = "";
+    subB.disabled = true; subB.textContent = "Sending your request";
+    var data = {}; new FormData(form).forEach(function (v, k) { data[k] = v; });
+    var result = await submitCampaignLead(data);
+    if (result.delivery !== "endpoint") {
+      subB.disabled = false; subB.textContent = "Try again";
+      document.getElementById("deliveryStatus").textContent = "Your email app has been opened with your enquiry. Please send that email to complete your request, or email contact@inikola.com. Your slot is not confirmed.";
+      return;
+    }
+    track("generate_lead", { need: data.need, start: data.start, budget: data.budget, industry: data.industry });
+    setTimeout(function () {
+      steps.forEach(function (s) { s.hidden = true; }); document.getElementById("bkFoot").hidden = true; bar.style.transform = "scaleX(1)"; stepLabel.textContent = "Done";
+      var txt;
+      if (callMe || !data.slot_date) txt = "We'll call you to find a time that works.";
+      else { var d = new Date(data.slot_date + "T00:00:00"), hh = +data.slot_time.slice(0, 2); txt = "Requested slot: " + DOW[d.getDay()] + ", " + d.getDate() + " " + MON[d.getMonth()] + " at " + (hh > 12 ? hh - 12 : hh) + ":" + data.slot_time.slice(3) + (hh >= 12 ? " pm" : " am") + " IST, 30 minutes."; }
+      document.getElementById("doneSlot").textContent = txt;
+      var dn = document.getElementById("bkDone"); dn.hidden = false; dn.focus();
+    }, 600);
+  });
+})();
+</script>
+</body>
+</html>

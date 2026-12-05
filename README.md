@@ -192,3 +192,42 @@ Edit the HTML, re-run, commit the output. Requires Google Chrome installed.
 `node_modules/` and `dist/` are no longer committed — CI installs and builds
 them. If you previously cloned this repo, run `rm -rf node_modules && npm install`
 once; the old tree contained Windows binaries that break macOS and Linux builds.
+
+### Marketing landing pages
+
+Two standalone Vite entries preserve the supplied campaign designs and page headers:
+
+- `https://inikola.com/lp/generic/`
+- `https://inikola.com/lp/security-focus/`
+
+Use the trailing slash for static S3 hosting. These pages are intentionally absent
+from public navigation and the sitemap, and include `noindex`. They remain publicly
+accessible to anyone with the URL; they are not access-controlled pages.
+
+Both load the existing GTM container `GTM-53ZJRVD7` in the document head.
+Query parameter `ag` supports `chatbot`, `agents`, `automation`, `support`, and `hr`.
+UTM parameters and ad click IDs accompany lead delivery. The dataLayer includes
+`landing_variant` and `ad_group`, plus `cta_click`, `landing_link_click`,
+`form_start`, `form_step`, `slot_selected`, and `generate_lead` events.
+Clicks identify header/body/footer placement. Personal contact details are not
+pushed into these events. Marketing can configure GTM tags/triggers against them;
+Google Ads conversion configuration is managed in GTM, not this repository.
+
+Forms use the existing `VITE_LEAD_ENDPOINT` deployment secret. Requested times
+are preferences, subject to team confirmation. A successful endpoint response
+fires `generate_lead`; missing or failed delivery opens the existing email fallback
+and explicitly asks the visitor to send it, without reporting a conversion.
+The existing lead-sheet integration receives form answers in its `message` column.
+
+Local regression check (uses mocked lead delivery, no real enquiries):
+
+```sh
+npm run build
+npm run preview
+# In another terminal:
+VITE_LEAD_ENDPOINT=http://localhost:3000/__test-leads npm run dev
+# In another terminal (Google Chrome installed):
+node tests/campaign.mjs
+```
+
+Set `PLAYWRIGHT_CHANNEL` to another installed Playwright browser channel if needed.

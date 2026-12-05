@@ -83,6 +83,10 @@ export async function submitLead(fields, source = 'website') {
       body: JSON.stringify(lead),
     })
     if (!res.ok) throw new Error(`Lead endpoint returned ${res.status}`)
+    if (res.headers.get('content-type')?.includes('application/json')) {
+      const result = await res.json()
+      if (result.ok === false || result.success === false) throw new Error('Lead endpoint rejected the enquiry')
+    }
     return { ok: true, delivery: 'endpoint' }
   } catch (err) {
     // The lead is already in localStorage; give the visitor a working path out.
