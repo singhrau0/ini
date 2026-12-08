@@ -34,7 +34,7 @@ const tree = (
 // Its error fallback serves this app for campaign folder URLs. Navigate to
 // the real object before rendering the route tree, preserving attribution.
 const campaignPath = window.location.pathname.replace(/\/+$/, '')
-if (['/lp/generic', '/lp/security-focus'].includes(campaignPath)) {
+if (['/lp/generic', '/lp/security-focus', '/lp/thank-you'].includes(campaignPath)) {
   window.location.replace(`${campaignPath}/index.html${window.location.search}${window.location.hash}`)
 } else {
   createRoot(container).render(tree)

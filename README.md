@@ -232,3 +232,38 @@ node tests/campaign.mjs
 ```
 
 Set `PLAYWRIGHT_CHANNEL` to another installed Playwright browser channel if needed.
+
+
+### Campaign thank-you page and integration status
+
+Both campaign forms redirect to `/lp/thank-you/index.html` only after the lead
+endpoint accepts the enquiry. The supplied thank-you design includes the same
+GTM container as both landing pages. The page is unlisted, marked noindex/nofollow,
+and excluded from the sitemap. Folder URLs also survive the S3 fallback.
+
+The receipt stores only name, requested slot and campaign labels in sessionStorage,
+expires after 24 hours, and emits `lead_confirmed` once per stored submission.
+`generate_lead` remains the accepted-form event. **Configure only one of these as
+the Google Ads conversion** to avoid counting the same enquiry twice. Direct visits
+and reloads do not emit `lead_confirmed`. If sessionStorage is blocked, the page
+shows a generic scheduling invitation and does not claim a tracked conversion.
+Neither contact details nor requested times enter the receipt URL or dataLayer.
+
+The booking button uses `VITE_BOOKING_URL`, falling back to the existing Cal.com
+link in `src/data/site.js`. This is a scheduling handoff: a requested slot is not
+a calendar booking. Switching to Calendly needs the team's real event URL and
+connected host calendar. Automatic booking from form preferences requires a
+server-side availability/booking integration with that account; it is not active.
+
+WhatsApp consent is optional and unchecked by default, and is passed to the lead
+endpoint with the phone and requested slot. The WhatsApp chat button opens a
+visitor-initiated conversation; **automatic confirmations/reminders are not yet
+connected**. Activation requires the chosen WhatsApp Business provider, approved
+message templates, and server-side credentials. Keep provider tokens out of Vite
+variables (those are public). Send meeting times only after a confirmed booking;
+use verified provider booking/cancellation webhooks to schedule/cancel reminders,
+and skip recipients who have not opted in. Configure and test delivery in the
+backend/provider before promising messages to visitors.
+
+Shiwang's mailbox issue needs the exact address, mail provider and failure symptom;
+this static frontend repository cannot repair mailbox provisioning or delivery.

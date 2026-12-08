@@ -34,3 +34,17 @@ export function submitCampaignLead(data) {
       `Call me: ${data.call_me || 'no'}`, `WhatsApp consent: ${data.whatsapp_consent || 'no'}`].join('\n'),
   }, `lp-${variant}`)
 }
+
+// Persist only the fields needed by the receipt, after successful delivery.
+// Contact information never enters the redirect URL or analytics.
+export function completeCampaignLead(data) {
+  try {
+    sessionStorage.setItem('inikola.lastLead', JSON.stringify({
+      name: data.name, slot_date: data.slot_date, slot_time: data.slot_time,
+      call_me: data.call_me === 'yes' || data.call_me === 'on',
+      landing_variant: variant, ag: attribution.ag, source: `lp-${variant}`,
+      receivedAt: Date.now(), _tracked: false,
+    }))
+  } catch { /* The receipt still works when browser storage is unavailable. */ }
+  window.location.assign(`/lp/thank-you/index.html?v=${encodeURIComponent(variant)}`)
+}

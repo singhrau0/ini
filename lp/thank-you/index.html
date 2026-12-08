@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-53ZJRVD7');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Thank you · iNikola</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  /* iNikola brand tokens (copied from inikola.com/lp) */
+  :root{
+    --ink:#0B0C0E; --ink-2:#2B2E33; --muted:#62666D; --line:#E3E3DE;
+    --paper:#F6F6F3; --paper-2:#EFEFEB; --card:#FFFFFF;
+    --blue:#2440F0; --blue-soft:#E9ECFE; --green:#1FA463; --amber:#B7791F;
+    --night:#0B0C0E; --night-2:#141619; --night-3:#1C1F23; --night-ink:#EDEEF0; --night-line:#26292E; --night-muted:#9097A1;
+    --font:"Geist", ui-sans-serif, system-ui, sans-serif;
+    --mono:"Geist Mono", ui-monospace, Menlo, monospace;
+    --serif:"Instrument Serif", Georgia, serif;
+    --ease:cubic-bezier(0.22,1,0.36,1);
+    --r-full:9999px; --r-xl:12px; --r-2xl:16px; --r-3xl:24px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--paper);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{width:min(1180px,100%);margin:0 auto;padding:0 24px}
+  .i{width:16px;height:16px;flex:none}
+
+  .label{font-family:var(--mono);font-size:12px;line-height:16px;letter-spacing:.12em;text-transform:uppercase}
+  .accent{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--blue);letter-spacing:-0.01em;padding-right:.06em}
+
+  /* Buttons (brand .btn) */
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:var(--r-full);border:1px solid var(--ink);background:var(--ink);color:#fff;text-decoration:none;font-family:var(--font);font-size:16px;font-weight:500;cursor:pointer;transition:transform 300ms var(--ease),background-color 300ms var(--ease),box-shadow 300ms var(--ease)}
+  .btn .i{transition:transform 300ms var(--ease)}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(11,12,14,.18)}
+  .btn:hover .i-arrow{transform:translateX(3px)}
+  .btn:active{transform:scale(.98)}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  .btn.ghost:hover{background:var(--card)}
+  .btn.sm{padding:8px 16px;font-size:14px}
+  .show-sm{display:none}
+  .show-xs{display:none}
+  .wa-ic{width:22px;height:22px;border-radius:50%;background:var(--green);display:grid;place-items:center;margin-left:-6px}
+  .wa-ic svg{width:14px;height:14px;color:#fff}
+
+  /* Floating glass nav (brand .nav) */
+  .nav-shell{position:sticky;top:16px;z-index:40;display:flex;justify-content:center;padding:16px 24px 0;pointer-events:none}
+  .nav{pointer-events:auto;width:min(1180px,100%);display:flex;align-items:center;justify-content:space-between;gap:24px;padding:8px 8px 8px 24px;border-radius:var(--r-full);background:rgba(246,246,243,.72);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(227,227,222,.9)}
+  .logo{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:16px;letter-spacing:-0.32px;text-decoration:none}
+  .logo svg{width:20px;height:20px}
+
+  /* Hero */
+  .hero{position:relative;padding:72px 0 96px;overflow:hidden}
+  .hero::before{content:"";position:absolute;right:-10%;top:-20%;width:70%;height:90%;background:radial-gradient(closest-side,rgba(36,64,240,.10),rgba(36,64,240,0) 70%);pointer-events:none}
+  .hero-grid{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+  .chip-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--muted)}
+  .pill-chip{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border:1px solid var(--line);border-radius:var(--r-full);background:var(--card);color:var(--ink-2)}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(31,164,99,.15)}
+  h1{margin-top:28px;font-size:72px;line-height:1;font-weight:500;letter-spacing:-0.035em}
+  .lede{margin-top:28px;font-size:18px;line-height:1.6;color:var(--ink-2);max-width:50ch}
+  .lede u{text-decoration:none;background:linear-gradient(transparent 62%,var(--blue-soft) 62%)}
+  .actions{margin-top:36px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .fine{margin-top:16px;font-size:14px;color:var(--muted)}
+
+  /* Dark "trace" card (brand .trace) */
+  .trace{position:relative;background:var(--night);color:var(--night-ink);border-radius:var(--r-3xl);padding:8px;box-shadow:0 48px 96px -32px rgba(11,12,14,.55),inset 0 0 0 1px rgba(255,255,255,.05)}
+  .trace-in{border-radius:18px;padding:20px;background-color:var(--night);background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:24px 24px}
+  .trace-top{display:flex;justify-content:space-between;align-items:center;color:var(--night-muted)}
+  .trace-top .dots{display:flex;gap:6px}
+  .trace-top .dots i{width:8px;height:8px;border-radius:50%;background:var(--night-line);display:block}
+  .trace-top .live{display:inline-flex;align-items:center;gap:8px}
+  .trace-top .live .dot{box-shadow:0 0 0 3px rgba(31,164,99,.2)}
+  .slot{margin-top:18px;background:var(--night-2);border:1px solid var(--night-line);border-radius:var(--r-2xl);padding:18px 20px}
+  .slot .label{color:var(--night-muted)}
+  .slot-value{margin-top:8px;font-size:22px;font-weight:500;letter-spacing:-0.4px;color:#fff}
+  .slot-note{margin-top:6px;font-size:14px;color:var(--night-muted);line-height:1.5}
+  .flow{margin-top:14px;border:1px dashed rgba(144,151,161,.35);border-radius:var(--r-2xl);padding:16px 18px 18px}
+  .flow > .label{color:#9FAEFF;font-size:11px}
+  ol.steps{list-style:none;margin-top:14px}
+  ol.steps li{position:relative;display:flex;gap:14px;padding-bottom:18px}
+  ol.steps li:last-child{padding-bottom:0}
+  ol.steps li:not(:last-child)::after{content:"";position:absolute;left:15px;top:32px;bottom:0;width:1px;background:var(--night-line)}
+  .num{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--night-line);background:var(--night-3);display:grid;place-items:center;font-family:var(--mono);font-size:12px;color:var(--night-muted)}
+  li.done .num{background:var(--green);border-color:var(--green);color:#fff}
+  li.done .num svg{width:13px;height:13px}
+  li.now .num{border-color:var(--blue);color:#fff;box-shadow:0 0 0 4px rgba(36,64,240,.25)}
+  .step-t{font-size:15px;font-weight:500;color:#fff;padding-top:5px}
+  .step-d{margin-top:3px;font-size:13.5px;line-height:1.5;color:var(--night-muted)}
+
+  /* Dark CTA band (brand .final) */
+  .final{padding:0 0 96px}
+  .final-card{position:relative;overflow:hidden;background:var(--night);color:var(--night-ink);border-radius:var(--r-3xl);padding:48px;display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center}
+  .final-card::before{content:"";position:absolute;left:5%;bottom:-60%;width:60%;height:140%;background:radial-gradient(closest-side,rgba(36,64,240,.38),rgba(36,64,240,0) 70%);pointer-events:none}
+  .final-card > *{position:relative}
+  .final-card .label{color:var(--night-muted)}
+  .final-card h2{margin-top:14px;font-size:40px;line-height:1.08;font-weight:500;letter-spacing:-0.03em;color:#fff}
+  .final-card h2 .accent{color:#9FAEFF}
+  .final-card p{margin-top:14px;font-size:16px;line-height:1.6;color:var(--night-muted);max-width:46ch}
+  .final-actions{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+  .btn.light{background:#fff;color:var(--ink);border-color:#fff;justify-content:center}
+  .btn.outline-night{background:transparent;color:#fff;border-color:var(--night-line);justify-content:center}
+  .btn.outline-night:hover{background:var(--night-2)}
+  .contact-line{font-size:14px;color:var(--night-muted);text-align:center}
+  .contact-line a{color:#fff;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--night-line)}
+
+  /* Footer (brand dark) */
+  footer{background:var(--night);color:var(--night-ink)}
+  footer .wrap{padding-top:40px;padding-bottom:32px}
+  .f-top{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;padding-bottom:32px;border-bottom:1px solid var(--night-line)}
+  .f-top p{margin-top:12px;font-size:14px;color:var(--night-muted);max-width:40ch;line-height:1.55}
+  .f-top p u{text-decoration:none;color:var(--night-ink);background:linear-gradient(transparent 85%,rgba(36,64,240,.6) 85%)}
+  .f-col .label{color:var(--night-muted)}
+  .f-col a,.f-col span{display:block;margin-top:12px;font-size:14px;text-decoration:none;color:var(--night-ink)}
+  .f-bot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:24px;font-size:14px;color:var(--night-muted)}
+  .f-bot a{text-decoration:none;margin-left:24px}
+  .f-bot a:hover{color:#fff}
+
+  /* Floating WhatsApp (brand ink pill, green mark) */
+  .wa-float{position:fixed;right:24px;bottom:24px;z-index:50;display:inline-flex;align-items:center;gap:10px;padding:8px 18px 8px 8px;border-radius:var(--r-full);background:var(--ink);color:#fff;font-size:15px;font-weight:500;text-decoration:none;box-shadow:0 12px 32px rgba(11,12,14,.28),inset 0 0 0 1px rgba(255,255,255,.08);opacity:0;transform:translateY(16px);animation:rise .6s var(--ease) .9s forwards;transition:box-shadow .3s var(--ease)}
+  .wa-float .wa-ic{width:36px;height:36px;margin:0}
+  .wa-float .wa-ic svg{width:20px;height:20px}
+  .wa-float:hover{box-shadow:0 16px 40px rgba(11,12,14,.34),inset 0 0 0 1px rgba(255,255,255,.12)}
+
+  /* Motion */
+  .rise{opacity:0;transform:translateY(14px);animation:rise .8s var(--ease) forwards}
+  .d1{animation-delay:.05s}.d2{animation-delay:.12s}.d3{animation-delay:.2s}.d4{animation-delay:.28s}.d5{animation-delay:.36s}
+  @keyframes rise{to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.rise,.wa-float{animation:none;opacity:1;transform:none}}
+
+  @media (max-width:960px){
+    .hero{padding:48px 0 64px}
+    .hero-grid{grid-template-columns:1fr;gap:40px}
+    h1{font-size:46px}
+    .lede{font-size:16px}
+    .final-card{grid-template-columns:1fr;padding:32px 24px}
+    .final-card h2{font-size:30px}
+    .hide-sm{display:none}.show-sm{display:inline}.trace-top .dots{display:none}.trace-top .live{font-size:11px}
+    body{padding-bottom:84px}
+    .wa-float{right:16px;bottom:16px;padding:8px}
+    .wa-float .wa-label{display:none}
+    .f-bot a{margin-left:0;margin-right:20px}
+  }
+
+  /* One-fold layout */
+  .wa-float{display:none}
+  body{min-height:100vh;display:flex;flex-direction:column}
+  main{flex:1;display:flex;align-items:center}
+  main > .hero{width:100%;padding:32px 0}
+  h1{font-size:60px;margin-top:22px}
+  .lede{margin-top:20px;font-size:17px}
+  .actions{margin-top:28px}
+  .trace-in{padding:16px}
+  .slot{margin-top:14px;padding:14px 18px}
+  .slot-value{font-size:20px}
+  .flow{padding:14px 16px}
+  ol.steps li{padding-bottom:12px}
+  .step-d{font-size:13px}
+  footer.slim{background:transparent;color:var(--muted);border-top:1px solid var(--line)}
+  footer.slim .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:16px;padding-bottom:16px;font-size:13px}
+  footer.slim a{text-decoration:none;margin-left:20px}
+  footer.slim a:hover{color:var(--ink)}
+  @media (max-width:960px){
+    h1{font-size:40px}
+    main > .hero .chip-row{margin-top:8px}
+    main > .hero{padding:24px 0 32px}
+    .step-d{display:none}
+    ol.steps li{padding-bottom:10px}
+    ol.steps li:not(:last-child)::after{top:30px}
+    footer.slim a{margin-left:0;margin-right:16px}
+  }
+
+  /* ---------- Mobile (phones) ---------- */
+  @media (max-width:640px){
+    body{padding-bottom:0}
+    .wrap{padding:0 16px}
+    .nav-shell{position:relative;top:0;padding:12px 16px 0}
+    .nav{padding:6px 6px 6px 16px}
+    .nav .btn.sm{padding:7px 14px;font-size:13px}
+    main{align-items:flex-start}
+    main > .hero{padding:20px 0 24px}
+    .hero::before{right:-40%;top:-10%;width:120%;height:60%}
+    .hero-grid{display:flex;flex-direction:column;gap:0;align-items:stretch}
+    .chip-row{justify-content:flex-start}
+    .hero-copy{display:contents}
+    .chip-row{order:1;gap:8px}
+    .chip-row > .label:not(.pill-chip){display:none}
+    .pill-chip{font-size:11px;padding:3px 10px}
+    h1{order:2;margin-top:14px;font-size:34px;line-height:1.05;letter-spacing:-0.03em}
+    h1 br{display:none}
+    .lede{order:3;margin-top:10px;font-size:15px;line-height:1.5}
+    .lede .lede-more{display:none}
+    .trace{order:4;margin-top:18px;border-radius:20px;padding:6px;box-shadow:0 24px 48px -24px rgba(11,12,14,.5),inset 0 0 0 1px rgba(255,255,255,.05)}
+    .trace-in{padding:12px;border-radius:15px}
+    .trace-top{font-size:10px}
+    .slot{margin-top:10px;padding:12px 14px;border-radius:12px}
+    .slot .label{font-size:10px}
+    .slot-value{font-size:17px;margin-top:4px}
+    .slot-note{font-size:12px;margin-top:4px}
+    .flow{margin-top:10px;padding:10px 12px;border-radius:12px}
+    .flow > .label{font-size:10px}
+    ol.steps{margin-top:8px}
+    ol.steps li{gap:10px;padding-bottom:8px;align-items:center}
+    ol.steps li:not(:last-child)::after{left:12px;top:26px}
+    .num{width:24px;height:24px;font-size:10px}
+    li.done .num svg{width:11px;height:11px}
+    .step-t{font-size:14px;padding-top:0}
+    .step-d{display:none}
+    .actions{order:5;margin-top:18px;display:grid;grid-template-columns:1fr auto;gap:8px}
+    .actions .btn{justify-content:center;padding:12px 16px;font-size:15px}
+    .actions .btn .i-arrow{display:none}
+    .hide-xs{display:none}.show-xs{display:inline}
+    .actions .btn{white-space:nowrap}
+    .fine{order:6;margin-top:10px;font-size:12.5px;text-align:center}
+    footer.slim .wrap{padding-top:12px;padding-bottom:12px;font-size:12px;justify-content:center;text-align:center}
+    footer.slim .wrap > span:last-child{display:none}
+  }
+  @media (max-width:360px){
+    h1{font-size:30px}
+    .slot-note{display:none}
+  }
+</style>
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-53ZJRVD7"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic-logo" viewBox="0 0 256 256"><path fill="currentColor" d="M176,232a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,232Zm40-128a87.55,87.55,0,0,1-33.64,69.21A16.24,16.24,0,0,0,176,186v6a16,16,0,0,1-16,16H96a16,16,0,0,1-16-16v-6a16,16,0,0,0-6.23-12.66A87.59,87.59,0,0,1,40,104.49C39.74,56.83,78.26,17.14,125.88,16A88,88,0,0,1,216,104Zm-16,0a72,72,0,0,0-73.74-72c-39,.92-70.47,33.39-70.26,72.39a71.65,71.65,0,0,0,27.64,56.3A32,32,0,0,1,96,186v6h64v-6a32.15,32.15,0,0,1,12.47-25.35A71.65,71.65,0,0,0,200,104Zm-16.11-9.34a57.6,57.6,0,0,0-46.56-46.55,8,8,0,0,0-2.66,15.78c16.57,2.79,30.63,16.85,33.44,33.45A8,8,0,0,0,176,104a9,9,0,0,0,1.35-.11A8,8,0,0,0,183.89,94.66Z"/></symbol>
+  <symbol id="ic-arrow" viewBox="0 0 256 256"><path fill="currentColor" d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></symbol>
+  <symbol id="ic-check" viewBox="0 0 256 256"><path fill="currentColor" d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></symbol>
+  <symbol id="ic-wa" viewBox="0 0 256 256"><path fill="currentColor" d="M187.58,144.84l-32-16a8,8,0,0,0-8,.5l-14.69,9.8a40.55,40.55,0,0,1-16-16l9.8-14.69a8,8,0,0,0,.5-8l-16-32A8,8,0,0,0,104,64a40,40,0,0,0-40,40,88.1,88.1,0,0,0,88,88,40,40,0,0,0,40-40A8,8,0,0,0,187.58,144.84ZM152,176a72.08,72.08,0,0,1-72-72A24,24,0,0,1,99.29,80.46l11.48,23L101,118a8,8,0,0,0-.73,7.51,56.47,56.47,0,0,0,30.15,30.15A8,8,0,0,0,138,155l14.61-9.74,23,11.48A24,24,0,0,1,152,176ZM128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-6.54-.67L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Z"/></symbol>
+  <symbol id="ic-down" viewBox="0 0 256 256"><path fill="currentColor" d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></symbol>
+</svg>
+
+<div class="nav-shell">
+  <nav class="nav" aria-label="Main">
+    <a class="logo" href="https://inikola.com/" aria-label="iNikola home"><svg aria-hidden="true"><use href="#ic-logo"/></svg>iNikola</a>
+    <a class="btn sm" href="https://inikola.com/" data-ty="website"><span><span class="hide-sm">Back to </span>website</span> <svg class="i i-arrow" aria-hidden="true"><use href="#ic-arrow"/></svg></a>
+  </nav>
+</div>
+
+<main>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <div class="chip-row rise d1">
+          <span class="pill-chip label"><span class="dot"></span>Request received</span>
+          <span class="label">Free AI review · 30 min</span>
+        </div>
+
+        <h1 class="rise d2"><span id="greet">Thank you.</span> <br>Your AI review is <span class="accent">requested</span>.</h1>
+
+        <p class="lede rise d3">We've got your details and the problem you want to solve.<span class="lede-more"> An engineer reviews it before the call, so we start with <u>your use case</u>, not a sales pitch.</span></p>
+
+        <p class="fine"><a class="btn" id="scheduleLink" href="/book" data-ty="schedule">Choose a confirmed meeting time</a></p>
+        <div class="actions rise d4">
+          <a class="btn js-wa" href="https://wa.me/919305009726" target="_blank" rel="noopener" data-ty="whatsapp" data-placement="hero">
+            <span class="wa-ic"><svg aria-hidden="true"><use href="#ic-wa"/></svg></span>
+            <span><span class="hide-xs">Chat with us on </span><span class="show-xs">Chat on </span>WhatsApp</span>
+            <svg class="i i-arrow" aria-hidden="true"><use href="#ic-arrow"/></svg>
+          </a>
+          <a class="btn ghost" href="https://inikola.com/brochures/iNikola_Enterprise_AI_Brochure.pdf" target="_blank" rel="noopener" data-ty="brochure">
+            <svg class="i" aria-hidden="true"><use href="#ic-down"/></svg>Brochure
+          </a>
+        </div>
+        <p class="fine rise d5">Choose an available time to confirm your meeting, or our team will follow up on your request.</p>
+      </div>
+
+      <div class="trace rise d3" aria-label="Your booking status">
+        <div class="trace-in">
+          <div class="trace-top label">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span class="live"><span class="dot"></span>Request status</span>
+          </div>
+
+          <div class="slot" id="slotCard">
+            <div class="label">Your requested slot</div>
+            <div class="slot-value" id="slotValue">We'll call you to find a time</div>
+            <div class="slot-note">30-minute working session · Confirmed once our team reaches out</div>
+          </div>
+
+          <div class="flow">
+            <div class="label">What happens next</div>
+            <ol class="steps">
+              <li class="done">
+                <span class="num"><svg aria-hidden="true"><use href="#ic-check"/></svg></span>
+                <div><div class="step-t">Request received</div><div class="step-d">Your details and problem statement are with our team.</div></div>
+              </li>
+              <li class="now">
+                <span class="num">02</span>
+                <div><div class="step-t">We review your use case</div><div class="step-d">An engineer reads what you shared before the call.</div></div>
+              </li>
+              <li>
+                <span class="num">03</span>
+                <div><div class="step-t">We confirm your slot</div><div class="step-d" id="confirmVia">By phone, then a confirmation on email.</div></div>
+              </li>
+              <li>
+                <span class="num">04</span>
+                <div><div class="step-t">30-minute AI review</div><div class="step-d">Your use case, data and constraints, with a clear next step.</div></div>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+
+<footer class="slim">
+  <div class="wrap">
+    <span>© <span id="yr"></span> iNikola Technologies</span>
+    <span><a href="mailto:contact@inikola.com" data-ty="email">contact@inikola.com</a><a href="https://inikola.com/privacy">Privacy</a></span>
+  </div>
+</footer>
+
+<script type="module">
+import { site } from "/src/data/site.js";
+(function () {
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  var params = new URLSearchParams(location.search);
+  var lead = null;
+  try { lead = JSON.parse(sessionStorage.getItem('inikola.lastLead') || 'null'); } catch (e) {}
+
+  if (lead && (!lead.receivedAt || Date.now() - lead.receivedAt > 24 * 60 * 60 * 1000)) lead = null;
+  document.getElementById('scheduleLink').href = site.bookingUrl || '/book';
+
+  // Personalise the greeting
+  if (lead && lead.name) {
+    var first = String(lead.name).trim().split(/\s+/)[0];
+    if (first) document.getElementById('greet').textContent = 'Thank you, ' + first + '.';
+  }
+
+  // Show the requested slot
+  var DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var slotText = '';
+  if (lead && lead.slot_date && lead.slot_time && !lead.call_me) {
+    var d = new Date(lead.slot_date + 'T00:00:00');
+    var h = parseInt(lead.slot_time.slice(0, 2), 10);
+    var m = lead.slot_time.slice(3, 5);
+    var h12 = h % 12 === 0 ? 12 : h % 12;
+    if (!isNaN(d)) {
+      slotText = DAYS[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ' · ' + h12 + ':' + m + ' ' + (h >= 12 ? 'pm' : 'am') + ' IST';
+      document.getElementById('slotValue').textContent = slotText;
+    }
+  } else if (!lead) {
+    document.getElementById('slotCard').style.display = 'none'; // direct visit
+  }
+
+  if (!lead) {
+    document.querySelector('.pill-chip').textContent = 'AI review';
+    document.querySelector('h1').textContent = 'Let’s find a time for your AI review.';
+    document.querySelector('.lede').textContent = 'Choose an available meeting time or contact our team to discuss your use case.';
+    document.querySelector('.trace').hidden = true;
+  }
+
+  // Pre-filled WhatsApp message with the lead's name and slot
+  var waMsg = 'Hi iNikola, I just requested an AI review';
+  if (lead && lead.name) waMsg += '. My name is ' + String(lead.name).trim();
+  if (slotText) waMsg += '. Requested slot: ' + slotText;
+  waMsg += '.';
+  var waHref = 'https://wa.me/919305009726?text=' + encodeURIComponent(waMsg);
+  document.querySelectorAll('.js-wa').forEach(function (a) { a.href = waHref; });
+
+  // Conversion event: once per real lead (not on refresh or direct visits)
+  window.dataLayer = window.dataLayer || [];
+  var variant = (lead && lead.landing_variant) || params.get('v') || 'site';
+  if (lead && !lead._tracked) {
+    window.dataLayer.push({
+      event: 'lead_confirmed',
+      landing_variant: variant,
+      ad_group: lead.ag || '',
+      lead_source: lead.source || ''
+    });
+    lead._tracked = true;
+    try { sessionStorage.setItem('inikola.lastLead', JSON.stringify(lead)); } catch (e) {}
+  }
+
+  // Click tracking
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-ty]');
+    if (!a) return;
+    var type = a.getAttribute('data-ty');
+    if (type === 'whatsapp') {
+      window.dataLayer.push({
+        event: 'whatsapp_click',
+        placement: a.getAttribute('data-placement') || '',
+        page_type: 'thank_you',
+        landing_variant: variant,
+        ad_group: (lead && lead.ag) || ''
+      });
+    } else {
+      window.dataLayer.push({ event: 'thankyou_click', link_target: type, link_text: a.textContent.trim() });
+    }
+  });
+})();
+</script>
+</body>
+</html>

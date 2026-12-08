@@ -750,7 +750,7 @@ footer { background: var(--night); color: var(--night-ink); padding: var(--s-700
             <div class="combo-box"><input id="f-industry-q" type="text" role="combobox" aria-expanded="false" aria-controls="indList" aria-autocomplete="list" autocomplete="off" placeholder="Search or choose your industry"><span class="combo-chev" aria-hidden="true">⌄</span></div>
             <ul class="combo-list" id="indList" role="listbox" aria-labelledby="l-ind" hidden></ul>
           </div><input type="hidden" name="industry" id="f-industry"><span class="err">Choose your industry.</span></div>
-        <label class="check body-6"><input type="checkbox" name="whatsapp_consent" id="f-wa" value="yes" checked> Send my booking confirmation and reminders on WhatsApp</label>
+        <label class="check body-6"><input type="checkbox" name="whatsapp_consent" id="f-wa" value="yes"> I agree to receive meeting updates on WhatsApp</label>
       </fieldset>
 
       <fieldset class="bk-step" data-step="3" hidden>
@@ -811,7 +811,7 @@ footer { background: var(--night); color: var(--night-ink); padding: var(--s-700
 </footer>
 
 <script type="module">
-import { submitCampaignLead, trackCampaign } from "/src/lib/campaign.js";
+import { submitCampaignLead, trackCampaign, completeCampaignLead } from "/src/lib/campaign.js";
 (function () {
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -1146,14 +1146,7 @@ import { submitCampaignLead, trackCampaign } from "/src/lib/campaign.js";
       return;
     }
     track("generate_lead", { need: data.need, start: data.start, budget: data.budget, industry: data.industry });
-    setTimeout(function () {
-      steps.forEach(function (s) { s.hidden = true; }); document.getElementById("bkFoot").hidden = true; bar.style.transform = "scaleX(1)"; stepLabel.textContent = "Done";
-      var txt;
-      if (callMe || !data.slot_date) txt = "We'll call you to find a time that works.";
-      else { var d = new Date(data.slot_date + "T00:00:00"), hh = +data.slot_time.slice(0, 2); txt = "Requested slot: " + DOW[d.getDay()] + ", " + d.getDate() + " " + MON[d.getMonth()] + " at " + (hh > 12 ? hh - 12 : hh) + ":" + data.slot_time.slice(3) + (hh >= 12 ? " pm" : " am") + " IST, 30 minutes."; }
-      document.getElementById("doneSlot").textContent = txt;
-      var dn = document.getElementById("bkDone"); dn.hidden = false; dn.focus();
-    }, 600);
+    completeCampaignLead(data);
   });
 })();
 </script>

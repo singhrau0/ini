@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises'
 const origin = process.env.TEST_ORIGIN || 'http://127.0.0.1:4173'
 const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || 'chrome', headless: true })
 try {
- for (const variant of ['generic', 'security-focus']) {
+ for (const variant of ['generic', 'security-focus', 'thank-you']) {
   for (const suffix of ['', '/']) {
    const page = await browser.newPage()
    const errors = []
@@ -18,6 +18,14 @@ try {
    }
    await page.goto(`${origin}/lp/${variant}${suffix}?ag=agents&utm_campaign=routing-check#top`)
    await page.waitForURL(`**/lp/${variant}/index.html?ag=agents&utm_campaign=routing-check#top`)
+   if (variant === 'thank-you') {
+    await page.locator('#scheduleLink').waitFor()
+    assert.equal(await page.locator('meta[name=robots]').getAttribute('content'), 'noindex, nofollow')
+    assert.deepEqual(errors, [])
+    console.log(`PASS ${origin}/lp/${variant}${suffix}: receipt fallback routing`)
+    await page.close()
+    continue
+   }
    await page.locator('#headline').waitFor()
    assert.match(await page.locator('#headline').innerText(), /agent/i)
    await page.locator('.nav a[href="#book"]').click()

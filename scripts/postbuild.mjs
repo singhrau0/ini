@@ -140,7 +140,7 @@ await writeFile(
 const disallow = routes.filter((r) => r.noindex).map((r) => `Disallow: ${r.path}`).join('\n')
 await writeFile(
   join(dist, 'robots.txt'),
-  `User-agent: *\nAllow: /\n${disallow}\n\nSitemap: ${ORIGIN}/sitemap.xml\n`
+  `User-agent: *\nAllow: /\n${disallow}\nDisallow: /lp/thank-you\n\nSitemap: ${ORIGIN}/sitemap.xml\n`
 )
 
 if (thinRoutes.length) {

@@ -9,7 +9,7 @@ export default defineConfig({
     cssCodeSplit: true,
     assetsInlineLimit: 2048,
     rollupOptions: {
-      input: { main: "index.html", generic: "lp/generic/index.html", securityFocus: "lp/security-focus/index.html" },
+      input: { main: "index.html", generic: "lp/generic/index.html", securityFocus: "lp/security-focus/index.html", thankYou: "lp/thank-you/index.html" },
       output: {
         manualChunks(id) {
           if (!id.includes('node_modules')) return
