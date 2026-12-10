@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { site } from '../../data/site'
+import { bookingPrefill, reportBooking } from '../../lib/booking'
 
 /**
  * Cal.com inline scheduler.
@@ -86,11 +87,22 @@ export default function CalEmbed({ calLink, className = '' }) {
       .then((Cal) => {
         if (cancelled || !Cal) return
         Cal('init', namespace, { origin: 'https://app.cal.com' })
+        const { values, leadRef } = bookingPrefill()
         Cal.ns[namespace]('inline', {
           elementOrSelector: ref.current,
           calLink,
-          config: { layout: 'month_view', theme: 'light' },
+          config: {
+            layout: 'month_view',
+            theme: 'light',
+            ...values,
+            // Echoed back in the booking webhook payload → links meeting to lead.
+            ...(leadRef ? { 'metadata[leadRef]': leadRef } : {}),
+            ...Object.fromEntries(Object.entries(values).filter(([k]) => k.startsWith('utm_')).map(([k, v]) => [`metadata[${k}]`, v])),
+          },
         })
+        Cal.ns[namespace]('on', { action: 'bookingSuccessfulV2', callback: () => reportBooking('calcom') })
+        // Older embed versions emit only the v1 event.
+        Cal.ns[namespace]('on', { action: 'bookingSuccessful', callback: () => reportBooking('calcom') })
         Cal.ns[namespace]('ui', {
           hideEventTypeDetails: false,
           cssVarsPerTheme: { light: { 'cal-brand': '#1B3BE8' } },

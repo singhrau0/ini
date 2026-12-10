@@ -1,21 +1,22 @@
 /**
- * Google Apps Script — zero-cost lead endpoint that writes every website form
- * submission into a Google Sheet and emails the team.
+ * Google Apps Script — the team's lead sheet + email alert.
  *
- * SETUP (about 3 minutes, no signup or paid service needed)
- *  1. Create a Google Sheet. Note its URL.
- *  2. Extensions → Apps Script. Delete the placeholder, paste this file in.
- *  3. Set NOTIFY_EMAIL below to whoever should get the alert.
- *  4. Deploy → New deployment → type "Web app".
- *       Execute as:        Me
- *       Who has access:    Anyone
- *  5. Copy the /exec URL it gives you.
- *  6. In the website repo, put it in .env:
- *       VITE_LEAD_ENDPOINT=https://script.google.com/macros/s/…/exec
- *     then rebuild and deploy. Every form on the site now writes to the sheet.
+ * Since the marketing backend (backend/) went in, the website posts leads to
+ * the backend, and the backend forwards each one here. This script stays the
+ * zero-cost "inbox" the team already uses: one row per enquiry plus an email.
  *
- * Swap this for a real CRM webhook later by changing that one variable —
- * nothing in the site code needs to change.
+ * SETUP / UPDATE (about 3 minutes)
+ *  1. Open the existing lead Sheet → Extensions → Apps Script.
+ *  2. Replace the code with this file. Set NOTIFY_EMAIL below.
+ *  3. Project Settings → Script properties → add
+ *        SHARED_SECRET = <same value as the backend's SheetWebhookSecret>
+ *     (leave it unset to accept unsigned posts, e.g. while the website still
+ *      posts here directly.)
+ *  4. Deploy → Manage deployments → edit the existing Web app → New version.
+ *     Keeping the same deployment keeps the same /exec URL.
+ *
+ * New columns are appended to the right of the existing ones, so an existing
+ * sheet keeps working; the header row is extended automatically.
  */
 
 var NOTIFY_EMAIL = 'contact@inikola.com'
@@ -27,17 +28,27 @@ var COLUMNS = [
   'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
   'gclid', 'fbclid',
 ]
+// Added for the backend. Kept after 'receivedAt' so old rows stay aligned.
+var EXTRA_COLUMNS = ['ref', 'grade', 'score', 'channel', 'repeat', 'whatsappConsent', 'marketingConsent']
 
 function doPost(e) {
   try {
     var data = JSON.parse(e.postData.contents)
-    var sheet = getSheet_()
+    var secret = PropertiesService.getScriptProperties().getProperty('SHARED_SECRET')
+    if (secret && data._secret !== secret) return json_({ ok: false, error: 'unauthorized' })
+    delete data._secret
 
-    var row = COLUMNS.map(function (key) {
-      return data[key] || ''
-    })
-    row.push(new Date())
-    sheet.appendRow(row)
+    var lock = LockService.getScriptLock()
+    lock.waitLock(10000)
+    try {
+      var sheet = getSheet_()
+      var row = COLUMNS.map(function (key) { return clean_(data[key]) })
+      row.push(new Date())
+      EXTRA_COLUMNS.forEach(function (key) { row.push(clean_(data[key])) })
+      sheet.appendRow(row)
+    } finally {
+      lock.releaseLock()
+    }
 
     notify_(data)
     return json_({ ok: true })
@@ -50,27 +61,41 @@ function doGet() {
   return json_({ ok: true, service: 'iNikola lead endpoint' })
 }
 
+/** Neutralise spreadsheet formulas typed into form fields (=, +, -, @). */
+function clean_(v) {
+  if (v === undefined || v === null) return ''
+  var s = String(v)
+  return /^[=+\-@]/.test(s) ? "'" + s : s
+}
+
 function getSheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet()
   var sheet = ss.getSheetByName(SHEET_NAME)
+  var header = COLUMNS.concat(['receivedAt']).concat(EXTRA_COLUMNS)
   if (!sheet) {
     sheet = ss.insertSheet(SHEET_NAME)
-    sheet.appendRow(COLUMNS.concat(['receivedAt']))
+    sheet.appendRow(header)
     sheet.setFrozenRows(1)
+  } else if (sheet.getLastColumn() < header.length) {
+    sheet.getRange(1, 1, 1, header.length).setValues([header])
   }
   return sheet
 }
 
 function notify_(data) {
   if (!NOTIFY_EMAIL) return
-  var lines = COLUMNS.filter(function (k) { return data[k] })
+  var keys = ['ref', 'grade', 'score', 'channel'].concat(COLUMNS).concat(['whatsappConsent', 'marketingConsent', 'repeat'])
+  var lines = keys.filter(function (k) { return data[k] })
     .map(function (k) { return k + ': ' + data[k] })
     .join('\n')
-  MailApp.sendEmail({
+  var grade = data.grade ? '[' + data.grade + '] ' : ''
+  var mail = {
     to: NOTIFY_EMAIL,
-    subject: 'New enquiry — ' + (data.company || data.name || 'website') + ' (' + (data.source || 'website') + ')',
+    subject: grade + 'New enquiry — ' + (data.company || data.name || 'website') + ' (' + (data.source || 'website') + ')',
     body: lines,
-  })
+  }
+  if (data.email) mail.replyTo = data.email
+  MailApp.sendEmail(mail)
 }
 
 function json_(obj) {

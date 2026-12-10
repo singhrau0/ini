@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { LogoMark } from '../ui/Logo'
 import { Button, Arrow } from '../ui/Primitives'
 import { site, footerNav } from '../../data/site'
+import { openConsent } from '../../lib/consent'
 
 export default function Footer() {
   const year = new Date().getFullYear()
@@ -104,6 +105,7 @@ export default function Footer() {
           <div className="flex flex-wrap items-center gap-6">
             <Link to="/privacy" className="hover:text-white/70">Privacy</Link>
             <Link to="/terms" className="hover:text-white/70">Terms</Link>
+            <button type="button" onClick={openConsent} className="hover:text-white/70">Cookie settings</button>
             <Link to="/security" className="hover:text-white/70">Security</Link>
             {site.linkedin && (
               <a href={site.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-white/70">

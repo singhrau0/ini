@@ -1,0 +1,187 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  iNikola marketing backend — lead intake, WhatsApp (Gupshup) automation,
+  booking webhooks (Cal.com / Calendly), reminders and the lead admin API.
+  Deploy: sam build && sam deploy --guided   (region ap-south-1)
+
+Parameters:
+  Stage:
+    Type: String
+    Default: prod
+    AllowedValues: [dev, prod]
+  AllowedOrigins:
+    Type: String
+    Default: https://inikola.com,https://www.inikola.com
+  BookingUrl:
+    Type: String
+    Default: https://cal.com/amaninikola/30min
+  AdminToken:
+    Type: String
+    NoEcho: true
+    MinLength: 32
+    Description: Long random string for the /admin dashboard (openssl rand -hex 32)
+  SheetWebhookUrl:
+    Type: String
+    NoEcho: true
+    Default: ''
+    Description: Existing Google Apps Script /exec URL (team sheet + email alert)
+  SheetWebhookSecret:
+    Type: String
+    NoEcho: true
+    Default: ''
+  GupshupUserId:
+    Type: String
+    Default: ''
+    Description: Gupshup CLIENT ID (Integrations → APIs → WhatsApp API)
+  GupshupToken:
+    Type: String
+    NoEcho: true
+    Default: ''
+  GupshupWebhookToken:
+    Type: String
+    NoEcho: true
+    Default: ''
+    Description: Random path token for the inbound webhook URL (openssl rand -hex 24)
+  WhatsappTestMode:
+    Type: String
+    Default: 'true'
+    AllowedValues: ['true', 'false']
+  WhatsappTestRecipients:
+    Type: String
+    Default: '919305009726'
+  TplEnquiryReceived: { Type: String, Default: '' }
+  TplMeetingScheduled: { Type: String, Default: '' }
+  TplMeetingReminder: { Type: String, Default: '' }
+  TplMeetingCancelled: { Type: String, Default: '' }
+  TplConsultationFollowup: { Type: String, Default: '' }
+  CalcomWebhookSecret:
+    Type: String
+    NoEcho: true
+    Default: ''
+  CalendlySigningKey:
+    Type: String
+    NoEcho: true
+    Default: ''
+  Ga4MeasurementId:
+    Type: String
+    Default: ''
+  Ga4ApiSecret:
+    Type: String
+    NoEcho: true
+    Default: ''
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Architectures: [arm64]
+    MemorySize: 256
+    Timeout: 25
+    Environment:
+      Variables:
+        STAGE: !Ref Stage
+        TABLE_NAME: !Ref Table
+        ALLOWED_ORIGINS: !Ref AllowedOrigins
+        BOOKING_URL: !Ref BookingUrl
+        ADMIN_TOKEN: !Ref AdminToken
+        SHEET_WEBHOOK_URL: !Ref SheetWebhookUrl
+        SHEET_WEBHOOK_SECRET: !Ref SheetWebhookSecret
+        GUPSHUP_USER_ID: !Ref GupshupUserId
+        GUPSHUP_TOKEN: !Ref GupshupToken
+        GUPSHUP_WEBHOOK_TOKEN: !Ref GupshupWebhookToken
+        WHATSAPP_TEST_MODE: !Ref WhatsappTestMode
+        WHATSAPP_TEST_RECIPIENTS: !Ref WhatsappTestRecipients
+        WA_TPL_ENQUIRY_RECEIVED: !Ref TplEnquiryReceived
+        WA_TPL_MEETING_SCHEDULED: !Ref TplMeetingScheduled
+        WA_TPL_MEETING_REMINDER: !Ref TplMeetingReminder
+        WA_TPL_MEETING_CANCELLED: !Ref TplMeetingCancelled
+        WA_TPL_CONSULTATION_FOLLOWUP: !Ref TplConsultationFollowup
+        CALCOM_WEBHOOK_SECRET: !Ref CalcomWebhookSecret
+        CALENDLY_WEBHOOK_SIGNING_KEY: !Ref CalendlySigningKey
+        GA4_MEASUREMENT_ID: !Ref Ga4MeasurementId
+        GA4_API_SECRET: !Ref Ga4ApiSecret
+        NODE_OPTIONS: --enable-source-maps
+
+Resources:
+  Table:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: PK, AttributeType: S }
+        - { AttributeName: SK, AttributeType: S }
+        - { AttributeName: GSI1PK, AttributeType: S }
+        - { AttributeName: GSI1SK, AttributeType: S }
+      KeySchema:
+        - { AttributeName: PK, KeyType: HASH }
+        - { AttributeName: SK, KeyType: RANGE }
+      GlobalSecondaryIndexes:
+        - IndexName: GSI1
+          KeySchema:
+            - { AttributeName: GSI1PK, KeyType: HASH }
+            - { AttributeName: GSI1SK, KeyType: RANGE }
+          Projection: { ProjectionType: ALL }
+      TimeToLiveSpecification: { AttributeName: ttl, Enabled: true }
+      PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true }
+      SSESpecification: { SSEEnabled: true }
+
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: $default
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 50
+        ThrottlingRateLimit: 20
+
+  HttpFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: src/handler.http
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref Table }
+      Events:
+        Proxy:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /{proxy+}, Method: ANY }
+
+  SchedulerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: src/handler.scheduler
+      Timeout: 120
+      ReservedConcurrentExecutions: 1   # never two runners racing the same jobs
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref Table }
+      Events:
+        Every5Min:
+          Type: Schedule
+          Properties: { Schedule: rate(5 minutes) }
+
+  HttpLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${HttpFunction}
+      RetentionInDays: 30
+  SchedulerLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${SchedulerFunction}
+      RetentionInDays: 30
+
+Outputs:
+  ApiUrl:
+    Description: Set VITE_LEAD_ENDPOINT to <ApiUrl>/v1/leads and VITE_API_BASE to <ApiUrl>
+    Value: !Sub https://${Api}.execute-api.${AWS::Region}.amazonaws.com
+  GupshupWebhookUrlPattern:
+    Description: Add in Gupshup → WhatsApp → Webhooks (Meta format v3), replacing TOKEN
+    Value: !Sub https://${Api}.execute-api.${AWS::Region}.amazonaws.com/v1/webhooks/gupshup/TOKEN
+  CalcomWebhookUrl:
+    Value: !Sub https://${Api}.execute-api.${AWS::Region}.amazonaws.com/v1/webhooks/calcom
+  CalendlyWebhookUrl:
+    Value: !Sub https://${Api}.execute-api.${AWS::Region}.amazonaws.com/v1/webhooks/calendly
+  TableName:
+    Value: !Ref Table

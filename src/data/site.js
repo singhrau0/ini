@@ -4,17 +4,26 @@
    Change this one line to move the booking elsewhere. */
 const BOOKING_URL = 'https://cal.com/amaninikola/30min'
 
+/* ↓ WhatsApp chat number for "message us" links (digits, country code first).
+   Stays on the number that is answered from a phone today. Switch it to the
+   business API number 917075730094 (via VITE_WHATSAPP_NUMBER) only once
+   inbound chats are confirmed to arrive in Gupshup Agent Assist and someone
+   is watching that inbox — otherwise visitors message into a void. */
+const WHATSAPP_NUMBER = import.meta.env?.VITE_WHATSAPP_NUMBER || '919305009726'
+const WHATSAPP_TEXT = 'Hi iNikola, I would like to discuss an AI project.'
+const pretty = (d) => (d.startsWith('91') && d.length === 12 ? `+91 ${d.slice(2, 7)} ${d.slice(7)}` : `+${d}`)
+
 export const site = {
   name: 'iNikola',
-  legalName: 'iNikola Technologies',
+  legalName: 'Inikola (OPC) Private Limited',
   domain: 'https://inikola.com',
   tagline: 'Secure Enterprise AI',
   promise: 'From a blocked AI use-case to security-approved production.',
   description:
     'iNikola is an Enterprise AI Engineering and Secure AI Enablement company. We design, build, secure and operate production AI systems — RAG, agents and automation — inside your approved data boundary.',
   email: 'contact@inikola.com',
-  phone: '+91 93050 09726',
-  whatsapp: 'https://wa.me/919305009726',
+  phone: pretty(WHATSAPP_NUMBER),
+  whatsapp: `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_TEXT)}`,
   location: 'Hyderabad, Telangana, India',
   maps: 'https://maps.app.goo.gl/joPCHKuJnSJF9kez7',
   linkedin: 'https://www.linkedin.com/company/inikola',

@@ -1,0 +1,17 @@
+{
+  "name": "inikola-marketing-backend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Lead capture, WhatsApp (Gupshup) automation, booking webhooks and lead admin API for inikola.com",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "dev": "node --env-file-if-exists=.env src/dev-server.js",
+    "whatsapp:test": "node --env-file-if-exists=.env scripts/send-test-template.js"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.700.0",
+    "@aws-sdk/lib-dynamodb": "^3.700.0"
+  }
+}

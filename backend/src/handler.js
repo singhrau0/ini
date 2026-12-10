@@ -1,0 +1,146 @@
+/**
+ * AWS Lambda entry points.
+ *   http      — API Gateway HTTP API (payload v2) router
+ *   scheduler — EventBridge rule every 5 minutes: runs due jobs
+ */
+import { App } from './app.js'
+import { loadConfig } from './config.js'
+import { GupshupClient } from './lib/gupshup.js'
+import { MemoryStore } from './lib/store-memory.js'
+import { verifyCalcom, normalizeCalcom, verifyCalendly, normalizeCalendly, header } from './lib/booking-providers.js'
+import { parseWhatsappWebhook } from './lib/whatsapp-webhook.js'
+import { log, safeEqual, fetchWithTimeout } from './lib/util.js'
+
+let appPromise
+export function getApp() {
+  appPromise ||= (async () => {
+    const config = loadConfig()
+    let store
+    if (config.tableName) {
+      const { DynamoStore } = await import('./lib/store-dynamo.js')
+      store = new DynamoStore(config.tableName)
+    } else {
+      log.warn('store.memory', { note: 'TABLE_NAME not set; using in-memory store' })
+      store = new MemoryStore()
+    }
+    return new App({ config, store, gupshup: new GupshupClient(config.gupshup), fetchImpl: fetchWithTimeout })
+  })()
+  return appPromise
+}
+
+const MAX_BODY = 64 * 1024
+
+export async function http(event) {
+  const app = await getApp()
+  return route(app, event)
+}
+
+export async function scheduler() {
+  const app = await getApp()
+  const results = await app.processDueJobs(50)
+  if (results.length) log.info('scheduler.ran', { count: results.length, results: results.map((r) => ({ id: r.id, sent: r.sent, skipped: r.skipped, retry: r.retry, failed: r.failed })) })
+  return { processed: results.length }
+}
+
+export async function route(app, event) {
+  const method = event.requestContext?.http?.method || event.httpMethod || 'GET'
+  const path = (event.rawPath || event.path || '/').replace(/\/+$/, '') || '/'
+  const headers = event.headers || {}
+  const origin = header(headers, 'origin')
+  const cors = corsHeaders(app.cfg.allowedOrigins, origin)
+  const ip = event.requestContext?.http?.sourceIp || 'unknown'
+
+  if (method === 'OPTIONS') return { statusCode: 204, headers: cors }
+
+  let raw = event.body || ''
+  if (event.isBase64Encoded) raw = Buffer.from(raw, 'base64').toString('utf8')
+  if (raw.length > MAX_BODY) return json(413, { ok: false, error: 'too_large' }, cors)
+
+  try {
+    // ---- public -----------------------------------------------------------
+    if (path === '/v1/health') return json(200, { ok: true, stage: app.cfg.stage }, cors)
+
+    if (path === '/v1/leads' && method === 'POST') {
+      const body = parseJson(raw)
+      if (!body) return json(400, { ok: false, error: 'invalid_json' }, cors)
+      const r = await app.submitLead(body, { ip })
+      return json(r.status, r.body, cors)
+    }
+
+    // ---- webhooks (server-to-server; no CORS) ------------------------------
+    if (path === '/v1/webhooks/calcom' && method === 'POST') {
+      if (!verifyCalcom(raw, headers, app.cfg.calcom.secret)) return json(401, { ok: false })
+      const body = parseJson(raw)
+      // Cal.com pings with a test payload when the webhook is saved.
+      if (!body?.triggerEvent || body.triggerEvent === 'PING') return json(200, { ok: true, ping: true })
+      return json(200, { ok: true, ...(await app.handleBooking(normalizeCalcom(body))) })
+    }
+
+    if (path === '/v1/webhooks/calendly' && method === 'POST') {
+      if (!verifyCalendly(raw, headers, app.cfg.calendly.signingKey)) return json(401, { ok: false })
+      return json(200, { ok: true, ...(await app.handleBooking(normalizeCalendly(parseJson(raw)))) })
+    }
+
+    const wa = path.match(/^\/v1\/webhooks\/gupshup\/([A-Za-z0-9_-]{16,128})$/)
+    if (wa) {
+      if (!app.cfg.gupshup.webhookToken || !safeEqual(wa[1], app.cfg.gupshup.webhookToken)) return json(404, { ok: false })
+      if (method === 'GET') return json(200, { ok: true }) // reachability check from the console
+      if (method !== 'POST') return json(405, { ok: false })
+      const events = parseWhatsappWebhook(parseJson(raw))
+      // Always 200 quickly: providers retry aggressively on errors.
+      return json(200, { ok: true, results: await app.handleWhatsappEvents(events) })
+    }
+
+    // ---- admin ------------------------------------------------------------
+    if (path.startsWith('/v1/admin/')) {
+      const auth = header(headers, 'authorization').replace(/^Bearer\s+/i, '')
+      if (!app.cfg.adminToken || app.cfg.adminToken.length < 32 || !safeEqual(auth, app.cfg.adminToken)) {
+        return json(401, { ok: false, error: 'unauthorized' }, cors)
+      }
+      const q = event.queryStringParameters || {}
+
+      if (path === '/v1/admin/leads' && method === 'GET') return json(200, await app.listLeads(q), cors)
+      if (path === '/v1/admin/metrics' && method === 'GET') return json(200, await app.metrics(q), cors)
+      if (path === '/v1/admin/export.csv' && method === 'GET') {
+        return { statusCode: 200, headers: { ...cors, 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="inikola-leads.csv"', 'Cache-Control': 'no-store' }, body: await app.exportCsv() }
+      }
+      if (path === '/v1/admin/spend' && method === 'PUT') return json(200, await app.setSpend(parseJson(raw) || {}), cors)
+      if (path === '/v1/admin/jobs/run' && method === 'POST') return json(200, { results: await app.processDueJobs(25) }, cors)
+
+      const m = path.match(/^\/v1\/admin\/leads\/(INK-[A-Z0-9]{6})$/)
+      if (m && method === 'GET') {
+        const d = await app.leadDetail(m[1])
+        return d ? json(200, d, cors) : json(404, { ok: false }, cors)
+      }
+      if (m && method === 'PATCH') {
+        const lead = await app.updateLead(m[1], parseJson(raw) || {})
+        return lead ? json(200, { lead }, cors) : json(404, { ok: false }, cors)
+      }
+    }
+
+    return json(404, { ok: false, error: 'not_found' }, cors)
+  } catch (err) {
+    if (/must be/.test(err.message)) return json(400, { ok: false, error: err.message }, cors)
+    log.error('http.error', { path, error: String(err.message).slice(0, 300) })
+    return json(500, { ok: false, error: 'internal' }, cors)
+  }
+}
+
+function corsHeaders(allowed, origin) {
+  if (!origin || !allowed.includes(origin)) return { Vary: 'Origin' }
+  return {
+    'Access-Control-Allow-Origin': origin,
+    'Access-Control-Allow-Methods': 'GET,POST,PUT,PATCH,OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type,Authorization',
+    'Access-Control-Max-Age': '600',
+    Vary: 'Origin',
+  }
+}
+
+function json(statusCode, body, headers = {}) {
+  return { statusCode, headers: { ...headers, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify(body) }
+}
+
+function parseJson(raw) {
+  try { return raw ? JSON.parse(raw) : null } catch { return null }
+}

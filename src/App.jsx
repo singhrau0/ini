@@ -1,7 +1,10 @@
-import { Suspense, lazy } from 'react'
+import { Suspense, lazy, useEffect, useRef } from 'react'
+import { useLocation } from 'react-router-dom'
 import AppRoutes from './AppRoutes'
 import Home from './pages/Home'
 import { useSmoothScroll } from './hooks/useSmoothScroll'
+import { bindClickTracking, captureAttribution, trackPageView } from './lib/analytics'
+import { mountConsentBanner } from './lib/consent'
 
 /* Home is eager — it is the most common entry point and the prerendered
    markup we hydrate. Everything else is code-split. */
@@ -34,8 +37,30 @@ const Loading = () => (
   </div>
 )
 
+/* Marketing runtime: attribution, consent bar, delegated click events and a
+   virtual page view per client-side route change (the first page view comes
+   from GTM's own page-load trigger, so it is not repeated here). */
+function useMarketing() {
+  const { pathname } = useLocation()
+  const first = useRef(true)
+  useEffect(() => {
+    captureAttribution()
+    bindClickTracking()
+    // Let the page paint first; the bar is not urgent.
+    const t = setTimeout(() => mountConsentBanner(), 1200)
+    return () => clearTimeout(t)
+  }, [])
+  useEffect(() => {
+    if (first.current) { first.current = false; return }
+    // Wait a tick so the route's <Seo> has set document.title.
+    const t = setTimeout(() => trackPageView(pathname), 50)
+    return () => clearTimeout(t)
+  }, [pathname])
+}
+
 export default function App() {
   useSmoothScroll()
+  useMarketing()
 
   return (
     <Suspense fallback={<Loading />}>

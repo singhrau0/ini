@@ -2,6 +2,13 @@
 <html lang="en">
 <head>
 <script>
+  /* Consent Mode v2: nothing is stored until the visitor accepts (see src/lib/consent.js). */
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', wait_for_update: 500 });
+  try { var c = JSON.parse(localStorage.getItem('inikola.consent.v1') || 'null'); if (c) { var v = c.granted ? 'granted' : 'denied'; gtag('consent', 'update', { analytics_storage: v, ad_storage: v, ad_user_data: v, ad_personalization: v }); } } catch (e) {}
+</script>
+<script>
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js', landing_variant: 'security-focus' });
 </script>

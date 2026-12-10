@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Leads · iNikola</title>
+<style>
+  :root{--ink:#0B0C0E;--ink2:#2B2E33;--muted:#62666D;--line:#E3E3DE;--paper:#F6F6F3;--card:#fff;--blue:#1B3BE8;--green:#1FA463;--amber:#B7791F;--red:#C2362F;
+    --font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,"SF Mono",Menlo,monospace}
+  *{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 var(--font)}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 24px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5}
+  header h1{font-size:16px;margin:0;font-weight:600;letter-spacing:-.01em}
+  main{max-width:1280px;margin:0 auto;padding:24px}
+  button,select,input,textarea{font:inherit}
+  .btn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;cursor:pointer;color:var(--ink)}
+  .btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)} .btn:disabled{opacity:.5;cursor:default}
+  input,select,textarea{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .card .k{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .card .v{font-size:24px;font-weight:600;margin-top:8px;letter-spacing:-.02em}
+  .card .s{color:var(--muted);font-size:12px;margin-top:2px}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:#fafaf8}
+  tr.row{cursor:pointer} tr.row:hover td{background:#fafaf8}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;background:#EFEFEB;color:var(--ink2)}
+  .g-A{background:#E4F5EC;color:#11663C}.g-B{background:#FFF4E0;color:#7A4E0F}.g-C{background:#EFEFEB;color:var(--muted)}
+  .muted{color:var(--muted)} .small{font-size:12px} .mono{font-family:var(--mono)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px} @media(max-width:900px){.grid2{grid-template-columns:1fr}}
+  h2{font-size:15px;margin:28px 0 10px}
+  #drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100vw);background:var(--card);border-left:1px solid var(--line);box-shadow:-20px 0 60px rgba(0,0,0,.08);transform:translateX(100%);transition:transform .2s ease;overflow:auto;z-index:10;padding:20px 24px}
+  #drawer.open{transform:none}
+  dl{display:grid;grid-template-columns:140px 1fr;gap:6px 12px;margin:0} dt{color:var(--muted)} dd{margin:0;word-break:break-word}
+  .tl{border-left:2px solid var(--line);margin:8px 0 0 6px;padding-left:14px}
+  .tl div{margin:0 0 12px} .tl .t{font:500 11px var(--mono);color:var(--muted)}
+  pre{white-space:pre-wrap;margin:4px 0 0;font:inherit;color:var(--ink2)}
+  #login{max-width:420px;margin:12vh auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px}
+  #login input{width:100%;margin:12px 0}
+  .err{color:var(--red)}
+</style>
+</head>
+<body>
+<div id="login" hidden>
+  <h1 style="font-size:18px;margin:0 0 6px">iNikola leads</h1>
+  <p class="muted small" style="margin:0">Paste the admin token. It is kept only in this browser tab and cleared when you close it.</p>
+  <form id="loginForm"><input id="token" type="password" autocomplete="off" placeholder="Admin token" required><button class="btn primary" type="submit">Open dashboard</button></form>
+  <p id="loginErr" class="err small"></p>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <h1>iNikola · Leads &amp; funnel</h1>
+    <div class="bar" style="margin:0">
+      <select id="range" aria-label="Date range"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last 12 months</option></select>
+      <button class="btn" id="exportBtn">Export CSV</button>
+      <button class="btn" id="logout">Sign out</button>
+    </div>
+  </header>
+  <main>
+    <div class="cards" id="cards"></div>
+
+    <div class="grid2">
+      <div><h2>By channel</h2><table id="channels"></table></div>
+      <div><h2>By campaign</h2><table id="campaigns"></table></div>
+    </div>
+
+    <h2>Leads</h2>
+    <div class="bar">
+      <input id="q" placeholder="Search name, email, company, ref" style="min-width:260px">
+      <select id="status"><option value="">All statuses</option></select>
+      <button class="btn" id="more" hidden>Load more</button>
+    </div>
+    <table id="leads"><thead><tr><th>Received</th><th>Lead</th><th>Company</th><th>Grade</th><th>Status</th><th>Channel</th><th>Meeting</th><th>WA</th></tr></thead><tbody></tbody></table>
+
+    <h2>Marketing spend</h2>
+    <p class="muted small" style="margin-top:-4px">Enter what you spent per channel per month. Cost per lead, per meeting and CAC above are calculated from this. Channel slugs match the channel column (e.g. google_ads, linkedin_ads, meta_ads).</p>
+    <form class="bar" id="spendForm">
+      <input name="month" type="month" required>
+      <input name="channel" placeholder="google_ads" pattern="[a-z0-9_]{2,40}" required>
+      <input name="amount" type="number" min="0" step="1" placeholder="Amount (INR)" required>
+      <button class="btn" type="submit">Save spend</button><span id="spendMsg" class="small muted"></span>
+    </form>
+  </main>
+</div>
+
+<aside id="drawer" aria-label="Lead detail"></aside>
+<script type="module" src="./admin.js"></script>
+</body>
+</html>

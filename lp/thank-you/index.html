@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+  /* Consent Mode v2: nothing is stored until the visitor accepts (see src/lib/consent.js). */
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', wait_for_update: 500 });
+  try { var c = JSON.parse(localStorage.getItem('inikola.consent.v1') || 'null'); if (c) { var v = c.granted ? 'granted' : 'denied'; gtag('consent', 'update', { analytics_storage: v, ad_storage: v, ad_user_data: v, ad_personalization: v }); } } catch (e) {}
+</script>
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -327,6 +334,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <script type="module">
 import { site } from "/src/data/site.js";
+import { mountConsentBanner } from "/src/lib/consent.js";
+setTimeout(function () { mountConsentBanner(); }, 1200);
 (function () {
   document.getElementById('yr').textContent = new Date().getFullYear();
 
@@ -372,7 +381,7 @@ import { site } from "/src/data/site.js";
   if (lead && lead.name) waMsg += '. My name is ' + String(lead.name).trim();
   if (slotText) waMsg += '. Requested slot: ' + slotText;
   waMsg += '.';
-  var waHref = 'https://wa.me/919305009726?text=' + encodeURIComponent(waMsg);
+  var waHref = site.whatsapp.split('?')[0] + '?text=' + encodeURIComponent(waMsg);
   document.querySelectorAll('.js-wa').forEach(function (a) { a.href = waHref; });
 
   // Conversion event: once per real lead (not on refresh or direct visits)

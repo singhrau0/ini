@@ -3,7 +3,9 @@ import LeadForm from '../components/forms/LeadForm'
 import CalEmbed, { calLinkFrom } from '../components/forms/CalEmbed'
 import { Reveal, Eyebrow } from '../components/ui/Primitives'
 import { Seo } from '../lib/seo'
+import { useEffect, useMemo } from 'react'
 import { site } from '../data/site'
+import { calendlyUrl, listenForCalendly } from '../lib/booking'
 
 const agenda = [
   { t: 'The workflow', d: 'What you want the system to do, and who needs it.' },
@@ -37,6 +39,13 @@ function embedUrl(raw) {
 export default function Book() {
   const hasScheduler = Boolean(site.bookingUrl)
   const calLink = calLinkFrom(site.bookingUrl)
+  const isCalendly = /calendly\.com/.test(site.bookingUrl || '')
+  useEffect(() => (isCalendly ? listenForCalendly() : undefined), [isCalendly])
+  const iframeSrc = useMemo(() => {
+    if (!hasScheduler || calLink) return ''
+    if (!isCalendly || typeof window === 'undefined') return embedUrl(site.bookingUrl)
+    try { return embedUrl(calendlyUrl(site.bookingUrl)) } catch { return embedUrl(site.bookingUrl) }
+  }, [hasScheduler, calLink, isCalendly])
 
   return (
     <>
@@ -61,7 +70,7 @@ export default function Book() {
                     <div className="overflow-hidden rounded-2xl border border-ink/[.09] bg-white">
                       <iframe
                         title="Book a session with iNikola"
-                        src={embedUrl(site.bookingUrl)}
+                        src={iframeSrc || embedUrl(site.bookingUrl)}
                         className="h-[1180px] w-full sm:h-[900px]"
                         style={{ border: 0 }}
                         allow="camera; microphone; fullscreen; clipboard-write"

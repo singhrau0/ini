@@ -1,4 +1,9 @@
 import { submitLead } from './leads'
+import { bindClickTracking } from './analytics'
+import { mountConsentBanner } from './consent'
+
+bindClickTracking()
+setTimeout(() => mountConsentBanner(), 1200)
 
 const variant = location.pathname.includes('/security-focus') ? 'security-focus' : 'generic'
 const params = new URLSearchParams(location.search)

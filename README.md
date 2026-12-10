@@ -6,6 +6,11 @@ Corporate site for **iNikola**, repositioned from home automation to
 React 18 · Vite 5 · Tailwind 3 · Framer Motion · React Router 7 — deployed as a
 static bundle to S3.
 
+**Marketing & lead system** — lead backend (`backend/`, AWS Lambda + DynamoDB),
+WhatsApp automation via Gupshup, Cal.com/Calendly booking webhooks, consent-aware
+tracking and the `/admin/` lead dashboard. Architecture, setup, deploy steps,
+tracking plan, costs and open items: **[docs/MARKETING_SYSTEM.md](docs/MARKETING_SYSTEM.md)**.
+
 ```bash
 npm install
 npm run dev      # http://localhost:3000
@@ -32,6 +37,7 @@ Any of these work — pick whichever your sales team already uses:
 
 | Option | What to paste |
 | --- | --- |
+| **Marketing backend** (recommended) | `<ApiUrl>/v1/leads` from `backend/` — stores, scores, sends WhatsApp and forwards to the Sheet |
 | **Google Sheets** (free, ~3 min) | Deploy `scripts/lead-endpoint.gs` as an Apps Script web app and paste its `/exec` URL. Setup steps are in the file. Writes every lead to a sheet and emails the team. |
 | Formspree | `https://formspree.io/f/xxxxxxx` |
 | Web3Forms | `https://api.web3forms.com/submit` |
@@ -257,8 +263,9 @@ server-side availability/booking integration with that account; it is not active
 
 WhatsApp consent is optional and unchecked by default, and is passed to the lead
 endpoint with the phone and requested slot. The WhatsApp chat button opens a
-visitor-initiated conversation; **automatic confirmations/reminders are not yet
-connected**. Activation requires the chosen WhatsApp Business provider, approved
+visitor-initiated conversation. Automatic confirmations/reminders are implemented
+in `backend/` (see docs/MARKETING_SYSTEM.md) and go live once it is deployed and
+the Gupshup templates are approved. Activation requires the chosen WhatsApp Business provider, approved
 message templates, and server-side credentials. Keep provider tokens out of Vite
 variables (those are public). Send meeting times only after a confirmed booking;
 use verified provider booking/cancellation webhooks to schedule/cancel reminders,

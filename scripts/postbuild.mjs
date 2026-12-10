@@ -38,7 +38,17 @@ const orgLd = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: 'iNikola',
+  legalName: 'Inikola (OPC) Private Limited',
   url: ORIGIN,
+  foundingDate: '2024',
+  sameAs: ['https://www.linkedin.com/company/inikola'],
+  contactPoint: [{
+    '@type': 'ContactPoint',
+    contactType: 'sales',
+    email: 'contact@inikola.com',
+    areaServed: 'IN',
+    availableLanguage: ['en'],
+  }],
   logo: `${ORIGIN}/logo.png`,
   email: 'contact@inikola.com',
   description:
@@ -140,7 +150,7 @@ await writeFile(
 const disallow = routes.filter((r) => r.noindex).map((r) => `Disallow: ${r.path}`).join('\n')
 await writeFile(
   join(dist, 'robots.txt'),
-  `User-agent: *\nAllow: /\n${disallow}\nDisallow: /lp/thank-you\n\nSitemap: ${ORIGIN}/sitemap.xml\n`
+  `User-agent: *\nAllow: /\n${disallow}\nDisallow: /lp/thank-you\nDisallow: /admin/\n\nSitemap: ${ORIGIN}/sitemap.xml\n`
 )
 
 if (thinRoutes.length) {

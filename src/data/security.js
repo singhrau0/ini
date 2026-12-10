@@ -96,21 +96,39 @@ export const controlDomains = [
 export const websiteSubprocessors = [
   {
     name: 'Amazon Web Services',
-    purpose: 'Static site hosting and content delivery (S3, CloudFront)',
-    data: 'Standard web request logs, including IP address',
-    region: 'AWS regions',
+    purpose: 'Website hosting and delivery (S3, CloudFront); enquiry database and automation (Lambda, DynamoDB)',
+    data: 'Web request logs including IP address; enquiry, booking and message records',
+    region: 'Mumbai (ap-south-1) and global CDN',
+  },
+  {
+    name: 'Google Workspace',
+    purpose: 'Internal enquiry notifications and the team lead sheet',
+    data: 'The details you type into a form, plus timestamp and source page',
+    region: 'Google data centres',
+  },
+  {
+    name: 'Gupshup and Meta (WhatsApp)',
+    purpose: 'WhatsApp Business messaging, only where you opted in or messaged us',
+    data: 'WhatsApp number, profile name, message content and delivery status',
+    region: 'Per provider',
+  },
+  {
+    name: 'Cal.com',
+    purpose: 'Meeting scheduling',
+    data: 'Name, email, chosen time and booking answers',
+    region: 'Per provider',
+  },
+  {
+    name: 'Google Tag Manager / Google Analytics',
+    purpose: 'Site analytics and campaign measurement — only after cookie consent',
+    data: 'Pseudonymous browsing and device data; never form contents',
+    region: 'Google data centres',
   },
   {
     name: 'Google Fonts',
     purpose: 'Web font delivery',
     data: 'IP address and browser user-agent, on font request',
     region: 'Global CDN',
-  },
-  {
-    name: 'Form delivery endpoint',
-    purpose: 'Routes enquiry form submissions to our team and CRM',
-    data: 'The details you type into a form, plus timestamp and source page',
-    region: 'Per provider',
   },
 ]
 

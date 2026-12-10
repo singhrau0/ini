@@ -1,7 +1,11 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Button, Arrow } from '../ui/Primitives'
 import { submitLead } from '../../lib/leads'
+import { track } from '../../lib/analytics'
+
+const WA_CONSENT = 'Send me WhatsApp updates about this enquiry and any meeting I book (confirmations and reminders). Reply STOP any time.'
+const MKT_CONSENT = 'I am happy to hear about relevant iNikola services by WhatsApp or email. Optional; unsubscribe any time.'
 
 const field =
   'w-full rounded-lg border border-ink/12 bg-white px-4 py-3 text-[15px] text-ink placeholder:text-ink-40 transition-colors focus:border-cobalt focus:outline-none focus:ring-2 focus:ring-cobalt/15'
@@ -34,6 +38,15 @@ export default function LeadForm({
   const [state, setState] = useState('idle') // idle | sending | done | error
   const [delivery, setDelivery] = useState('')
   const [errors, setErrors] = useState({})
+  const [ref, setRef] = useState('')
+  const [hasPhone, setHasPhone] = useState(false)
+  const startedAt = useRef(0)
+
+  const onFirstInteraction = () => {
+    if (startedAt.current) return
+    startedAt.current = Date.now()
+    track('form_start', { form_source: source })
+  }
 
   const validate = (data) => {
     const e = {}
@@ -51,6 +64,9 @@ export default function LeadForm({
 
     // Honeypot: bots fill hidden fields, people do not.
     if (data.website) return
+    if (!data.phone?.trim()) delete data.whatsapp_consent
+    const consentText = [data.whatsapp_consent && WA_CONSENT, data.marketing_consent && MKT_CONSENT].filter(Boolean).join(' | ')
+    if (consentText) data.consentText = consentText
 
     const found = validate(data)
     setErrors(found)
@@ -62,9 +78,19 @@ export default function LeadForm({
 
     delete data.website
     setState('sending')
-    const res = await submitLead(data, source)
+    const res = await submitLead(data, source, { formStartedAt: startedAt.current || undefined })
+    if (res.delivery === 'rejected') {
+      setState('idle')
+      setErrors(Object.fromEntries(Object.keys(res.errors).map((k) => [k, k === 'phone' ? 'Please check the number, including the country code' : 'Please check this field'])))
+      return
+    }
     setDelivery(res.delivery)
+    setRef(res.ref || '')
     setState(res.ok ? 'done' : 'error')
+    // A conversion only when the enquiry actually reached us, never for the mail-client fallback.
+    if (res.delivery === 'endpoint') {
+      track('generate_lead', { form_source: source, lead_interest: data.interest, whatsapp_opt_in: data.whatsapp_consent ? 'yes' : 'no' })
+    }
     if (res.ok) form.reset()
   }
 
@@ -86,7 +112,15 @@ export default function LeadForm({
             ? 'Your mail client should have opened with the details filled in. Send that message and we will come back to you within one working day.'
             : 'We read every enquiry ourselves and reply within one working day, usually with a question or two about the workflow before we suggest anything.'}
         </p>
-        <button onClick={() => setState('idle')} className="mt-7 text-[14px] font-medium text-cobalt hover:underline">
+        {ref && (
+          <p className="mt-4 font-mono text-2xs uppercase tracking-[.12em] text-ink-40">Reference · {ref}</p>
+        )}
+        {delivery === 'endpoint' && (
+          <a href="/book" className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-ink px-5 text-sm font-medium text-white transition-colors hover:bg-[#1b1d22]">
+            Skip the wait — pick a time now
+          </a>
+        )}
+        <button onClick={() => setState('idle')} className="mt-7 block text-[14px] font-medium text-cobalt hover:underline">
           Send another
         </button>
       </motion.div>
@@ -94,7 +128,7 @@ export default function LeadForm({
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="rounded-2xl border border-ink/[.09] bg-white p-7 md:p-9">
+    <form onSubmit={onSubmit} onFocus={onFirstInteraction} noValidate className="rounded-2xl border border-ink/[.09] bg-white p-7 md:p-9">
       {heading && <h3 className="display text-[26px] tracking-tighter2">{heading}</h3>}
       {note && <p className="mt-3 text-[14.5px] leading-relaxed text-ink-60">{note}</p>}
 
@@ -122,7 +156,8 @@ export default function LeadForm({
           <>
             <div>
               <Label htmlFor="lf-phone" optional>Phone</Label>
-              <input id="lf-phone" name="phone" type="tel" className={field} placeholder="+91 …" autoComplete="tel" />
+              <input id="lf-phone" name="phone" type="tel" className={field} placeholder="+91 …" autoComplete="tel" onChange={(e) => setHasPhone(e.target.value.replace(/\D/g, '').length >= 10)} />
+              {errors.phone && <p className="mt-1.5 text-[13px] text-red-600">{errors.phone}</p>}
             </div>
             <div>
               <Label htmlFor="lf-size" optional>Organisation size</Label>
@@ -156,6 +191,19 @@ export default function LeadForm({
         </div>
       </div>
 
+      <div className="mt-6 space-y-3">
+        {variant === 'full' && (
+          <label className={`flex items-start gap-3 text-[13.5px] leading-relaxed ${hasPhone ? 'text-ink-60' : 'text-ink-40'}`}>
+            <input type="checkbox" name="whatsapp_consent" value="yes" disabled={!hasPhone} className="mt-1 h-4 w-4 shrink-0 accent-[#1B3BE8]" />
+            <span>{WA_CONSENT}{!hasPhone && ' (add a phone number first)'}</span>
+          </label>
+        )}
+        <label className="flex items-start gap-3 text-[13.5px] leading-relaxed text-ink-60">
+          <input type="checkbox" name="marketing_consent" value="yes" className="mt-1 h-4 w-4 shrink-0 accent-[#1B3BE8]" />
+          <span>{MKT_CONSENT}</span>
+        </label>
+      </div>
+
       {/* honeypot */}
       <div aria-hidden className="absolute h-0 w-0 overflow-hidden opacity-0">
         <label htmlFor="lf-website">Do not fill this in</label>
@@ -168,7 +216,7 @@ export default function LeadForm({
           {state !== 'sending' && <Arrow />}
         </Button>
         <p className="text-[12.5px] leading-relaxed text-ink-40 sm:max-w-[30ch]">
-          We reply within one working day. Your details are never shared or sold.
+          We reply within one working day. Your details are never sold. See our <a href="/privacy" className="underline">privacy policy</a>.
         </p>
       </div>
 
