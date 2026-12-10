@@ -58,6 +58,20 @@ test('submit → lead stored, scored, WhatsApp acknowledgement sent once', async
   assert.equal(jobs[0].kind, 'consultationFollowup')
 })
 
+test('detailed enquiry template names the topic when configured', async () => {
+  const cfg = makeConfig()
+  cfg.gupshup.templates.enquiryReceivedDetailed = '1006'
+  const { app, wa } = makeApp({ config: cfg })
+  const r = await app.submitLead(leadBody({ interest: 'Secure RAG / enterprise search' }), { ip: '1.1.9.1' })
+  assert.equal(wa.sent[0].templateId, '1006')
+  assert.deepEqual(wa.sent[0].vars, ['Asha', 'secure RAG / enterprise search', r.body.ref])
+  const r2 = await app.submitLead(leadBody({ email: 'b@c.com', phone: '9123456789', interest: 'Something else' }), { ip: '1.1.9.2' })
+  assert.deepEqual(wa.sent[1].vars, ['Asha', 'your AI requirements', r2.body.ref])
+  const r3 = await app.submitLead(leadBody({ email: 'c@c.com', phone: '9123456788', interest: 'AI agents & workflow automation' }), { ip: '1.1.9.3' })
+  assert.equal(wa.sent[2].vars[1], 'AI agents & workflow automation')
+  assert.ok(r3.body.ref)
+})
+
 test('no consent → no WhatsApp', async () => {
   const { app, wa } = makeApp()
   await app.submitLead(leadBody({ whatsapp_consent: undefined }), { ip: '1.1.1.2' })
@@ -138,4 +152,16 @@ test('marketing follow-up needs marketing consent, respects quiet hours, skips b
   m.clock.advance(14 * 3600e3) // next morning 10:30 IST
   await m.app.processDueJobs()
   assert.equal(m.wa.sent.filter((s) => s.templateId === '1005').length, 1)
+})
+
+test('two runners racing the same job send only once', async () => {
+  const { app, store, wa } = makeApp()
+  const r = await app.submitLead(leadBody({ whatsapp_consent: undefined }), { ip: '6.6.6.6' })
+  const lead = await store.getLead(r.body.ref)
+  lead.consent.whatsapp = { granted: true }
+  await store.putLead(lead)
+  const job = { id: 'wa:race', type: 'wa', kind: 'enquiryReceived', leadId: r.body.ref, dueAt: new Date(0).toISOString(), attempts: 0 }
+  await store.putJob(job)
+  await Promise.all([app.runJob(job), app.runJob(job), app.processDueJobs()])
+  assert.equal(wa.sent.length, 1)
 })

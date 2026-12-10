@@ -38,6 +38,7 @@ export default function AppRoutes({ P }) {
         <Route path="insights/:slug" element={<P.InsightDetail />} />
         <Route path="contact" element={<P.Contact />} />
         <Route path="book" element={<P.Book />} />
+        <Route path="thank-you" element={<P.ThankYou />} />
         <Route path="careers" element={<P.Careers />} />
         <Route path="privacy" element={<P.Legal kind="privacy" />} />
         <Route path="terms" element={<P.Legal kind="terms" />} />

@@ -29,6 +29,7 @@ import Insights from './pages/Insights'
 import InsightDetail from './pages/InsightDetail'
 import Contact from './pages/Contact'
 import Book from './pages/Book'
+import ThankYou from './pages/ThankYou'
 import Careers from './pages/Careers'
 import Landing from './pages/Landing'
 import Legal from './pages/Legal'
@@ -37,7 +38,7 @@ import NotFound from './pages/NotFound'
 const P = {
   Home, Solutions, SolutionDetail, Products, ProductDetail, RnD, Portfolio,
   PortfolioDetail, Team, About, Faq, Security, Insights, InsightDetail,
-  Contact, Book, Careers, Landing, Legal, NotFound,
+  Contact, Book, ThankYou, Careers, Landing, Legal, NotFound,
 }
 
 export function render(url) {

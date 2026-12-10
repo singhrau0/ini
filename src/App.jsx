@@ -25,6 +25,7 @@ const P = {
   InsightDetail: lazy(() => import('./pages/InsightDetail')),
   Contact: lazy(() => import('./pages/Contact')),
   Book: lazy(() => import('./pages/Book')),
+  ThankYou: lazy(() => import('./pages/ThankYou')),
   Careers: lazy(() => import('./pages/Careers')),
   Landing: lazy(() => import('./pages/Landing')),
   Legal: lazy(() => import('./pages/Legal')),

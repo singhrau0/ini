@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { useNavigate } from 'react-router-dom'
 import { Button, Arrow } from '../ui/Primitives'
 import { submitLead } from '../../lib/leads'
 import { track } from '../../lib/analytics'
@@ -41,6 +42,7 @@ export default function LeadForm({
   const [ref, setRef] = useState('')
   const [hasPhone, setHasPhone] = useState(false)
   const startedAt = useRef(0)
+  const navigate = useNavigate()
 
   const onFirstInteraction = () => {
     if (startedAt.current) return
@@ -90,6 +92,9 @@ export default function LeadForm({
     // A conversion only when the enquiry actually reached us, never for the mail-client fallback.
     if (res.delivery === 'endpoint') {
       track('generate_lead', { form_source: source, lead_interest: data.interest, whatsapp_opt_in: data.whatsapp_consent ? 'yes' : 'no' })
+      form.reset()
+      navigate(`/thank-you${res.ref ? `?ref=${encodeURIComponent(res.ref)}` : ''}`)
+      return
     }
     if (res.ok) form.reset()
   }

@@ -141,6 +141,18 @@ export class App {
   }
 
   async runJob(job) {
+    // Short lock so overlapping scheduler runs (or an inline run racing the
+    // scheduler) never process the same attempt twice.
+    const lock = `run:${job.id}:${job.attempts || 0}`
+    if (!(await this.store.claim(lock, 240))) return { skipped: 'locked' }
+    try {
+      return await this.#runJobLocked(job)
+    } finally {
+      await this.store.release(lock).catch(() => {})
+    }
+  }
+
+  async #runJobLocked(job) {
     try {
       const outcome = job.type === 'wa' ? await this.runWhatsappJob(job) : { skipped: 'unknown_job_type' }
       if (outcome.reschedule) {
@@ -177,10 +189,16 @@ export class App {
     const tz = this.cfg.timeZone
     const purpose = job.kind === 'consultationFollowup' ? 'marketing' : 'utility'
     let vars
+    let templateId = this.cfg.gupshup.templates[job.kind]
 
     switch (job.kind) {
       case 'enquiryReceived':
-        vars = [first, lead.id]
+        if (this.cfg.gupshup.templates.enquiryReceivedDetailed) {
+          templateId = this.cfg.gupshup.templates.enquiryReceivedDetailed
+          vars = [first, topicOf(lead), lead.id]
+        } else {
+          vars = [first, lead.id]
+        }
         break
       case 'meetingScheduled':
         if (!meeting || meeting.status !== 'scheduled') return { skipped: 'meeting_not_scheduled' }
@@ -210,7 +228,6 @@ export class App {
     if (purpose === 'utility' && !lead.consent?.whatsapp?.granted) return { skipped: 'no_whatsapp_consent' }
     if (purpose === 'marketing' && !(lead.consent?.whatsapp?.granted && lead.consent?.marketing?.granted)) return { skipped: 'no_marketing_consent' }
 
-    const templateId = this.cfg.gupshup.templates[job.kind]
     if (!templateId) return { skipped: 'template_not_configured' }
     if (!this.wa?.configured) return { skipped: 'gupshup_not_configured' }
     if (this.cfg.gupshup.testMode && !this.cfg.gupshup.testRecipients.includes(lead.phone)) {
@@ -502,6 +519,14 @@ export class App {
 function scoreFields(lead) {
   const { score, grade, reasons } = scoreLead(lead)
   return { score, grade, scoreReasons: reasons }
+}
+
+/** Short, human description of what the lead asked about, for message personalisation. */
+export function topicOf(lead) {
+  const raw = String(lead.interest || '').trim()
+  if (!raw || /^something else$/i.test(raw)) return 'your AI requirements'
+  const t = raw.replace(/\s+/g, ' ').slice(0, 80)
+  return /^(ai|an?|the)\b/i.test(t) || /^[A-Z]{2,}/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1)
 }
 
 const firstName = (name) => (String(name || '').trim().split(/\s+/)[0] || 'there').slice(0, 40)

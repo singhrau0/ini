@@ -12,7 +12,12 @@
  *        SHARED_SECRET = <same value as the backend's SheetWebhookSecret>
  *     (leave it unset to accept unsigned posts, e.g. while the website still
  *      posts here directly.)
- *  4. Deploy → Manage deployments → edit the existing Web app → New version.
+ *  4. Optional — automatic email reply to every new lead:
+ *        SEND_LEAD_ACK = true
+ *     The reply is sent from the Google account that owns this script, with
+ *     Reply-To set to REPLY_TO below, so use the account behind the company
+ *     mailbox (Google Workspace) for a professional sender.
+ *  5. Deploy → Manage deployments → edit the existing Web app → New version.
  *     Keeping the same deployment keeps the same /exec URL.
  *
  * New columns are appended to the right of the existing ones, so an existing
@@ -20,6 +25,8 @@
  */
 
 var NOTIFY_EMAIL = 'contact@inikola.com'
+var REPLY_TO = 'contact@inikola.com'
+var BOOKING_URL = 'https://inikola.com/book'
 var SHEET_NAME = 'Leads'
 
 var COLUMNS = [
@@ -51,6 +58,7 @@ function doPost(e) {
     }
 
     notify_(data)
+    try { ackLead_(data) } catch (ackErr) { console.warn('ack email failed: ' + ackErr) }
     return json_({ ok: true })
   } catch (err) {
     return json_({ ok: false, error: String(err) })
@@ -96,6 +104,36 @@ function notify_(data) {
   }
   if (data.email) mail.replyTo = data.email
   MailApp.sendEmail(mail)
+}
+
+/** Personalised acknowledgement to the person who enquired (opt-in via SEND_LEAD_ACK). */
+function ackLead_(data) {
+  var on = PropertiesService.getScriptProperties().getProperty('SEND_LEAD_ACK') === 'true'
+  if (!on || !data.email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email)) return
+  if (data.repeat === 'yes') return // one acknowledgement per person, not per resubmission
+  var first = String(data.name || '').trim().split(/\s+/)[0] || 'there'
+  var topic = data.interest && !/something else/i.test(data.interest) ? data.interest : 'your AI requirements'
+  var ref = data.ref ? ' (reference ' + data.ref + ')' : ''
+  var lines = [
+    'Hi ' + first + ',',
+    '',
+    'Thank you for contacting Inikola about ' + topic + '. We have received your enquiry' + ref + '.',
+    '',
+    'What happens next:',
+    '1. An engineer reads your brief and replies within one working day, usually with a question or two.',
+    '2. If it helps, we meet for 30 minutes on the workflow, the data involved and what is blocking it from going live.',
+    '',
+    'If you would rather not wait, you can pick a time directly: ' + BOOKING_URL,
+  ]
+  if (data.whatsappConsent === 'yes') lines.push('', 'You asked for WhatsApp updates, so you will also get a confirmation there. Reply STOP on WhatsApp at any time to stop them.')
+  lines.push('', 'Best regards,', 'Team Inikola', 'https://inikola.com')
+  MailApp.sendEmail({
+    to: data.email,
+    subject: 'We have received your enquiry' + (data.ref ? ' — ' + data.ref : '') + ' | Inikola',
+    body: lines.join('\n'),
+    name: 'Inikola',
+    replyTo: REPLY_TO,
+  })
 }
 
 function json_(obj) {

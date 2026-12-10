@@ -51,7 +51,10 @@ const mailtoFallback = (lead) => {
 /** Remember who just enquired so the scheduler can be pre-filled (this browser only). */
 const rememberContact = (lead, ref) => {
   try {
-    sessionStorage.setItem('inikola.contact', JSON.stringify({ name: lead.name || '', email: lead.email || '', ref: ref || '' }))
+    sessionStorage.setItem('inikola.contact', JSON.stringify({
+      name: lead.name || '', email: lead.email || '', ref: ref || '',
+      whatsapp: Boolean(lead.whatsapp_consent && lead.phone),
+    }))
   } catch { /* ignore */ }
 }
 export const lastContact = () => {

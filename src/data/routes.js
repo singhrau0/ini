@@ -129,6 +129,14 @@ export const routes = [
     date: a.date,
   })),
 
+  /* Post-enquiry confirmation. Reached only after an accepted form. */
+  {
+    path: '/thank-you',
+    title: 'Thank you — iNikola',
+    description: 'Your enquiry has reached the iNikola team.',
+    noindex: true,
+  },
+
   /* Unlisted paid-campaign landing page: noindex, excluded from the sitemap,
      never linked from navigation. Reachable only by its direct URL. */
   {

@@ -48,6 +48,8 @@ export function loadConfig() {
       testRecipients: list('WHATSAPP_TEST_RECIPIENTS'),
       templates: {
         enquiryReceived: env('WA_TPL_ENQUIRY_RECEIVED'),
+        // Preferred when set: also names what the lead asked about.
+        enquiryReceivedDetailed: env('WA_TPL_ENQUIRY_DETAILED'),
         meetingScheduled: env('WA_TPL_MEETING_SCHEDULED'),
         meetingReminder: env('WA_TPL_MEETING_REMINDER'),
         meetingCancelled: env('WA_TPL_MEETING_CANCELLED'),

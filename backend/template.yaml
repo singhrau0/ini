@@ -19,8 +19,8 @@ Parameters:
   AdminToken:
     Type: String
     NoEcho: true
-    MinLength: 32
-    Description: Long random string for the /admin dashboard (openssl rand -hex 32)
+    Default: ''
+    Description: Long random string (32+ chars) for the /admin dashboard; blank disables the admin API
   SheetWebhookUrl:
     Type: String
     NoEcho: true
@@ -51,6 +51,7 @@ Parameters:
     Type: String
     Default: '919305009726'
   TplEnquiryReceived: { Type: String, Default: '' }
+  TplEnquiryDetailed: { Type: String, Default: '' }
   TplMeetingScheduled: { Type: String, Default: '' }
   TplMeetingReminder: { Type: String, Default: '' }
   TplMeetingCancelled: { Type: String, Default: '' }
@@ -92,6 +93,7 @@ Globals:
         WHATSAPP_TEST_MODE: !Ref WhatsappTestMode
         WHATSAPP_TEST_RECIPIENTS: !Ref WhatsappTestRecipients
         WA_TPL_ENQUIRY_RECEIVED: !Ref TplEnquiryReceived
+        WA_TPL_ENQUIRY_DETAILED: !Ref TplEnquiryDetailed
         WA_TPL_MEETING_SCHEDULED: !Ref TplMeetingScheduled
         WA_TPL_MEETING_REMINDER: !Ref TplMeetingReminder
         WA_TPL_MEETING_CANCELLED: !Ref TplMeetingCancelled
@@ -145,7 +147,7 @@ Resources:
       Events:
         Proxy:
           Type: HttpApi
-          Properties: { ApiId: !Ref Api, Path: /{proxy+}, Method: ANY }
+          Properties: { ApiId: !Ref Api, Path: "/{proxy+}", Method: ANY }
 
   SchedulerFunction:
     Type: AWS::Serverless::Function
@@ -153,7 +155,6 @@ Resources:
       CodeUri: .
       Handler: src/handler.scheduler
       Timeout: 120
-      ReservedConcurrentExecutions: 1   # never two runners racing the same jobs
       Policies:
         - DynamoDBCrudPolicy: { TableName: !Ref Table }
       Events:

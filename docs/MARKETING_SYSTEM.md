@@ -39,7 +39,8 @@ The Google Sheet stays the team's familiar inbox. The CRM is lightweight
 | Admin dashboard `/admin/` | Built · Tested end-to-end in Chrome against local backend |
 | Consent Mode v2 + consent bar, GTM snippet fix, event tracking | Built · Tested in headless Chrome |
 | Privacy policy + subprocessor list updated | Built |
-| 5 WhatsApp templates | **Submitted to Meta via Gupshup, pending approval** |
+| 6 WhatsApp templates (incl. personalised `inikola_enquiry_details`) | **Submitted to Meta via Gupshup, pending approval** |
+| Email auto-reply to leads (Apps Script, `SEND_LEAD_ACK=true`) | Built · needs the script redeployed with the property set |
 | GA4 / Ads / Pixel / LinkedIn tags in GTM | **Pending** — container is published empty; account owner must add tags (§6) |
 
 ---
@@ -72,6 +73,8 @@ The Google Sheet stays the team's familiar inbox. The CRM is lightweight
 
 ## 3. Lead lifecycle and messaging rules
 
+0. **Thank-you page**: main-site forms redirect to `/thank-you?ref=INK-…` (noindex,
+   personalised, booking CTA); campaign pages keep `/lp/thank-you/`.
 1. **Form submit** → stored (or merged into an existing lead by email, then
    phone), scored, attributed (first touch kept 90 days + last touch), forwarded
    to the Sheet. Response includes a reference like `INK-7F3K2Q`.
@@ -99,7 +102,8 @@ Template variables (configure the numeric IDs after approval):
 
 | Env var | Template | Category | Variables |
 | --- | --- | --- | --- |
-| `WA_TPL_ENQUIRY_RECEIVED` | inikola_enquiry_received | Utility | first name, reference |
+| `WA_TPL_ENQUIRY_DETAILED` | inikola_enquiry_details (preferred) | Utility | first name, what they asked about, reference |
+| `WA_TPL_ENQUIRY_RECEIVED` | inikola_enquiry_received (fallback) | Utility | first name, reference |
 | `WA_TPL_MEETING_SCHEDULED` | inikola_meeting_scheduled | Utility | first name, date/time IST, join link |
 | `WA_TPL_MEETING_REMINDER` | inikola_meeting_reminder | Utility | first name, date/time IST, join link |
 | `WA_TPL_MEETING_CANCELLED` | inikola_meeting_cancelled | Utility | first name, date/time IST, booking link |
@@ -134,33 +138,50 @@ Protocol when `GA4_MEASUREMENT_ID` + `GA4_API_SECRET` are set.
 
 ## 5. Deploy
 
-### Backend (AWS SAM, ap-south-1) — needs your approval to run
+### Automated deploy (GitHub Actions — `.github/workflows/deploy.yml`)
 
-```sh
-cd backend
-npm ci
-npm test                                   # 22 tests
-sam build
-sam deploy --guided --region ap-south-1    # stack name: inikola-marketing
-```
+Every push to `main` runs two jobs:
 
-`--guided` prompts for each parameter; secrets are `NoEcho`. Generate tokens with
-`openssl rand -hex 32` (AdminToken) and `openssl rand -hex 24`
-(GupshupWebhookToken, SheetWebhookSecret). Keep **WhatsappTestMode=true** for the
-first deploy. Outputs give the API URL and webhook URLs.
+1. **backend** — `npm ci && npm test`, then `sam deploy` of `backend/` as stack
+   `inikola-marketing` in ap-south-1, then a health + CORS check.
+2. **site** — builds the website. If the backend job passed its health check,
+   forms post to `<ApiUrl>/v1/leads` and `/admin/` talks to `<ApiUrl>`;
+   otherwise forms keep posting to the existing `VITE_LEAD_ENDPOINT`
+   (Apps Script). A backend failure can never break lead capture.
 
-| Parameter | Value |
+The backend forwards every lead to the existing Apps Script URL (the
+`VITE_LEAD_ENDPOINT` secret), so the team sheet and email alert keep working.
+
+**Repository secrets** (Settings → Secrets and variables → Actions → *Secrets*). Existing:
+`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `VITE_LEAD_ENDPOINT`, `VITE_BOOKING_URL`. Add:
+
+| Secret | Value | Without it |
+| --- | --- | --- |
+| `INIKOLA_ADMIN_TOKEN` | `openssl rand -hex 32` | `/admin/` API disabled |
+| `GUPSHUP_TOKEN` | Secret Token from Gupshup → Integrations → APIs → WhatsApp API | no WhatsApp sends |
+| `GUPSHUP_WEBHOOK_TOKEN` | `openssl rand -hex 24` | inbound WhatsApp webhook disabled |
+| `CALCOM_WEBHOOK_SECRET` | any long random string, also typed into the Cal.com webhook | booking webhooks rejected |
+| `SHEET_WEBHOOK_SECRET` (optional) | random; same value as the Apps Script `SHARED_SECRET` property | sheet accepts unsigned posts |
+| `GA4_API_SECRET` (optional) | GA4 → Data streams → Measurement Protocol API secret | no server-side GA4 events |
+
+**Repository variables** (same page → *Variables*, not secret):
+
+| Variable | Value |
 | --- | --- |
-| AdminToken | random 64 hex chars |
-| SheetWebhookUrl / SheetWebhookSecret | existing Apps Script `/exec` URL / random secret (also set in the script's properties) |
-| GupshupUserId | `2000280333` |
-| GupshupToken | Secret Token from Gupshup → Integrations → APIs → WhatsApp API |
-| GupshupWebhookToken | random |
-| WhatsappTestMode / WhatsappTestRecipients | `true` / `919305009726` |
-| Tpl* | numeric template IDs once approved (leave blank until then) |
-| CalcomWebhookSecret | the secret you type when creating the Cal.com webhook |
-| CalendlySigningKey | only if you move to Calendly |
-| Ga4MeasurementId / Ga4ApiSecret | optional, from GA4 Admin → Data streams |
+| `WA_TPL_ENQUIRY_DETAILED` | numeric ID of `inikola_enquiry_details` once approved (preferred) |
+| `WA_TPL_ENQUIRY_RECEIVED` | ID of `inikola_enquiry_received` (fallback) |
+| `WA_TPL_MEETING_SCHEDULED`, `WA_TPL_MEETING_REMINDER`, `WA_TPL_MEETING_CANCELLED` | IDs once approved |
+| `WA_TPL_CONSULTATION_FOLLOWUP` | ID once approved (marketing) |
+| `WHATSAPP_TEST_MODE` | `true` to restrict sends to `WHATSAPP_TEST_RECIPIENTS`; default `false` |
+| `GA4_MEASUREMENT_ID`, `VITE_WHATSAPP_NUMBER`, `GUPSHUP_USER_ID` | optional (user id defaults to `2000280333`) |
+
+After changing secrets or variables, re-run the workflow (Actions → *Build and
+deploy* → Run workflow). The AWS key must be allowed to use CloudFormation,
+Lambda, API Gateway, DynamoDB, IAM role creation, EventBridge, CloudWatch Logs and
+the SAM artifacts bucket; if the backend job fails on permissions, the site job
+still deploys with the Apps Script endpoint.
+
+Manual alternative: `cd backend && sam build && sam deploy --guided --region ap-south-1`.
 
 ### Wire the outside services
 
@@ -178,26 +199,20 @@ first deploy. Outputs give the API URL and webhook URLs.
 
 ### Frontend
 
-GitHub → Settings → Secrets → Actions:
-
-- `VITE_LEAD_ENDPOINT` = `<ApiUrl>/v1/leads` (replaces the Apps Script URL)
-- `VITE_API_BASE` = `<ApiUrl>`
-- `VITE_WHATSAPP_NUMBER` = leave unset for now (§7)
-
-Then merge `feat/marketing-automation` into `main` (the existing workflow builds
-and syncs to S3). **Deploy the backend first**, otherwise forms fall back to
-the visitor's mail client.
+Nothing to set by hand: the workflow points the forms at the backend when it is
+healthy. Keep `VITE_LEAD_ENDPOINT` as the Apps Script URL (it is the fallback and
+the backend's sheet target).
 
 ### Go-live checklist
 
 1. Top up the Gupshup wallet (outbound sends fail at 0 credits).
-2. After templates are approved, put their IDs in the stack parameters and redeploy.
+2. After templates are approved, put their IDs in the repository variables above and re-run the workflow.
 3. `cd backend && GUPSHUP_USER_ID=… GUPSHUP_TOKEN=… WHATSAPP_TEST_RECIPIENTS=919305009726 npm run whatsapp:test -- <templateId> Aman INK-TEST01`
    → message arrives on your phone = **outbound verified live**.
 4. Reply "Hi" from your phone → appears in `/admin/` timeline = **inbound verified live**.
 5. Submit the site form with your number + WhatsApp consent → acknowledgement arrives.
 6. Book a Cal.com slot → confirmation arrives; cancel it → cancellation arrives.
-7. Set `WhatsappTestMode=false` and redeploy.
+7. (Only if you enabled test mode) set `WHATSAPP_TEST_MODE=false` and re-run the workflow.
 
 ---
 
