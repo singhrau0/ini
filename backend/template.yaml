@@ -1,8 +1,9 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
 Description: >
-  iNikola marketing backend — lead intake, WhatsApp (Gupshup) automation,
-  booking webhooks (Cal.com / Calendly), reminders and the lead admin API.
+  iNikola marketing backend — lead intake, server-side email, WhatsApp
+  (Gupshup) automation, Cal.com auto-booking + webhooks, reminders and the
+  lead admin API.
   Deploy: sam build && sam deploy --guided   (region ap-south-1)
 
 Parameters:
@@ -64,6 +65,33 @@ Parameters:
     Type: String
     NoEcho: true
     Default: ''
+  SmtpHost:
+    Type: String
+    Default: ''
+    Description: SMTP server, e.g. smtp.hostinger.com or smtp.gmail.com; blank disables email
+  SmtpPort:
+    Type: String
+    Default: '465'
+  SmtpUser:
+    Type: String
+    Default: ''
+    Description: Full mailbox address used to log in, e.g. hr@inikola.com
+  SmtpPass:
+    Type: String
+    NoEcho: true
+    Default: ''
+  MailFrom:
+    Type: String
+    Default: ''
+    Description: Sender shown to recipients, e.g. iNikola <hr@inikola.com> (must be the SMTP mailbox)
+  LeadNotifyEmail:
+    Type: String
+    Default: ''
+    Description: Comma-separated team addresses that get a new-lead alert
+  CalEventTypeId:
+    Type: String
+    Default: '7066799'
+    Description: Cal.com event type that preferred slots are booked into; blank disables auto-booking
   Ga4MeasurementId:
     Type: String
     Default: ''
@@ -100,6 +128,13 @@ Globals:
         WA_TPL_CONSULTATION_FOLLOWUP: !Ref TplConsultationFollowup
         CALCOM_WEBHOOK_SECRET: !Ref CalcomWebhookSecret
         CALENDLY_WEBHOOK_SIGNING_KEY: !Ref CalendlySigningKey
+        SMTP_HOST: !Ref SmtpHost
+        SMTP_PORT: !Ref SmtpPort
+        SMTP_USER: !Ref SmtpUser
+        SMTP_PASS: !Ref SmtpPass
+        MAIL_FROM: !Ref MailFrom
+        LEAD_NOTIFY_EMAIL: !Ref LeadNotifyEmail
+        CAL_EVENT_TYPE_ID: !Ref CalEventTypeId
         GA4_MEASUREMENT_ID: !Ref Ga4MeasurementId
         GA4_API_SECRET: !Ref Ga4ApiSecret
         NODE_OPTIONS: --enable-source-maps

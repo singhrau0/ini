@@ -66,7 +66,26 @@ export function loadConfig() {
       maxJobAttempts: int('MAX_JOB_ATTEMPTS', 5),
     },
 
-    calcom: { secret: env('CALCOM_WEBHOOK_SECRET') },
+    // Email sent by the server (no mail app on the visitor's side).
+    mail: {
+      host: env('SMTP_HOST'),
+      port: int('SMTP_PORT', 465),
+      user: env('SMTP_USER'),
+      pass: env('SMTP_PASS'),
+      from: env('MAIL_FROM'),               // e.g. "iNikola <hr@inikola.com>"
+      notifyTo: list('LEAD_NOTIFY_EMAIL'),   // team inbox(es) for new-lead alerts
+      replyTo: env('MAIL_REPLY_TO'),         // where lead replies go; defaults to first notify address
+      sendLeadAck: bool('SEND_LEAD_ACK_EMAIL', true),
+    },
+
+    calcom: {
+      secret: env('CALCOM_WEBHOOK_SECRET'),
+      apiBase: env('CAL_API_BASE', 'https://api.cal.com'),
+      eventTypeId: int('CAL_EVENT_TYPE_ID', 0),
+      apiKey: env('CAL_API_KEY'),
+      // Book the visitor's chosen slot straight away (Cal.com sends both invites).
+      autoBook: bool('CAL_AUTO_BOOK', true),
+    },
     calendly: { signingKey: env('CALENDLY_WEBHOOK_SIGNING_KEY') },
 
     ga4: {

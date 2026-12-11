@@ -46,7 +46,7 @@ try {
    assert.equal(await page.locator('#f-wa').isChecked(), false)
    await page.locator('#submitBtn').click()
    if (!mobile) {
-    await page.locator('#deliveryStatus').filter({ hasText: 'Please send that email' }).waitFor()
+    await page.locator('#deliveryStatus').filter({ hasText: 'could not send this just now' }).waitFor()
     assert.equal(await page.evaluate(() => window.dataLayer.filter(e => e.event === 'generate_lead').length), 0)
     rejectLead = false
     await page.locator('#submitBtn').click()

@@ -779,7 +779,7 @@ footer { background: var(--night); color: var(--night-ink); padding: var(--s-700
 
       <fieldset class="bk-step" data-step="4" hidden>
         <legend class="title-2">Pick a 30 minute slot</legend>
-        <p class="body-6 muted">All times are India time (IST). Our team confirms your slot on a short call.</p>
+        <p class="body-6 muted" id="slotNote">All times are India time (IST). Our team confirms your slot on a short call.</p>
         <div class="field full"><span class="title-4" id="l-day">Day</span><div class="days" id="days" role="radiogroup" aria-labelledby="l-day"></div></div>
         <div class="field full"><span class="title-4" id="l-slot">Time</span><div class="slots" id="slots" role="radiogroup" aria-labelledby="l-slot"></div><span class="err" id="slotErr">Choose a day and a time, or ask us to call you.</span></div>
         <input type="hidden" name="slot_date"><input type="hidden" name="slot_time">
@@ -790,7 +790,7 @@ footer { background: var(--night); color: var(--night-ink); padding: var(--s-700
         <span class="done-ic"><svg class="i" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z"/></svg></span>
         <h3 class="heading-5">Your review is requested</h3>
         <p class="body-3" id="doneSlot"></p>
-        <p class="body-6 muted">Our team will contact you to confirm availability and arrange your review.</p>
+        <p class="body-6 muted" id="doneNote">Our team will contact you to confirm availability and arrange your review.</p>
         <button class="btn button-md" type="button" id="bkDoneClose">Done</button>
       </div>
 
@@ -818,7 +818,7 @@ footer { background: var(--night); color: var(--night-ink); padding: var(--s-700
 </footer>
 
 <script type="module">
-import { submitCampaignLead, trackCampaign, completeCampaignLead } from "/src/lib/campaign.js";
+import { submitCampaignLead, trackCampaign, completeCampaignLead, fetchLiveSlots } from "/src/lib/campaign.js";
 (function () {
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -998,8 +998,10 @@ import { submitCampaignLead, trackCampaign, completeCampaignLead } from "/src/li
     update();
   }
 
-  /* Booking modal: four steps and a preferred-time request (not live availability). */
-  /* Preferred review times in IST; the team confirms availability after delivery. */
+  /* Booking modal: four steps. Times come live from our Cal.com calendar when the
+     backend is reachable (and the chosen slot is booked instantly); otherwise these
+     fixed IST times are offered as a preference the team confirms. */
+  var LIVE = null;
   var SLOTS = { days: 10, times: ["10:00","10:30","11:00","11:30","12:00","12:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30"] };
   var overlay = document.getElementById("bkOverlay"), form = document.getElementById("leadForm"), emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   var step = 1, lastFocus = null, started = false;
@@ -1102,7 +1104,8 @@ import { submitCampaignLead, trackCampaign, completeCampaignLead } from "/src/li
   function istNow() { var d = new Date(); return new Date(d.getTime() + (d.getTimezoneOffset() + 330) * 60000); }
   function buildDays() {
     var now = istNow(), d = new Date(now.getFullYear(), now.getMonth(), now.getDate()), out = [], guard = 0;
-    while (out.length < SLOTS.days && guard < 30) { guard++; var dow = d.getDay(); if (dow !== 0 && dow !== 6) out.push(new Date(d)); d.setDate(d.getDate() + 1); }
+    if (LIVE) { LIVE.days.slice(0, SLOTS.days).forEach(function (x) { var p = x.date.split("-"); out.push(new Date(+p[0], +p[1] - 1, +p[2])); }); }
+    else { while (out.length < SLOTS.days && guard < 30) { guard++; var dow = d.getDay(); if (dow !== 0 && dow !== 6) out.push(new Date(d)); d.setDate(d.getDate() + 1); } }
     daysEl.innerHTML = "";
     out.forEach(function (day, i) {
       var b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", "false");
@@ -1114,10 +1117,12 @@ import { submitCampaignLead, trackCampaign, completeCampaignLead } from "/src/li
   function buildSlots(iso) {
     var now = istNow(), todayIso = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
     slotsEl.innerHTML = "";
-    SLOTS.times.forEach(function (t) {
+    var times = SLOTS.times;
+    if (LIVE) { var dayLive = LIVE.days.filter(function (x) { return x.date === iso; })[0]; times = dayLive ? dayLive.times : []; }
+    times.forEach(function (t) {
       var b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", "false"); b.dataset.v = t;
       var hh = +t.slice(0, 2), mm = t.slice(3); b.textContent = (hh > 12 ? hh - 12 : hh) + ":" + mm + (hh >= 12 ? " pm" : " am");
-      if (iso === todayIso) { var mins = hh * 60 + +mm, nowM = now.getHours() * 60 + now.getMinutes(); if (mins < nowM + 120) b.disabled = true; }
+      if (!LIVE && iso === todayIso) { var mins = hh * 60 + +mm, nowM = now.getHours() * 60 + now.getMinutes(); if (mins < nowM + 120) b.disabled = true; }
       slotsEl.appendChild(b);
     });
   }
@@ -1125,6 +1130,14 @@ import { submitCampaignLead, trackCampaign, completeCampaignLead } from "/src/li
   slotsEl.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b || b.disabled) return; slotsEl.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-checked", x === b ? "true" : "false"); }); form.slot_time.value = b.dataset.v; slotsEl.closest(".field").dataset.invalid = "false"; track("slot_selected", { slot_date: form.slot_date.value, slot_time: b.dataset.v }); });
   slotsEl.innerHTML = '<p class="body-6 muted">Choose a day first.</p>';
   buildDays();
+  fetchLiveSlots().then(function (live) {
+    if (!live || !live.days || !live.days.length || form.slot_time.value) return;
+    LIVE = live; chosenDay = null; form.slot_date.value = ""; form.slot_time.value = "";
+    buildDays(); slotsEl.innerHTML = '<p class="body-6 muted">Choose a day first.</p>';
+    document.getElementById("slotNote").textContent = "All times are India time (IST) and free in our calendar right now. Your meeting is booked straight away and the calendar invite is emailed to you.";
+    subB.firstChild.textContent = "Book this slot ";
+    track("live_slots_shown", { days: live.days.length });
+  });
 
   function show(n) {
     step = n;
@@ -1144,16 +1157,21 @@ import { submitCampaignLead, trackCampaign, completeCampaignLead } from "/src/li
     if (!callMe && !(form.slot_date.value && form.slot_time.value)) { sf.dataset.invalid = "true"; return; }
     sf.dataset.invalid = "false";
     document.getElementById("deliveryStatus").textContent = "";
-    subB.disabled = true; subB.textContent = "Sending your request";
+    subB.disabled = true; subB.textContent = LIVE && !callMe ? "Booking your slot" : "Sending your request";
     var data = {}; new FormData(form).forEach(function (v, k) { data[k] = v; });
     var result = await submitCampaignLead(data);
     if (result.delivery !== "endpoint") {
       subB.disabled = false; subB.textContent = "Try again";
-      document.getElementById("deliveryStatus").textContent = "Your email app has been opened with your enquiry. Please send that email to complete your request, or email contact@inikola.com. Your slot is not confirmed.";
+      var st = document.getElementById("deliveryStatus");
+      if (result.delivery === "rate_limited") { st.textContent = "We already have your recent request, so there is no need to send it again. Our team will be in touch."; return; }
+      st.innerHTML = "We could not send this just now. Your details are saved on this device and will be sent automatically. Press <b>Try again</b>, or reach us on <a href=\"https://wa.me/919305009726\" target=\"_blank\" rel=\"noopener\">WhatsApp</a> or at <a href=\"mailto:contact@inikola.com\">contact@inikola.com</a>.";
+      track("lead_delivery_failed", {});
       return;
     }
-    track("generate_lead", { need: data.need, start: data.start, budget: data.budget, industry: data.industry });
-    completeCampaignLead(data);
+    var booked = result.meeting && result.meeting.status === "confirmed";
+    track("generate_lead", { need: data.need, start: data.start, budget: data.budget, industry: data.industry, meeting_booked: booked ? "yes" : "no" });
+    if (booked) track("meeting_booked", { provider: "calcom", booking_source: "landing_form" });
+    completeCampaignLead(data, result);
   });
 })();
 </script>

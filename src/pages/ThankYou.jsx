@@ -31,10 +31,9 @@ export default function ThankYou() {
 
   const steps = [
     {
-      t: wa ? 'A WhatsApp confirmation is on its way' : 'Your enquiry is logged',
-      d: wa
-        ? 'You will get a WhatsApp message from iNikola with your reference number. Reply STOP at any time to stop updates.'
-        : 'It is with the team now, tagged with your reference number so nothing is lost between emails.',
+      t: wa ? 'Confirmation by email and WhatsApp' : 'A confirmation email is on its way',
+      d: (contact.email ? `Check ${contact.email} for a note with your reference number` : 'You will get an email with your reference number')
+        + (wa ? ', and a WhatsApp message from iNikola. Reply STOP on WhatsApp at any time to stop updates.' : '. It can take a minute or two to arrive.'),
     },
     { t: 'An engineer reads it', d: 'Not a sales queue. Someone who builds these systems reads your brief and replies within one working day — usually with a question or two.' },
     { t: 'We meet if it is useful', d: 'Thirty minutes on the workflow, the data path and what is blocking approval. You leave with a view on the architecture either way.' },

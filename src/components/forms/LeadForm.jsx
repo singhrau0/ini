@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { Button, Arrow } from '../ui/Primitives'
 import { submitLead } from '../../lib/leads'
 import { track } from '../../lib/analytics'
+import { site } from '../../data/site'
 
 const WA_CONSENT = 'Send me WhatsApp updates about this enquiry and any meeting I book (confirmations and reminders). Reply STOP any time.'
 const MKT_CONSENT = 'I am happy to hear about relevant iNikola services by WhatsApp or email. Optional; unsubscribe any time.'
@@ -89,7 +90,7 @@ export default function LeadForm({
     setDelivery(res.delivery)
     setRef(res.ref || '')
     setState(res.ok ? 'done' : 'error')
-    // A conversion only when the enquiry actually reached us, never for the mail-client fallback.
+    // A conversion only when the enquiry actually reached us.
     if (res.delivery === 'endpoint') {
       track('generate_lead', { form_source: source, lead_interest: data.interest, whatsapp_opt_in: data.whatsapp_consent ? 'yes' : 'no' })
       form.reset()
@@ -113,9 +114,7 @@ export default function LeadForm({
         </div>
         <h3 className="display mt-6 text-2xl">Thank you — that has reached us.</h3>
         <p className="mt-4 text-[15px] leading-relaxed text-ink-60">
-          {delivery === 'mailto'
-            ? 'Your mail client should have opened with the details filled in. Send that message and we will come back to you within one working day.'
-            : 'We read every enquiry ourselves and reply within one working day, usually with a question or two about the workflow before we suggest anything.'}
+          We read every enquiry ourselves and reply within one working day, usually with a question or two about the workflow before we suggest anything.
         </p>
         {ref && (
           <p className="mt-4 font-mono text-2xs uppercase tracking-[.12em] text-ink-40">Reference · {ref}</p>
@@ -227,9 +226,22 @@ export default function LeadForm({
 
       <AnimatePresence>
         {state === 'error' && (
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-4 text-[14px] text-red-600">
-            Something went wrong sending that. Please email us directly at contact@inikola.com.
-          </motion.p>
+          <motion.div role="alert" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[14px] leading-relaxed text-red-700">
+            {delivery === 'rate_limited' ? (
+              <p>We already have your recent enquiries, so there is no need to send it again. We will reply within one working day.</p>
+            ) : (
+              <>
+                <p>
+                  We could not send this just now, but your details are saved on this device and will be sent automatically.
+                  Press <b>{submitLabel}</b> again to retry, or reach us directly:
+                </p>
+                <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 font-medium">
+                  <a href={site.whatsapp} target="_blank" rel="noopener" className="underline" onClick={() => track('whatsapp_click', { placement: 'form_error' })}>WhatsApp us</a>
+                  <a href={`mailto:${site.email}`} className="underline">{site.email}</a>
+                </p>
+              </>
+            )}
+          </motion.div>
         )}
       </AnimatePresence>
     </form>

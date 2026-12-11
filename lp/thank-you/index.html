@@ -265,7 +265,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <span class="label">Free AI review · 30 min</span>
         </div>
 
-        <h1 class="rise d2"><span id="greet">Thank you.</span> <br>Your AI review is <span class="accent">requested</span>.</h1>
+        <h1 class="rise d2"><span id="greet">Thank you.</span> <br>Your AI review is <span class="accent" id="h1State">requested</span>.</h1>
 
         <p class="lede rise d3">We've got your details and the problem you want to solve.<span class="lede-more"> An engineer reviews it before the call, so we start with <u>your use case</u>, not a sales pitch.</span></p>
 
@@ -280,7 +280,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <svg class="i" aria-hidden="true"><use href="#ic-down"/></svg>Brochure
           </a>
         </div>
-        <p class="fine rise d5">Choose an available time to confirm your meeting, or our team will follow up on your request.</p>
+        <p class="fine rise d5" id="nextNote">Choose an available time to confirm your meeting, or our team will follow up on your request.</p>
+        <p class="fine" id="refLine" hidden></p>
       </div>
 
       <div class="trace rise d3" aria-label="Your booking status">
@@ -291,9 +292,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           </div>
 
           <div class="slot" id="slotCard">
-            <div class="label">Your requested slot</div>
+            <div class="label" id="slotLabel">Your requested slot</div>
             <div class="slot-value" id="slotValue">We'll call you to find a time</div>
-            <div class="slot-note">30-minute working session · Confirmed once our team reaches out</div>
+            <div class="slot-note" id="slotNote">30-minute working session · Confirmed once our team reaches out</div>
           </div>
 
           <div class="flow">
@@ -369,6 +370,41 @@ setTimeout(function () { mountConsentBanner(); }, 1200);
     document.getElementById('slotCard').style.display = 'none'; // direct visit
   }
 
+  // Booked automatically in our calendar (Cal.com) from the slot they picked.
+  var meeting = lead && lead.meeting;
+  var steps = document.querySelectorAll('.steps li');
+  if (lead && lead.ref && /^INK-[A-Z0-9]{6}$/.test(lead.ref)) {
+    var rl = document.getElementById('refLine');
+    rl.textContent = 'Your reference: ' + lead.ref;
+    rl.hidden = false;
+  }
+  if (meeting && meeting.status === 'confirmed') {
+    slotText = meeting.startLocal || slotText;
+    document.querySelector('.pill-chip').lastChild.textContent = 'Meeting confirmed';
+    document.getElementById('h1State').textContent = 'booked';
+    document.getElementById('slotLabel').textContent = 'Your meeting';
+    document.getElementById('slotValue').textContent = slotText;
+    document.getElementById('slotNote').textContent = '30-minute video call · Calendar invite sent to your email';
+    document.getElementById('scheduleLink').parentNode.hidden = true;
+    document.getElementById('nextNote').textContent = 'The calendar invitation and video link are in your inbox. Need a different time? Use the reschedule link in that email.'
+      + (lead.whatsapp ? ' You will also get a WhatsApp confirmation and a reminder before the call.' : '');
+    if (steps[2]) {
+      steps[2].className = 'done';
+      steps[2].querySelector('.num').innerHTML = '<svg aria-hidden="true"><use href="#ic-check"/></svg>';
+      steps[2].querySelector('.step-t').textContent = 'Slot booked';
+      document.getElementById('confirmVia').textContent = 'Calendar invite sent by email' + (lead.whatsapp ? ', confirmation on WhatsApp.' : '.');
+    }
+    if (steps[1]) steps[1].className = 'now';
+  } else if (meeting && meeting.status === 'unavailable') {
+    document.getElementById('slotLabel').textContent = 'Your requested slot';
+    document.getElementById('slotNote').textContent = 'That time was just taken by another booking. Please choose another free time.';
+    document.getElementById('scheduleLink').textContent = 'Choose another time';
+    if (meeting.bookingUrl && /^https:\/\//.test(meeting.bookingUrl)) document.getElementById('scheduleLink').href = meeting.bookingUrl;
+    document.getElementById('nextNote').textContent = 'We have your request. Pick another free time now, or our team will contact you to arrange one.';
+  } else if (lead && lead.whatsapp) {
+    document.getElementById('confirmVia').textContent = 'By phone, with updates on email and WhatsApp.';
+  }
+
   if (!lead) {
     document.querySelector('.pill-chip').textContent = 'AI review';
     document.querySelector('h1').textContent = 'Let’s find a time for your AI review.';
@@ -379,7 +415,7 @@ setTimeout(function () { mountConsentBanner(); }, 1200);
   // Pre-filled WhatsApp message with the lead's name and slot
   var waMsg = 'Hi iNikola, I just requested an AI review';
   if (lead && lead.name) waMsg += '. My name is ' + String(lead.name).trim();
-  if (slotText) waMsg += '. Requested slot: ' + slotText;
+  if (slotText) waMsg += (meeting && meeting.status === 'confirmed' ? '. My meeting: ' : '. Requested slot: ') + slotText;
   waMsg += '.';
   var waHref = site.whatsapp.split('?')[0] + '?text=' + encodeURIComponent(waMsg);
   document.querySelectorAll('.js-wa').forEach(function (a) { a.href = waHref; });

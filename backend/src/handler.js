@@ -6,6 +6,8 @@
 import { App } from './app.js'
 import { loadConfig } from './config.js'
 import { GupshupClient } from './lib/gupshup.js'
+import { Mailer } from './lib/mailer.js'
+import { CalcomClient } from './lib/calcom.js'
 import { MemoryStore } from './lib/store-memory.js'
 import { verifyCalcom, normalizeCalcom, verifyCalendly, normalizeCalendly, header } from './lib/booking-providers.js'
 import { parseWhatsappWebhook } from './lib/whatsapp-webhook.js'
@@ -23,7 +25,13 @@ export function getApp() {
       log.warn('store.memory', { note: 'TABLE_NAME not set; using in-memory store' })
       store = new MemoryStore()
     }
-    return new App({ config, store, gupshup: new GupshupClient(config.gupshup), fetchImpl: fetchWithTimeout })
+    return new App({
+      config, store,
+      gupshup: new GupshupClient(config.gupshup),
+      mailer: new Mailer(config.mail),
+      calcom: new CalcomClient({ ...config.calcom, timeZone: config.timeZone }),
+      fetchImpl: fetchWithTimeout,
+    })
   })()
   return appPromise
 }
@@ -58,7 +66,24 @@ export async function route(app, event) {
 
   try {
     // ---- public -----------------------------------------------------------
-    if (path === '/v1/health') return json(200, { ok: true, stage: app.cfg.stage }, cors)
+    if (path === '/v1/health') {
+      // Which integrations are switched on (no secrets, just yes/no).
+      return json(200, { ok: true, stage: app.cfg.stage, features: {
+        whatsapp: Boolean(app.wa?.configured), whatsappTestMode: app.cfg.gupshup.testMode,
+        email: Boolean(app.mail?.configured), teamAlerts: app.cfg.mail?.notifyTo?.length > 0,
+        autoBooking: Boolean(app.cal?.configured && app.cfg.calcom.autoBook),
+      } }, cors)
+    }
+
+    if (path === '/v1/slots' && method === 'GET') {
+      try {
+        const r = await app.slots()
+        return { ...json(200, r, cors), headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60' } }
+      } catch (err) {
+        log.warn('slots.error', { error: String(err.message).slice(0, 160) })
+        return json(200, { ok: true, live: false, days: [] }, cors)
+      }
+    }
 
     if (path === '/v1/leads' && method === 'POST') {
       const body = parseJson(raw)

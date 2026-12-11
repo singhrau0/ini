@@ -5,16 +5,20 @@
 import { parseLeadInput, normalizePhone } from './lib/lead-input.js'
 import { scoreLead } from './lib/score.js'
 import { forwardToSheet, sendGa4Event } from './lib/integrations.js'
+import { leadAckEmail, teamAlertEmail } from './lib/emails.js'
+import { localToIso } from './lib/calcom.js'
 import { isOptIn, isOptOut } from './lib/whatsapp-webhook.js'
 import { log, newLeadRef, newId, formatLocal, nextAllowedTime } from './lib/util.js'
 
 export const STATUSES = ['new', 'contacted', 'qualified', 'meeting_scheduled', 'meeting_done', 'proposal', 'won', 'lost', 'spam']
 
 export class App {
-  constructor({ config, store, gupshup, fetchImpl, now = () => new Date() }) {
+  constructor({ config, store, gupshup, mailer = null, calcom = null, fetchImpl, now = () => new Date() }) {
     this.cfg = config
     this.store = store
     this.wa = gupshup
+    this.mail = mailer
+    this.cal = calcom
     this.fetch = fetchImpl
     this.now = now
   }
@@ -49,22 +53,94 @@ export class App {
       }
     }
 
-    const lead = await this.upsertLead(input, { kind: 'form_submitted' })
+    let lead = await this.upsertLead(input, { kind: 'form_submitted' })
 
     const sheet = await forwardToSheet(this.cfg.sheet, sheetRow(lead, input), this.fetch)
     if (sheet.ok === false) await this.activity(lead.id, 'sheet_forward_failed', {})
 
-    if (lead.consent?.whatsapp?.granted) {
-      await this.schedule({ type: 'wa', kind: 'enquiryReceived', leadId: lead.id, dueAt: this.iso(),
-        id: `wa:${lead.id}:enquiryReceived:${lead.submissions}` }, { runNow: true })
+    // Preferred slot from the landing page → real Cal.com booking. Cal.com then
+    // sends calendar invitations to both the visitor and our team.
+    const { meeting, slotIssue } = await this.#autoBook(lead, input)
+    if (meeting) lead = await this.store.getLead(lead.id)
+
+    const sub = lead.submissions
+    const now = this.iso()
+    const immediate = []
+    // One WhatsApp message on submit: the meeting confirmation (sent by
+    // handleBooking) when a slot was booked, otherwise the enquiry receipt.
+    if (!meeting && lead.consent?.whatsapp?.granted) {
+      immediate.push({ type: 'wa', kind: 'enquiryReceived', leadId: lead.id, dueAt: now, id: `wa:${lead.id}:enquiryReceived:${sub}` })
     }
-    if (this.cfg.automation.followupAfterHours > 0 && lead.submissions === 1) {
+    if (this.cfg.mail?.sendLeadAck && lead.email) {
+      immediate.push({ type: 'email', kind: 'leadAck', leadId: lead.id, dueAt: now, id: `mail:${lead.id}:leadAck:${sub}`,
+        meetingUid: meeting?.uid || '', slotIssue })
+    }
+    if (this.cfg.mail?.notifyTo?.length) {
+      immediate.push({ type: 'email', kind: 'teamAlert', leadId: lead.id, dueAt: now, id: `mail:${lead.id}:teamAlert:${sub}`,
+        meetingUid: meeting?.uid || '', slotIssue })
+    }
+    // In parallel so the visitor is not kept waiting; failures retry from the queue.
+    await Promise.all(immediate.map((j) => this.schedule(j, { runNow: true }).catch((err) => log.error('lead.immediate_job', { id: j.id, error: String(err.message).slice(0, 160) }))))
+
+    if (this.cfg.automation.followupAfterHours > 0 && sub === 1 && !meeting) {
       const due = new Date(this.now().getTime() + this.cfg.automation.followupAfterHours * 3600e3)
       await this.schedule({ type: 'wa', kind: 'consultationFollowup', leadId: lead.id, dueAt: due.toISOString(),
         id: `wa:${lead.id}:consultationFollowup` })
     }
 
-    return { status: 200, body: { ok: true, ref: lead.id } }
+    const res = { ok: true, ref: lead.id }
+    if (meeting) {
+      res.meeting = { status: 'confirmed', start: meeting.startTime, startLocal: `${formatLocal(meeting.startTime, this.cfg.timeZone)} IST`, joinUrl: meeting.joinUrl || '' }
+    } else if (slotIssue) {
+      res.meeting = { status: 'unavailable', requested: slotIssue, bookingUrl: this.cfg.bookingUrl }
+    }
+    return { status: 200, body: res }
+  }
+
+  /** Book the requested slot if there is one. Never throws. */
+  async #autoBook(lead, input) {
+    const out = { meeting: null, slotIssue: '' }
+    const [date, time] = String(input.requestedSlot || '').split(' ')
+    if (!date || !time || input.callRequested) return out
+    if (!this.cal?.configured || !this.cfg.calcom?.autoBook) return out
+    const startIso = localToIso(date, time, this.cfg.timeZone)
+    if (!startIso) return out
+    const label = `${formatLocal(startIso, this.cfg.timeZone)} IST`
+    const ms = new Date(startIso).getTime() - this.now().getTime()
+    if (ms < 30 * 60e3 || ms > 90 * 86400e3) return { meeting: null, slotIssue: label }
+
+    // Same person resubmitting the same slot: keep the existing booking.
+    if (lead.meeting?.status === 'scheduled' && lead.meeting.startTime === startIso) {
+      return { meeting: await this.store.getMeeting(lead.meeting.uid), slotIssue: '' }
+    }
+
+    try {
+      const notes = [
+        `Ref ${lead.id}`, lead.company && `Company: ${lead.company}`, lead.role && `Role: ${lead.role}`,
+        lead.phone && `Phone/WhatsApp: +${lead.phone}`, lead.interest && `Interest: ${lead.interest}`,
+        lead.lastMessage && `Message: ${lead.lastMessage}`,
+      ].filter(Boolean).join('\n')
+      const a = lead.attribution?.last || {}
+      const r = await this.cal.book({
+        startIso, name: lead.name || lead.email, email: lead.email, notes,
+        metadata: { leadRef: lead.id, source: input.source, utm_source: a.utm_source, utm_medium: a.utm_medium, utm_campaign: a.utm_campaign },
+      })
+      if (!r.ok) {
+        await this.activity(lead.id, 'auto_booking_failed', { reason: r.reason, slot: label })
+        return { meeting: null, slotIssue: label }
+      }
+      const b = r.booking
+      await this.handleBooking({
+        provider: 'calcom', action: 'scheduled', eventId: `calcom:BOOKING_CREATED:${b.uid}:${b.startTime}`,
+        uid: b.uid, previousUid: '', startTime: b.startTime, endTime: b.endTime, joinUrl: b.joinUrl,
+        cancelUrl: `https://app.cal.com/booking/${b.uid}?cancel=true`, rescheduleUrl: `https://app.cal.com/reschedule/${b.uid}`,
+        invitee: { name: lead.name, email: lead.email, phone: lead.phone }, leadRef: lead.id, tracking: {}, title: b.title,
+      })
+      return { meeting: await this.store.getMeeting(b.uid), slotIssue: '' }
+    } catch (err) {
+      log.error('lead.auto_book', { error: String(err.message).slice(0, 200) })
+      return { meeting: null, slotIssue: label }
+    }
   }
 
   /** Find by email, then phone; merge; record the activity. */
@@ -117,6 +193,13 @@ export class App {
     return lead
   }
 
+  /** Free meeting times for the landing-page picker. */
+  async slots() {
+    if (!this.cal?.configured) return { ok: true, live: false, timeZone: this.cfg.timeZone, days: [] }
+    const r = await this.cal.listSlots({ now: this.now() })
+    return { ok: true, live: true, ...r }
+  }
+
   async activity(leadId, type, data = {}) {
     await this.store.addActivity(leadId, { at: this.iso(), type, ...stripEmpty(data) })
   }
@@ -154,7 +237,9 @@ export class App {
 
   async #runJobLocked(job) {
     try {
-      const outcome = job.type === 'wa' ? await this.runWhatsappJob(job) : { skipped: 'unknown_job_type' }
+      const outcome = job.type === 'wa' ? await this.runWhatsappJob(job)
+        : job.type === 'email' ? await this.runEmailJob(job)
+          : { skipped: 'unknown_job_type' }
       if (outcome.reschedule) {
         await this.store.deleteJob(job)
         await this.store.putJob({ ...job, dueAt: outcome.reschedule })
@@ -174,7 +259,7 @@ export class App {
       }
       await this.store.deleteJob(job)
       log.error('job.failed', { id: job.id, attempts, error: String(err.message).slice(0, 200) })
-      if (job.leadId) await this.activity(job.leadId, 'whatsapp_failed', { kind: job.kind, error: String(err.message).slice(0, 200) })
+      if (job.leadId) await this.activity(job.leadId, job.type === 'email' ? 'email_failed' : 'whatsapp_failed', { kind: job.kind, error: String(err.message).slice(0, 200) })
       return { failed: String(err.message).slice(0, 200) }
     }
   }
@@ -253,6 +338,32 @@ export class App {
     await this.store.putLead(lead)
     await this.activity(lead.id, 'whatsapp_sent', { kind: job.kind, messageId: msgId })
     return { sent: msgId }
+  }
+
+  async runEmailJob(job) {
+    const lead = await this.store.getLead(job.leadId)
+    if (!lead) return { skipped: 'lead_missing' }
+    if (await this.store.isClaimed(`sent:${job.id}`)) return { skipped: 'already_sent' }
+    if (!this.mail?.configured) return { skipped: 'mail_not_configured' }
+    const m = this.cfg.mail
+    const meeting = job.meetingUid ? await this.store.getMeeting(job.meetingUid) : null
+    const ctx = { lead, meeting: meeting?.status === 'scheduled' ? meeting : null, slotIssue: job.slotIssue || '',
+      timeZone: this.cfg.timeZone, siteUrl: this.cfg.siteUrl, bookingUrl: this.cfg.bookingUrl }
+
+    let msg
+    if (job.kind === 'leadAck') {
+      const e = leadAckEmail({ ...ctx, first: firstName(lead.name), topic: topicOf(lead) })
+      msg = { to: lead.email, replyTo: m.replyTo || m.notifyTo[0] || undefined, ...e }
+    } else if (job.kind === 'teamAlert') {
+      const e = teamAlertEmail(ctx)
+      msg = { to: m.notifyTo.join(', '), replyTo: lead.email || undefined, ...e }
+    } else {
+      return { skipped: 'unknown_kind' }
+    }
+    const res = await this.mail.send(msg)
+    await this.store.claim(`sent:${job.id}`, 86400 * 120)
+    await this.activity(lead.id, 'email_sent', { kind: job.kind, messageId: res.messageId })
+    return { sent: res.messageId || job.id }
   }
 
   // =====================================================================

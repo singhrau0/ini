@@ -24,14 +24,16 @@ export function normalizeCalcom(body) {
   const resp = p.responses || {}
   const val = (k) => (resp[k] && typeof resp[k] === 'object' ? resp[k].value : resp[k]) || ''
   const meta = p.metadata || {}
+  // Same ISO form as our own API bookings so the two dedupe against each other.
+  const startTime = toIso(p.startTime)
 
   const base = {
     provider: 'calcom',
-    eventId: `calcom:${trigger}:${p.uid || p.bookingId}:${p.startTime || body?.createdAt}`,
+    eventId: `calcom:${trigger}:${p.uid || p.bookingId}:${startTime || body?.createdAt}`,
     uid: p.uid ? String(p.uid) : '',
     previousUid: p.rescheduleUid || p.fromReschedule || '',
-    startTime: p.startTime || '',
-    endTime: p.endTime || '',
+    startTime,
+    endTime: toIso(p.endTime),
     joinUrl: meta.videoCallUrl || p.videoCallData?.url || (typeof p.location === 'string' && /^https?:/.test(p.location) ? p.location : ''),
     cancelUrl: p.uid ? `https://app.cal.com/booking/${p.uid}?cancel=true` : '',
     rescheduleUrl: p.uid ? `https://app.cal.com/reschedule/${p.uid}` : '',
@@ -115,4 +117,10 @@ export function header(headers, name) {
   if (!headers) return ''
   const key = Object.keys(headers).find((k) => k.toLowerCase() === name)
   return key ? String(headers[key] || '') : ''
+}
+
+function toIso(v) {
+  if (!v) return ''
+  const d = new Date(v)
+  return Number.isNaN(d.getTime()) ? String(v) : d.toISOString()
 }

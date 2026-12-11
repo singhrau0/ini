@@ -49,6 +49,10 @@ function useMarketing() {
     bindClickTracking()
     // Let the page paint first; the bar is not urgent.
     const t = setTimeout(() => mountConsentBanner(), 1200)
+    // An enquiry that could not be delivered earlier is resent quietly.
+    let pending = false
+    try { pending = (JSON.parse(localStorage.getItem('inikola.leads') || '[]') || []).length > 0 } catch { /* blocked */ }
+    if (pending) import('./lib/leads').then((m) => m.resendPending()).catch(() => {})
     return () => clearTimeout(t)
   }, [])
   useEffect(() => {

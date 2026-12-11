@@ -38,12 +38,45 @@ export function fakeWa({ fail } = {}) {
   }
 }
 
-export function makeApp({ config, wa, start = '2026-12-10T06:00:00.000Z' } = {}) {
+/** Fake SMTP mailer recording every message. */
+export function fakeMailer({ failTimes = 0, transient = true } = {}) {
+  const sent = []
+  let fails = failTimes
+  return {
+    sent,
+    configured: true,
+    async send(m) {
+      if (fails > 0) { fails--; const e = new Error('smtp down'); e.transient = transient; throw e }
+      sent.push(m)
+      return { messageId: `<m${sent.length}@test>` }
+    },
+  }
+}
+
+/** Fake Cal.com client. `taken` = set of UTC ISO starts that are unavailable. */
+export function fakeCal({ taken = new Set() } = {}) {
+  const booked = []
+  return {
+    booked,
+    configured: true,
+    async listSlots() { return { timeZone: 'Asia/Kolkata', days: [{ date: '2026-12-14', times: ['10:00', '10:30'] }] } },
+    async book(p) {
+      const start = new Date(p.startIso).toISOString()
+      if (taken.has(start)) return { ok: false, reason: 'unavailable' }
+      taken.add(start)
+      booked.push(p)
+      const uid = `bk${booked.length}`
+      return { ok: true, booking: { uid, startTime: start, endTime: new Date(new Date(start).getTime() + 30 * 60e3).toISOString(), joinUrl: `https://app.cal.com/video/${uid}`, title: '30 min meeting' } }
+    },
+  }
+}
+
+export function makeApp({ config, wa, mailer = null, calcom = null, start = '2026-12-10T06:00:00.000Z' } = {}) {
   let t = new Date(start).getTime()
   const clock = { now: () => new Date(t), advance: (ms) => { t += ms } }
   const store = new MemoryStore()
   const gupshup = wa || fakeWa()
-  const app = new App({ config: config || makeConfig(), store, gupshup, fetchImpl: async () => ({ ok: true }), now: clock.now })
+  const app = new App({ config: config || makeConfig(), store, gupshup, mailer, calcom, fetchImpl: async () => ({ ok: true }), now: clock.now })
   return { app, store, wa: gupshup, clock }
 }
 

@@ -40,13 +40,35 @@ export function submitCampaignLead(data) {
   }, `lp-${variant}`)
 }
 
+const API_BASE = (import.meta.env?.VITE_API_BASE || '').replace(/\/$/, '')
+
+/** Free slots from our Cal.com calendar via the backend; null when unavailable. */
+export async function fetchLiveSlots() {
+  if (!API_BASE) return null
+  try {
+    const ctrl = new AbortController()
+    const timer = setTimeout(() => ctrl.abort(), 6000)
+    const res = await fetch(`${API_BASE}/v1/slots`, { signal: ctrl.signal })
+    clearTimeout(timer)
+    if (!res.ok) return null
+    const json = await res.json()
+    return json && json.live && Array.isArray(json.days) ? json : null
+  } catch {
+    return null
+  }
+}
+
 // Persist only the fields needed by the receipt, after successful delivery.
 // Contact information never enters the redirect URL or analytics.
-export function completeCampaignLead(data) {
+export function completeCampaignLead(data, result = {}) {
+  const m = result.meeting || null
   try {
     sessionStorage.setItem('inikola.lastLead', JSON.stringify({
       name: data.name, slot_date: data.slot_date, slot_time: data.slot_time,
       call_me: data.call_me === 'yes' || data.call_me === 'on',
+      ref: result.ref || '',
+      whatsapp: Boolean(data.whatsapp_consent && data.phone),
+      meeting: m ? { status: m.status, startLocal: m.startLocal || '', joinUrl: m.joinUrl || '', bookingUrl: m.bookingUrl || '' } : null,
       landing_variant: variant, ag: attribution.ag, source: `lp-${variant}`,
       receivedAt: Date.now(), _tracked: false,
     }))

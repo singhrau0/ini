@@ -32,7 +32,7 @@ The Google Sheet stays the team's familiar inbox. The CRM is lightweight
 
 | Area | Status |
 | --- | --- |
-| Backend lead intake, dedupe, scoring, consent, rate limiting, spam rules | Built · Tested (22 unit/integration tests) |
+| Backend lead intake, dedupe, scoring, consent, rate limiting, spam rules | Built · Tested (35 unit/integration tests; 41-check browser e2e) |
 | WhatsApp send (Gupshup Gateway API), retries, test-mode allow-list, opt-out | Built · Tested against a mock gateway · **Not yet verified live** (wallet 0, templates pending) |
 | Booking webhooks (Cal.com HMAC, Calendly signed) → confirmation + reminders + cancel | Built · Tested · Not yet connected to the live scheduler |
 | Inbound WhatsApp (Meta v3 + Gupshup v2 formats), STOP/START, delivery status | Built · Tested · Webhook not yet registered (needs deployed URL) |
@@ -40,7 +40,10 @@ The Google Sheet stays the team's familiar inbox. The CRM is lightweight
 | Consent Mode v2 + consent bar, GTM snippet fix, event tracking | Built · Tested in headless Chrome |
 | Privacy policy + subprocessor list updated | Built |
 | 6 WhatsApp templates (incl. personalised `inikola_enquiry_details`) | **Submitted to Meta via Gupshup, pending approval** |
-| Email auto-reply to leads (Apps Script, `SEND_LEAD_ACK=true`) | Built · needs the script redeployed with the property set |
+| Server-side email: team alert + personalised reply to every lead (SMTP) | Built · Tested against a local SMTP server and in the browser e2e · needs `SMTP_*` secrets |
+| No mail-app fallback: failed sends are queued in the browser and resent automatically | Built · Tested (server unreachable → message → resent on next visit) |
+| Landing-page slot picker shows live Cal.com availability and books the chosen slot (invites to both calendars) | Built · Cal.com API verified live (slots read, unauthenticated booking endpoint) · booking tested against a mock |
+| WhatsApp meeting confirmation with time + 24 h / 1 h reminders for auto-booked slots | Built · Tested |
 | GA4 / Ads / Pixel / LinkedIn tags in GTM | **Pending** — container is published empty; account owner must add tags (§6) |
 
 ---
@@ -78,7 +81,16 @@ The Google Sheet stays the team's familiar inbox. The CRM is lightweight
 1. **Form submit** → stored (or merged into an existing lead by email, then
    phone), scored, attributed (first touch kept 90 days + last touch), forwarded
    to the Sheet. Response includes a reference like `INK-7F3K2Q`.
-2. **If WhatsApp consent ticked** → `inikola_enquiry_received` (utility) now.
+1a. **Preferred slot chosen on a landing page** → booked straight into Cal.com
+   (event type 7066799). Cal.com emails the calendar invitation to the visitor
+   and to you. If the slot was just taken, the visitor is told on the thank-you
+   page and in the email, with the booking link. "Call me" requests are not booked.
+1b. **Emails (server-side, no mail app)** → personalised reply to the lead (meeting
+   time + join link if booked, otherwise next steps and the booking link) and a
+   new-lead alert to `LEAD_NOTIFY_EMAIL` with Reply-To set to the lead.
+2. **If WhatsApp consent ticked** → one message now: the meeting confirmation
+   (with time and join link) when a slot was booked, otherwise
+   `inikola_enquiry_details` / `inikola_enquiry_received`.
 3. **Booking webhook** → meeting stored and linked (Cal.com `metadata[leadRef]`
    from our embed, else email, else phone). If consented:
    `inikola_meeting_scheduled` now, `inikola_meeting_reminder` at 24 h and 1 h
@@ -121,12 +133,13 @@ All events strip personal data (name, email, phone, message, company, role).
 | --- | --- | --- |
 | `page_view_virtual` | SPA route change (first view comes from GTM page load) | `page_path`, `page_title` |
 | `form_start` | first focus in a form | `form_source` |
-| `generate_lead` | backend **accepted** the lead (not on mail-client fallback) | `form_source`, `lead_interest`, `whatsapp_opt_in` |
+| `generate_lead` | backend **accepted** the lead | `form_source`, `lead_interest`, `whatsapp_opt_in` |
 | `booking_confirmed` | Cal.com `bookingSuccessfulV2` / Calendly `event_scheduled` | `booking_provider` |
 | `whatsapp_click`, `phone_click`, `email_click` | link clicks anywhere | `placement`, `page_path` |
 | `brochure_download`, `book_cta_click` | link clicks | `placement`, `link_target` |
 | `consent_update` | visitor accepts/declines | `consent_analytics`, `consent_ads` |
 | campaign pages: `cta_click`, `form_step`, `slot_selected`, `generate_lead`, `lead_confirmed` | unchanged | — |
+| campaign pages: `live_slots_shown`, `meeting_booked`, `lead_delivery_failed` | live calendar shown / slot booked from the form / server unreachable | `days`, `booking_source` |
 
 **Conversions:** use `generate_lead` (primary) and `booking_confirmed`
 (secondary) as Google Ads conversions. On campaign pages do **not** also count
@@ -152,17 +165,16 @@ Every push to `main` runs two jobs:
 The backend forwards every lead to the existing Apps Script URL (the
 `VITE_LEAD_ENDPOINT` secret), so the team sheet and email alert keep working.
 
-**Repository secrets** (Settings → Secrets and variables → Actions → *Secrets*). Existing:
-`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `VITE_LEAD_ENDPOINT`, `VITE_BOOKING_URL`. Add:
+**Repository secrets**: the full list, with where to get each value, is in
+[`docs/GITHUB_SECRETS.md`](GITHUB_SECRETS.md). In short:
 
-| Secret | Value | Without it |
-| --- | --- | --- |
-| `INIKOLA_ADMIN_TOKEN` | `openssl rand -hex 32` | `/admin/` API disabled |
-| `GUPSHUP_TOKEN` | Secret Token from Gupshup → Integrations → APIs → WhatsApp API | no WhatsApp sends |
-| `GUPSHUP_WEBHOOK_TOKEN` | `openssl rand -hex 24` | inbound WhatsApp webhook disabled |
-| `CALCOM_WEBHOOK_SECRET` | any long random string, also typed into the Cal.com webhook | booking webhooks rejected |
-| `SHEET_WEBHOOK_SECRET` (optional) | random; same value as the Apps Script `SHARED_SECRET` property | sheet accepts unsigned posts |
-| `GA4_API_SECRET` (optional) | GA4 → Data streams → Measurement Protocol API secret | no server-side GA4 events |
+| Secret | Needed for |
+| --- | --- |
+| `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` (+ optional `LEAD_NOTIFY_EMAIL`, `MAIL_FROM`, `SMTP_PORT`) | lead reply + team alert emails |
+| `INIKOLA_ADMIN_TOKEN` | `/admin/` dashboard |
+| `GUPSHUP_TOKEN`, `GUPSHUP_WEBHOOK_TOKEN` | WhatsApp |
+| `CALCOM_WEBHOOK_SECRET` | bookings made directly on cal.com, reschedules, cancellations |
+| `SHEET_WEBHOOK_SECRET`, `GA4_API_SECRET` | optional |
 
 **Repository variables** (same page → *Variables*, not secret):
 
@@ -173,13 +185,16 @@ The backend forwards every lead to the existing Apps Script URL (the
 | `WA_TPL_MEETING_SCHEDULED`, `WA_TPL_MEETING_REMINDER`, `WA_TPL_MEETING_CANCELLED` | IDs once approved |
 | `WA_TPL_CONSULTATION_FOLLOWUP` | ID once approved (marketing) |
 | `WHATSAPP_TEST_MODE` | `true` to restrict sends to `WHATSAPP_TEST_RECIPIENTS`; default `false` |
+| `CAL_EVENT_TYPE_ID` | defaults to `7066799` (cal.com/amaninikola/30min) |
 | `GA4_MEASUREMENT_ID`, `VITE_WHATSAPP_NUMBER`, `GUPSHUP_USER_ID` | optional (user id defaults to `2000280333`) |
 
 After changing secrets or variables, re-run the workflow (Actions → *Build and
 deploy* → Run workflow). The AWS key must be allowed to use CloudFormation,
 Lambda, API Gateway, DynamoDB, IAM role creation, EventBridge, CloudWatch Logs and
-the SAM artifacts bucket; if the backend job fails on permissions, the site job
-still deploys with the Apps Script endpoint.
+the SAM artifacts bucket — a scoped policy is in `docs/aws-deploy-policy.json`.
+If the backend job fails, the site job still deploys, but forms can only deliver
+if `VITE_LEAD_ENDPOINT` holds a working Apps Script URL; otherwise enquiries are
+kept in the visitor's browser and resent once the backend is live.
 
 Manual alternative: `cd backend && sam build && sam deploy --guided --region ap-south-1`.
 
