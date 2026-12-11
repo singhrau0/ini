@@ -18,10 +18,10 @@ backend), `VITE_LEAD_ENDPOINT` (optional Apps Script URL, kept as a fallback),
 | Secret | Value | Where to get it |
 | --- | --- | --- |
 | `SMTP_HOST` | `smtp.gmail.com` **or** `smtp.hostinger.com` | Depends on where the sending mailbox lives (see below) |
-| `SMTP_USER` | the full mailbox, e.g. `hr@inikola.com` | The mailbox you log in to |
+| `SMTP_USER` | the full mailbox, e.g. `business@inikola.com` | The mailbox you log in to |
 | `SMTP_PASS` | Google: a 16-letter **app password**. Hostinger: the mailbox password | See below |
-| `LEAD_NOTIFY_EMAIL` (optional) | team inbox(es), comma separated, e.g. `hr@inikola.com,contact@inikola.com` | Defaults to `SMTP_USER` |
-| `MAIL_FROM` (optional) | `iNikola <hr@inikola.com>` | Defaults to `iNikola <SMTP_USER>`; must be the same mailbox |
+| `LEAD_NOTIFY_EMAIL` (optional) | team inbox(es), comma separated, e.g. `business@inikola.com,contact@inikola.com` | Defaults to `SMTP_USER` |
+| `MAIL_FROM` (optional) | `iNikola <business@inikola.com>` | Defaults to `iNikola <SMTP_USER>`; must be the same mailbox |
 
 `SMTP_PORT` is 465 by default; only add it if your provider says otherwise.
 

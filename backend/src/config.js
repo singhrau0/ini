@@ -72,7 +72,7 @@ export function loadConfig() {
       port: int('SMTP_PORT', 465),
       user: env('SMTP_USER'),
       pass: env('SMTP_PASS'),
-      from: env('MAIL_FROM'),               // e.g. "iNikola <hr@inikola.com>"
+      from: env('MAIL_FROM'),               // e.g. "iNikola <business@inikola.com>"
       notifyTo: list('LEAD_NOTIFY_EMAIL'),   // team inbox(es) for new-lead alerts
       replyTo: env('MAIL_REPLY_TO'),         // where lead replies go; defaults to first notify address
       sendLeadAck: bool('SEND_LEAD_ACK_EMAIL', true),

@@ -75,7 +75,7 @@ Parameters:
   SmtpUser:
     Type: String
     Default: ''
-    Description: Full mailbox address used to log in, e.g. hr@inikola.com
+    Description: Full mailbox address used to log in, e.g. business@inikola.com
   SmtpPass:
     Type: String
     NoEcho: true
@@ -83,7 +83,7 @@ Parameters:
   MailFrom:
     Type: String
     Default: ''
-    Description: Sender shown to recipients, e.g. iNikola <hr@inikola.com> (must be the SMTP mailbox)
+    Description: Sender shown to recipients, e.g. iNikola <business@inikola.com> (must be the SMTP mailbox)
   LeadNotifyEmail:
     Type: String
     Default: ''

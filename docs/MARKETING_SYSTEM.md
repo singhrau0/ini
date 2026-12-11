@@ -304,8 +304,8 @@ The Gupshup minimum wallet top-up was not visible in the console; check it under
 5. **GTM owner** adds GA4 / Ads / LinkedIn tags (§6) — needs the real IDs.
 6. **Email DNS** cleanup (§2) — needs approval.
 7. Optional: CIN, GSTIN and registered address in `src/data/site.js` (shown in footer).
-8. Decide the public contact email: the site uses `contact@inikola.com`;
-   the brief mentions `hr@inikola.com`.
+8. Public contact email on the site stays `contact@inikola.com`; automated emails
+   (lead replies and team alerts) are sent from `business@inikola.com`.
 
 ---
 

@@ -84,7 +84,7 @@ const backend = spawn('node', ['src/dev-server.js'], {
     GUPSHUP_WEBHOOK_TOKEN: 'hooktoken-abcdefghijklmnop', WHATSAPP_TEST_MODE: 'true', WHATSAPP_TEST_RECIPIENTS: '919305009726',
     WA_TPL_ENQUIRY_RECEIVED: '111', WA_TPL_MEETING_SCHEDULED: '222', WA_TPL_MEETING_REMINDER: '333', WA_TPL_MEETING_CANCELLED: '444',
     CALCOM_WEBHOOK_SECRET: 'calsecret',
-    SMTP_HOST: '127.0.0.1', SMTP_PORT: '2526', SMTP_USER: 'hr@inikola.com', SMTP_PASS: 'mock', MAIL_FROM: 'iNikola <hr@inikola.com>',
+    SMTP_HOST: '127.0.0.1', SMTP_PORT: '2526', SMTP_USER: 'business@inikola.com', SMTP_PASS: 'mock', MAIL_FROM: 'iNikola <business@inikola.com>',
     LEAD_NOTIFY_EMAIL: 'team@inikola.com', CAL_API_BASE: 'http://localhost:8791', CAL_EVENT_TYPE_ID: '7066799',
   },
   stdio: ['ignore', 'pipe', 'pipe'],

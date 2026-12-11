@@ -6,8 +6,8 @@ import { CalcomClient, localToIso } from '../src/lib/calcom.js'
 import { route } from '../src/handler.js'
 import { teamAlertEmail } from '../src/lib/emails.js'
 
-const mailCfg = { host: 'smtp.test', port: 465, user: 'u', pass: 'p', from: 'iNikola <hr@inikola.com>',
-  notifyTo: ['hr@inikola.com'], replyTo: '', sendLeadAck: true }
+const mailCfg = { host: 'smtp.test', port: 465, user: 'u', pass: 'p', from: 'iNikola <business@inikola.com>',
+  notifyTo: ['business@inikola.com'], replyTo: '', sendLeadAck: true }
 const cfg = (over = {}) => makeConfig({ mail: mailCfg, calcom: { secret: 'calsecret', autoBook: true, eventTypeId: 7066799 }, ...over })
 
 // Clock: 10 Dec 2026 11:30 IST. Slot: Mon 14 Dec 10:30 IST = 05:00Z.
@@ -50,12 +50,12 @@ test('chosen slot is booked in Cal.com, confirmed on WhatsApp + email, team aler
   assert.equal(lead.status, 'meeting_scheduled')
 
   const ack = mailer.sent.find((m) => m.to === 'asha@acme.in')
-  const alert = mailer.sent.find((m) => m.to === 'hr@inikola.com')
+  const alert = mailer.sent.find((m) => m.to === 'business@inikola.com')
   assert.ok(ack && alert, 'both emails sent')
   assert.match(ack.subject, /confirmed: Mon, 14 Dec 2026, 10:30 am IST/)
   assert.match(ack.text, /calendar invitation/)
   assert.match(ack.text, /https:\/\/app\.cal\.com\/video\/bk1/)
-  assert.equal(ack.replyTo, 'hr@inikola.com')
+  assert.equal(ack.replyTo, 'business@inikola.com')
   assert.match(alert.subject, /New lead INK-.+Asha Rao, Acme.+meeting booked/)
   assert.equal(alert.replyTo, 'asha@acme.in')
   assert.match(alert.text, /booked automatically/)
@@ -87,7 +87,7 @@ test('taken slot: lead still captured, gets receipt + booking link, team told', 
   const ack = mailer.sent.find((m) => m.to === 'asha@acme.in')
   assert.match(ack.text, /no longer available/)
   assert.match(ack.text, /cal\.com\/amaninikola\/30min/)
-  const alert = mailer.sent.find((m) => m.to === 'hr@inikola.com')
+  const alert = mailer.sent.find((m) => m.to === 'business@inikola.com')
   assert.match(alert.text, /not available, lead was sent the booking link/)
 })
 
