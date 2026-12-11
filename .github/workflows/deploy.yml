@@ -1,12 +1,157 @@
-name: Build and deploy to S3
+name: Build and deploy (backend + site)
+
+# On every push to main:
+#   1. backend  — test, then deploy backend/ with AWS SAM (stack inikola-marketing,
+#                 ap-south-1) and health-check it.
+#   2. site     — build the website and sync it to S3. Forms post to the new
+#                 backend ONLY if step 1 deployed and passed its health check;
+#                 otherwise they keep posting to the existing VITE_LEAD_ENDPOINT
+#                 (Apps Script), so a backend problem can never break lead capture.
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
 jobs:
-  deploy:
+  backend:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    outputs:
+      api_url: ${{ steps.health.outputs.api_url }}
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install and test
+        run: |
+          npm ci
+          npm test
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ap-south-1
+
+      - uses: aws-actions/setup-sam@v2
+        with:
+          use-installer: true
+
+      - name: Deploy backend (SAM)
+        env:
+          # Secrets: Settings → Secrets and variables → Actions → Secrets
+          ADMIN_TOKEN: ${{ secrets.INIKOLA_ADMIN_TOKEN }}
+          GUPSHUP_TOKEN: ${{ secrets.GUPSHUP_TOKEN }}
+          GUPSHUP_WEBHOOK_TOKEN: ${{ secrets.GUPSHUP_WEBHOOK_TOKEN }}
+          CALCOM_WEBHOOK_SECRET: ${{ secrets.CALCOM_WEBHOOK_SECRET }}
+          CALENDLY_SIGNING_KEY: ${{ secrets.CALENDLY_SIGNING_KEY }}
+          SHEET_WEBHOOK_URL: ${{ secrets.VITE_LEAD_ENDPOINT }} # existing Apps Script URL
+          SHEET_WEBHOOK_SECRET: ${{ secrets.SHEET_WEBHOOK_SECRET }}
+          GA4_API_SECRET: ${{ secrets.GA4_API_SECRET }}
+          # Email sent by the server (team alert + reply to the lead)
+          SMTP_HOST: ${{ secrets.SMTP_HOST || vars.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT || vars.SMTP_PORT || '465' }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          MAIL_FROM: ${{ secrets.MAIL_FROM || vars.MAIL_FROM }}
+          LEAD_NOTIFY_EMAIL: ${{ secrets.LEAD_NOTIFY_EMAIL || vars.LEAD_NOTIFY_EMAIL }}
+          CAL_EVENT_TYPE_ID: ${{ vars.CAL_EVENT_TYPE_ID || '7066799' }}
+          # Non-secret settings: Settings → Secrets and variables → Actions → Variables
+          BOOKING_URL: ${{ secrets.VITE_BOOKING_URL || vars.BOOKING_URL }}
+          GUPSHUP_USER_ID: ${{ vars.GUPSHUP_USER_ID || '2000280333' }}
+          WHATSAPP_TEST_MODE: ${{ vars.WHATSAPP_TEST_MODE || 'false' }}
+          WHATSAPP_TEST_RECIPIENTS: ${{ vars.WHATSAPP_TEST_RECIPIENTS || '919305009726' }}
+          TPL_ENQUIRY_RECEIVED: ${{ vars.WA_TPL_ENQUIRY_RECEIVED }}
+          TPL_ENQUIRY_DETAILED: ${{ vars.WA_TPL_ENQUIRY_DETAILED }}
+          TPL_MEETING_SCHEDULED: ${{ vars.WA_TPL_MEETING_SCHEDULED }}
+          TPL_MEETING_REMINDER: ${{ vars.WA_TPL_MEETING_REMINDER }}
+          TPL_MEETING_CANCELLED: ${{ vars.WA_TPL_MEETING_CANCELLED }}
+          TPL_CONSULTATION_FOLLOWUP: ${{ vars.WA_TPL_CONSULTATION_FOLLOWUP }}
+          GA4_MEASUREMENT_ID: ${{ vars.GA4_MEASUREMENT_ID }}
+        run: |
+          set -euo pipefail
+          sam build
+          params=("Stage=prod")
+          add() { if [ -n "${2:-}" ]; then params+=("$1=$2"); fi; }
+          add AdminToken "${ADMIN_TOKEN:-}"
+          add BookingUrl "${BOOKING_URL:-}"
+          add SheetWebhookUrl "${SHEET_WEBHOOK_URL:-}"
+          add SheetWebhookSecret "${SHEET_WEBHOOK_SECRET:-}"
+          add GupshupUserId "${GUPSHUP_USER_ID:-}"
+          add GupshupToken "${GUPSHUP_TOKEN:-}"
+          add GupshupWebhookToken "${GUPSHUP_WEBHOOK_TOKEN:-}"
+          add WhatsappTestMode "${WHATSAPP_TEST_MODE:-}"
+          add WhatsappTestRecipients "${WHATSAPP_TEST_RECIPIENTS:-}"
+          add TplEnquiryReceived "${TPL_ENQUIRY_RECEIVED:-}"
+          add TplEnquiryDetailed "${TPL_ENQUIRY_DETAILED:-}"
+          add TplMeetingScheduled "${TPL_MEETING_SCHEDULED:-}"
+          add TplMeetingReminder "${TPL_MEETING_REMINDER:-}"
+          add TplMeetingCancelled "${TPL_MEETING_CANCELLED:-}"
+          add TplConsultationFollowup "${TPL_CONSULTATION_FOLLOWUP:-}"
+          add CalcomWebhookSecret "${CALCOM_WEBHOOK_SECRET:-}"
+          add CalendlySigningKey "${CALENDLY_SIGNING_KEY:-}"
+          add Ga4MeasurementId "${GA4_MEASUREMENT_ID:-}"
+          add Ga4ApiSecret "${GA4_API_SECRET:-}"
+          add SmtpHost "${SMTP_HOST:-}"
+          add SmtpPort "${SMTP_PORT:-}"
+          add SmtpUser "${SMTP_USER:-}"
+          add SmtpPass "${SMTP_PASS:-}"
+          # Sensible defaults: send as the SMTP mailbox, alert that same inbox.
+          if [ -z "${MAIL_FROM:-}" ] && [ -n "${SMTP_USER:-}" ]; then MAIL_FROM="iNikola <${SMTP_USER}>"; fi
+          if [ -z "${LEAD_NOTIFY_EMAIL:-}" ] && [ -n "${SMTP_USER:-}" ]; then LEAD_NOTIFY_EMAIL="${SMTP_USER}"; fi
+          add MailFrom "${MAIL_FROM:-}"
+          add LeadNotifyEmail "${LEAD_NOTIFY_EMAIL:-}"
+          add CalEventTypeId "${CAL_EVENT_TYPE_ID:-}"
+          sam deploy \
+            --stack-name inikola-marketing \
+            --region ap-south-1 \
+            --capabilities CAPABILITY_IAM \
+            --resolve-s3 \
+            --no-confirm-changeset \
+            --no-fail-on-empty-changeset \
+            --parameter-overrides "${params[@]}"
+
+      - name: Health check
+        id: health
+        run: |
+          set -euo pipefail
+          api=$(aws cloudformation describe-stacks --stack-name inikola-marketing \
+            --query "Stacks[0].Outputs[?OutputKey=='ApiUrl'].OutputValue" --output text)
+          for i in 1 2 3 4 5; do
+            if curl -fsS "$api/v1/health" | grep -q '"ok":true'; then break; fi
+            sleep 5
+          done
+          curl -fsS "$api/v1/health" | grep -q '"ok":true'
+          # CORS must allow the live site, or browser form posts would fail.
+          curl -fsS -o /dev/null -D - -X OPTIONS "$api/v1/leads" \
+            -H 'Origin: https://inikola.com' -H 'Access-Control-Request-Method: POST' \
+            | grep -qi 'access-control-allow-origin: https://inikola.com'
+          echo "api_url=$api" >> "$GITHUB_OUTPUT"
+          echo "Backend healthy at $api" >> "$GITHUB_STEP_SUMMARY"
+          # Which integrations are on (yes/no only, no secrets).
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          curl -fsS "$api/v1/health" >> "$GITHUB_STEP_SUMMARY"
+          echo '' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          if curl -fsS "$api/v1/slots" | grep -q '"live":true'; then echo "Live Cal.com slots: OK" >> "$GITHUB_STEP_SUMMARY"; else echo "Live Cal.com slots: unavailable (landing page falls back to fixed times)" >> "$GITHUB_STEP_SUMMARY"; fi
+
+  site:
+    needs: backend
+    if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -23,13 +168,17 @@ jobs:
 
       - name: Build
         env:
-          # Where every website form submission is delivered.
-          # Add the secret in Settings → Secrets and variables → Actions.
-          VITE_LEAD_ENDPOINT: ${{ secrets.VITE_LEAD_ENDPOINT }}
+          VITE_LEAD_ENDPOINT: ${{ needs.backend.outputs.api_url && format('{0}/v1/leads', needs.backend.outputs.api_url) || secrets.VITE_LEAD_ENDPOINT }}
+          VITE_API_BASE: ${{ needs.backend.outputs.api_url }}
           VITE_BOOKING_URL: ${{ secrets.VITE_BOOKING_URL }}
-          VITE_API_BASE: ${{ secrets.VITE_API_BASE }}
-          VITE_WHATSAPP_NUMBER: ${{ secrets.VITE_WHATSAPP_NUMBER }}
-        run: npm run build
+          VITE_WHATSAPP_NUMBER: ${{ vars.VITE_WHATSAPP_NUMBER }}
+        run: |
+          if [ -n "${VITE_API_BASE}" ]; then
+            echo "Forms → marketing backend" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Forms → existing VITE_LEAD_ENDPOINT (backend not available)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          npm run build
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
