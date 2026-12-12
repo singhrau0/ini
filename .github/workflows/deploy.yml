@@ -70,6 +70,12 @@ jobs:
           MAIL_FROM: ${{ secrets.MAIL_FROM || vars.MAIL_FROM }}
           LEAD_NOTIFY_EMAIL: ${{ secrets.LEAD_NOTIFY_EMAIL || vars.LEAD_NOTIFY_EMAIL }}
           CAL_EVENT_TYPE_ID: ${{ vars.CAL_EVENT_TYPE_ID || '7066799' }}
+          # WhatsApp direct via Meta Cloud API (used instead of Gupshup when META_WA_TOKEN is set)
+          META_WA_TOKEN: ${{ secrets.META_WA_TOKEN }}
+          META_APP_SECRET: ${{ secrets.META_APP_SECRET }}
+          META_WA_VERIFY_TOKEN: ${{ secrets.META_WA_VERIFY_TOKEN }}
+          META_WA_PHONE_NUMBER_ID: ${{ vars.META_WA_PHONE_NUMBER_ID }}
+          META_WA_WABA_ID: ${{ vars.META_WA_WABA_ID }}
           # Non-secret settings: Settings → Secrets and variables → Actions → Variables
           BOOKING_URL: ${{ secrets.VITE_BOOKING_URL || vars.BOOKING_URL }}
           GUPSHUP_USER_ID: ${{ vars.GUPSHUP_USER_ID || '2000280333' }}
@@ -116,6 +122,11 @@ jobs:
           add MailFrom "${MAIL_FROM:-}"
           add LeadNotifyEmail "${LEAD_NOTIFY_EMAIL:-}"
           add CalEventTypeId "${CAL_EVENT_TYPE_ID:-}"
+          add MetaWaToken "${META_WA_TOKEN:-}"
+          add MetaAppSecret "${META_APP_SECRET:-}"
+          add MetaWaVerifyToken "${META_WA_VERIFY_TOKEN:-}"
+          add MetaWaPhoneNumberId "${META_WA_PHONE_NUMBER_ID:-}"
+          add MetaWaWabaId "${META_WA_WABA_ID:-}"
           sam deploy \
             --stack-name inikola-marketing \
             --region ap-south-1 \
@@ -145,6 +156,8 @@ jobs:
           # Which integrations are on (yes/no only, no secrets).
           echo '```json' >> "$GITHUB_STEP_SUMMARY"
           curl -fsS "$api/v1/health" >> "$GITHUB_STEP_SUMMARY"
+          echo '' >> "$GITHUB_STEP_SUMMARY"
+          curl -fsS "$api/v1/health?check=whatsapp" >> "$GITHUB_STEP_SUMMARY" || true
           echo '' >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           if curl -fsS "$api/v1/slots" | grep -q '"live":true'; then echo "Live Cal.com slots: OK" >> "$GITHUB_STEP_SUMMARY"; else echo "Live Cal.com slots: unavailable (landing page falls back to fixed times)" >> "$GITHUB_STEP_SUMMARY"; fi
