@@ -49,7 +49,10 @@ export function loadConfig() {
     // instead of Gupshup: Meta bills the WhatsApp account per message, no wallet.
     meta: {
       token: env('META_WA_TOKEN'),
-      phoneNumberId: env('META_WA_PHONE_NUMBER_ID', '1496685970195103'),
+      // Until +91 70757 30094 moves off Gupshup, this is the Meta test number
+      // of the directly-owned WhatsApp account; set META_WA_PHONE_NUMBER_ID after the move.
+      phoneNumberId: env('META_WA_PHONE_NUMBER_ID') || '1510195615509205',
+      wabaId: env('META_WA_WABA_ID') || '1180946871073706',
       apiVersion: env('META_GRAPH_VERSION', 'v24.0'),
       lang: env('META_WA_TEMPLATE_LANG', 'en'),
       appSecret: env('META_APP_SECRET'),

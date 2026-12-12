@@ -239,6 +239,7 @@ try {
   const times = await lp.locator('#slots button').allTextContents()
   check('only free times offered', times.join(',') === '11:00 am,3:30 pm', times.join(','))
   await lp.locator('#slots button').nth(1).click()
+  await lp.waitForTimeout(2600) // human-speed fill; faster submits are treated as bots
   await lp.locator('#submitBtn').click()
   await lp.waitForURL('**/lp/thank-you/index.html?v=*', { timeout: 15000 })
   await lp.locator('#slotValue').waitFor()
@@ -290,6 +291,7 @@ try {
 
   check('no page JavaScript errors', errors.length === 0, errors.join(' | ').slice(0, 300))
 } finally {
+  if (process.env.E2E_DEBUG) console.log(backendLog.join('').split('\n').filter((l) => /calcom|auto_book|error|warn/i.test(l)).slice(-20).join('\n'))
   await browser.close()
   backend.kill(); preview.kill(); mock.close(); smtp.close(); cal.close()
 }

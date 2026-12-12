@@ -58,3 +58,36 @@ test('Meta webhook: verification handshake and signed status updates', async () 
   assert.equal(good.statusCode, 200)
   assert.equal(verifyMetaSignature(raw, 'sha256=bad', 'appsecret'), false)
 })
+
+test('Meta self-check reports token, number and template status without secrets', async () => {
+  const calls = []
+  const fetchImpl = async (url, opts) => {
+    calls.push(url)
+    if (url.includes('/message_templates')) {
+      return { ok: true, status: 200, json: async () => ({ data: [{ name: 'inikola_meeting_scheduled', status: 'APPROVED' }, { name: 'hello_world', status: 'APPROVED' }] }) }
+    }
+    return { ok: true, status: 200, json: async () => ({ display_phone_number: '+1 555-629-3661', verified_name: 'Test Number', status: 'CONNECTED', quality_rating: 'GREEN' }) }
+  }
+  const c = new MetaWhatsAppClient({ token: 'secret-token', phoneNumberId: '1510195615509205', wabaId: '1180946871073706' }, fetchImpl)
+  const s = await c.status()
+  assert.equal(s.tokenValid, true)
+  assert.equal(s.phone.status, 'CONNECTED')
+  assert.deepEqual(s.templates, { inikola_meeting_scheduled: 'APPROVED' })
+  assert.ok(!JSON.stringify(s).includes('secret-token'))
+  assert.match(calls[0], /graph\.facebook\.com\/v24\.0\/1510195615509205\?fields=/)
+
+  const bad = new MetaWhatsAppClient({ token: 'x', phoneNumberId: '1', wabaId: '2' }, async () => ({ ok: false, status: 401, json: async () => ({ error: { code: 190, message: 'Invalid OAuth access token' } }) }))
+  assert.equal((await bad.status()).tokenValid, false)
+})
+
+test('empty Meta phone/WABA env vars fall back to the built-in IDs', async () => {
+  const { loadConfig } = await import('../src/config.js')
+  const keep = { ...process.env }
+  try {
+    process.env.META_WA_PHONE_NUMBER_ID = ''
+    process.env.META_WA_WABA_ID = ''
+    const m = loadConfig().meta
+    assert.equal(m.phoneNumberId, '1510195615509205')
+    assert.equal(m.wabaId, '1180946871073706')
+  } finally { process.env = keep }
+})

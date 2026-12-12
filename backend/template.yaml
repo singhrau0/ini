@@ -76,7 +76,11 @@ Parameters:
     Description: Any random string, also typed into the Meta webhook settings
   MetaWaPhoneNumberId:
     Type: String
-    Default: '1496685970195103'
+    Default: ''
+    Description: Cloud API phone number ID to send from (blank = built-in default)
+  MetaWaWabaId:
+    Type: String
+    Default: ''
   CalcomWebhookSecret:
     Type: String
     NoEcho: true
@@ -159,6 +163,7 @@ Globals:
         META_APP_SECRET: !Ref MetaAppSecret
         META_WA_VERIFY_TOKEN: !Ref MetaWaVerifyToken
         META_WA_PHONE_NUMBER_ID: !Ref MetaWaPhoneNumberId
+        META_WA_WABA_ID: !Ref MetaWaWabaId
         GA4_MEASUREMENT_ID: !Ref Ga4MeasurementId
         GA4_API_SECRET: !Ref Ga4ApiSecret
         NODE_OPTIONS: --enable-source-maps

@@ -25,9 +25,11 @@ export const TEMPLATE_NAMES = {
 const TRANSIENT_CODES = new Set([1, 2, 4, 80007, 130429, 131000, 131016, 131042, 131048, 131056, 133004])
 
 export class MetaWhatsAppClient {
-  constructor({ token, phoneNumberId, apiVersion = 'v24.0', lang = 'en', graphBase = 'https://graph.facebook.com' }, fetchImpl = fetchWithTimeout) {
+  constructor({ token, phoneNumberId, wabaId = '', apiVersion = 'v24.0', lang = 'en', graphBase = 'https://graph.facebook.com' }, fetchImpl = fetchWithTimeout) {
     this.token = token
     this.phoneNumberId = phoneNumberId
+    this.wabaId = wabaId
+    this.graph = `${graphBase.replace(/\/$/, '')}/${apiVersion}`
     this.url = `${graphBase.replace(/\/$/, '')}/${apiVersion}/${phoneNumberId}/messages`
     this.lang = lang
     this.fetch = fetchImpl
@@ -35,6 +37,37 @@ export class MetaWhatsAppClient {
   }
 
   get configured() { return Boolean(this.token && this.phoneNumberId) }
+
+  /**
+   * Self-check without exposing secrets: is the token accepted, what state is
+   * the sending number in, which templates are approved. Cached 5 minutes.
+   */
+  async status() {
+    if (this.cache && Date.now() - this.cache.at < 5 * 60e3) return this.cache.value
+    const get = async (path) => {
+      const res = await this.fetch(`${this.graph}/${path}`, { headers: { Authorization: `Bearer ${this.token}` } }, 8000)
+      const json = await res.json().catch(() => ({}))
+      return { ok: res.ok, json }
+    }
+    const out = { provider: 'meta', tokenValid: false, phone: null, templates: null }
+    try {
+      const p = await get(`${this.phoneNumberId}?fields=display_phone_number,verified_name,status,quality_rating,name_status,code_verification_status`)
+      out.tokenValid = p.ok || ![190, 102].includes(Number(p.json?.error?.code))
+      out.phone = p.ok
+        ? { id: this.phoneNumberId, number: p.json.display_phone_number, name: p.json.verified_name, status: p.json.status, nameStatus: p.json.name_status, quality: p.json.quality_rating }
+        : { id: this.phoneNumberId, error: `${p.json?.error?.code || ''} ${p.json?.error?.message || ''}`.trim().slice(0, 160) }
+      if (this.wabaId) {
+        const t = await get(`${this.wabaId}/message_templates?fields=name,status,language&limit=100`)
+        out.templates = t.ok
+          ? Object.fromEntries((t.json.data || []).filter((x) => x.name.startsWith('inikola_')).map((x) => [x.name, x.status]))
+          : { error: `${t.json?.error?.code || ''} ${t.json?.error?.message || ''}`.trim().slice(0, 160) }
+      }
+    } catch (err) {
+      out.error = String(err.message).slice(0, 120)
+    }
+    this.cache = { at: Date.now(), value: out }
+    return out
+  }
 
   /** templateId may be a known template ID or a template name. */
   async sendTemplate({ to, templateId, vars = [], clientMsgId }) {

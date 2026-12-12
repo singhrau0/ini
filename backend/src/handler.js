@@ -68,6 +68,11 @@ export async function route(app, event) {
 
   try {
     // ---- public -----------------------------------------------------------
+    if (path === '/v1/health' && (event.queryStringParameters || {}).check === 'whatsapp') {
+      const st = app.wa?.status ? await app.wa.status() : { provider: 'gupshup', configured: Boolean(app.wa?.configured) }
+      return json(200, { ok: true, whatsapp: st }, cors)
+    }
+
     if (path === '/v1/health') {
       // Which integrations are switched on (no secrets, just yes/no).
       return json(200, { ok: true, stage: app.cfg.stage, features: {
