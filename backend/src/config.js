@@ -93,7 +93,7 @@ export function loadConfig() {
       port: int('SMTP_PORT', 465),
       user: env('SMTP_USER'),
       pass: env('SMTP_PASS'),
-      from: env('MAIL_FROM'),               // e.g. "iNikola <business@inikola.com>"
+      from: mailFrom(env('MAIL_FROM'), env('SMTP_USER')), // e.g. "iNikola <business@inikola.com>"
       notifyTo: list('LEAD_NOTIFY_EMAIL'),   // team inbox(es) for new-lead alerts
       replyTo: env('MAIL_REPLY_TO'),         // where lead replies go; defaults to first notify address
       sendLeadAck: bool('SEND_LEAD_ACK_EMAIL', true),
@@ -114,4 +114,12 @@ export function loadConfig() {
       apiSecret: env('GA4_API_SECRET'),
     },
   }
+}
+
+/** "iNikola" alone (no address) becomes "iNikola <SMTP_USER>", which Gmail requires. */
+export function mailFrom(from, user) {
+  const f = String(from || '').trim()
+  if (f.includes('@')) return f
+  if (!user) return f
+  return f ? `"${f.replace(/"/g, '')}" <${user}>` : user
 }

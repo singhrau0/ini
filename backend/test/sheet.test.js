@@ -46,3 +46,10 @@ test('activity labels', () => {
   assert.equal(activityText('sheet_forward_failed', {}), null)
   assert.match(activityText('email_failed', { kind: 'leadAck', error: 'smtp 535' }), /Email failed \(reply email to lead\): smtp 535/)
 })
+
+test('sender name without an address gets the SMTP login address', async () => {
+  const { mailFrom } = await import('../src/config.js')
+  assert.equal(mailFrom('iNikola', 'business@inikola.com'), '"iNikola" <business@inikola.com>')
+  assert.equal(mailFrom('iNikola <business@inikola.com>', 'x@y.com'), 'iNikola <business@inikola.com>')
+  assert.equal(mailFrom('', 'business@inikola.com'), 'business@inikola.com')
+})
