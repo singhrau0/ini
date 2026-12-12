@@ -59,6 +59,24 @@ Parameters:
   TplMeetingReminder: { Type: String, Default: '2039553063360361' }
   TplMeetingCancelled: { Type: String, Default: '992315463636693' }
   TplConsultationFollowup: { Type: String, Default: '1671642301108995' }
+  MetaWaToken:
+    Type: String
+    NoEcho: true
+    Default: ''
+    Description: WhatsApp Cloud API permanent token (system user); when set, WhatsApp goes direct to Meta instead of Gupshup
+  MetaAppSecret:
+    Type: String
+    NoEcho: true
+    Default: ''
+    Description: Meta app secret, verifies Cloud API webhook signatures
+  MetaWaVerifyToken:
+    Type: String
+    NoEcho: true
+    Default: ''
+    Description: Any random string, also typed into the Meta webhook settings
+  MetaWaPhoneNumberId:
+    Type: String
+    Default: '1496685970195103'
   CalcomWebhookSecret:
     Type: String
     NoEcho: true
@@ -137,6 +155,10 @@ Globals:
         MAIL_FROM: !Ref MailFrom
         LEAD_NOTIFY_EMAIL: !Ref LeadNotifyEmail
         CAL_EVENT_TYPE_ID: !Ref CalEventTypeId
+        META_WA_TOKEN: !Ref MetaWaToken
+        META_APP_SECRET: !Ref MetaAppSecret
+        META_WA_VERIFY_TOKEN: !Ref MetaWaVerifyToken
+        META_WA_PHONE_NUMBER_ID: !Ref MetaWaPhoneNumberId
         GA4_MEASUREMENT_ID: !Ref Ga4MeasurementId
         GA4_API_SECRET: !Ref Ga4ApiSecret
         NODE_OPTIONS: --enable-source-maps
@@ -217,6 +239,9 @@ Outputs:
   GupshupWebhookUrlPattern:
     Description: Add in Gupshup → WhatsApp → Webhooks (Meta format v3), replacing TOKEN
     Value: !Sub https://${Api}.execute-api.${AWS::Region}.amazonaws.com/v1/webhooks/gupshup/TOKEN
+  MetaWebhookUrl:
+    Description: Callback URL for Meta app → WhatsApp → Configuration (verify token = MetaWaVerifyToken)
+    Value: !Sub https://${Api}.execute-api.${AWS::Region}.amazonaws.com/v1/webhooks/meta
   CalcomWebhookUrl:
     Value: !Sub https://${Api}.execute-api.${AWS::Region}.amazonaws.com/v1/webhooks/calcom
   CalendlyWebhookUrl:

@@ -6,6 +6,7 @@
 import { App } from './app.js'
 import { loadConfig } from './config.js'
 import { GupshupClient } from './lib/gupshup.js'
+import { MetaWhatsAppClient, verifyMetaSignature } from './lib/meta-whatsapp.js'
 import { Mailer } from './lib/mailer.js'
 import { CalcomClient } from './lib/calcom.js'
 import { MemoryStore } from './lib/store-memory.js'
@@ -27,7 +28,8 @@ export function getApp() {
     }
     return new App({
       config, store,
-      gupshup: new GupshupClient(config.gupshup),
+      // Meta Cloud API when a Meta token is configured, otherwise Gupshup.
+      gupshup: config.meta.token ? new MetaWhatsAppClient(config.meta) : new GupshupClient(config.gupshup),
       mailer: new Mailer(config.mail),
       calcom: new CalcomClient({ ...config.calcom, timeZone: config.timeZone }),
       fetchImpl: fetchWithTimeout,
@@ -69,7 +71,7 @@ export async function route(app, event) {
     if (path === '/v1/health') {
       // Which integrations are switched on (no secrets, just yes/no).
       return json(200, { ok: true, stage: app.cfg.stage, features: {
-        whatsapp: Boolean(app.wa?.configured), whatsappTestMode: app.cfg.gupshup.testMode,
+        whatsapp: Boolean(app.wa?.configured), whatsappProvider: app.wa?.provider || 'gupshup', whatsappTestMode: app.cfg.gupshup.testMode,
         email: Boolean(app.mail?.configured), teamAlerts: app.cfg.mail?.notifyTo?.length > 0,
         autoBooking: Boolean(app.cal?.configured && app.cfg.calcom.autoBook),
       } }, cors)
@@ -104,6 +106,21 @@ export async function route(app, event) {
     if (path === '/v1/webhooks/calendly' && method === 'POST') {
       if (!verifyCalendly(raw, headers, app.cfg.calendly.signingKey)) return json(401, { ok: false })
       return json(200, { ok: true, ...(await app.handleBooking(normalizeCalendly(parseJson(raw)))) })
+    }
+
+    // Meta Cloud API webhook: GET = subscription check, POST = signed events.
+    if (path === '/v1/webhooks/meta') {
+      const m = app.cfg.meta
+      if (method === 'GET') {
+        const q = event.queryStringParameters || {}
+        if (m.verifyToken && q['hub.mode'] === 'subscribe' && safeEqual(String(q['hub.verify_token'] || ''), m.verifyToken)) {
+          return { statusCode: 200, headers: { 'Content-Type': 'text/plain' }, body: String(q['hub.challenge'] || '') }
+        }
+        return json(403, { ok: false })
+      }
+      if (method !== 'POST') return json(405, { ok: false })
+      if (!verifyMetaSignature(raw, header(headers, 'x-hub-signature-256'), m.appSecret)) return json(401, { ok: false })
+      return json(200, { ok: true, results: await app.handleWhatsappEvents(parseWhatsappWebhook(parseJson(raw))) })
     }
 
     const wa = path.match(/^\/v1\/webhooks\/gupshup\/([A-Za-z0-9_-]{16,128})$/)

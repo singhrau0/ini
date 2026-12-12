@@ -45,6 +45,17 @@ export function loadConfig() {
       secret: env('SHEET_WEBHOOK_SECRET'),
     },
 
+    // Direct WhatsApp Cloud API (Meta). When META_WA_TOKEN is set it is used
+    // instead of Gupshup: Meta bills the WhatsApp account per message, no wallet.
+    meta: {
+      token: env('META_WA_TOKEN'),
+      phoneNumberId: env('META_WA_PHONE_NUMBER_ID', '1496685970195103'),
+      apiVersion: env('META_GRAPH_VERSION', 'v24.0'),
+      lang: env('META_WA_TEMPLATE_LANG', 'en'),
+      appSecret: env('META_APP_SECRET'),
+      verifyToken: env('META_WA_VERIFY_TOKEN'),
+    },
+
     gupshup: {
       endpoint: env('GUPSHUP_ENDPOINT', 'https://mediaapi.smsgupshup.com/GatewayAPI/rest'),
       userId: env('GUPSHUP_USER_ID'),
