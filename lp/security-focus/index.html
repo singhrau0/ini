@@ -1134,6 +1134,7 @@ import { submitCampaignLead, trackCampaign, completeCampaignLead, fetchLiveSlots
   daysEl.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; daysEl.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-checked", x === b ? "true" : "false"); }); chosenDay = b.dataset.v; form.slot_date.value = chosenDay; form.slot_time.value = ""; buildSlots(chosenDay); });
   slotsEl.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b || b.disabled) return; slotsEl.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-checked", x === b ? "true" : "false"); }); form.slot_time.value = b.dataset.v; slotsEl.closest(".field").dataset.invalid = "false"; track("slot_selected", { slot_date: form.slot_date.value, slot_time: b.dataset.v }); });
   slotsEl.innerHTML = '<p class="body-6 muted">Choose a day first.</p>';
+  document.getElementById("f-callme").addEventListener("change", function () { subB.firstChild.textContent = this.checked ? "Request a call " : (LIVE ? "Book this slot " : "Request this slot "); });
   buildDays();
   fetchLiveSlots().then(function (live) {
     if (!live || !live.days || !live.days.length || form.slot_time.value) return;

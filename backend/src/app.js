@@ -777,6 +777,16 @@ export function activityText(type, d = {}) {
   }
 }
 
+/** The visitor's message plus the extra answers, without repeating lines the form already included. */
+export function sheetMessage(input) {
+  const msg = String(input.message || '')
+  const extra = [input.requestedSlot && `Requested slot (IST): ${input.requestedSlot}`,
+    input.budget && `Budget: ${input.budget}`, input.timing && `Timing: ${input.timing}`,
+    input.industry && `Industry: ${input.industry}`]
+    .filter(Boolean).filter((line) => !msg.toLowerCase().includes(line.split(':')[0].toLowerCase() + ':'))
+  return [msg, ...extra].filter(Boolean).join('\n')
+}
+
 function sheetRow(lead, input) {
   const a = input.attribution || {}
   return {
@@ -785,9 +795,7 @@ function sheetRow(lead, input) {
     ref: lead.id, submittedAt: lead.updatedAt, source: input.source, name: lead.name, email: lead.email,
     company: lead.company, role: lead.role, phone: lead.phone ? `+${lead.phone}` : input.phoneRaw,
     companySize: lead.companySize, interest: lead.interest,
-    message: [input.message, input.requestedSlot && `Requested slot (IST): ${input.requestedSlot}`,
-      input.budget && `Budget: ${input.budget}`, input.timing && `Timing: ${input.timing}`,
-      input.industry && `Industry: ${input.industry}`].filter(Boolean).join('\n'),
+    message: sheetMessage(input),
     page: input.page, landingPage: input.landingPage, referrer: input.referrer,
     utm_source: a.utm_source, utm_medium: a.utm_medium, utm_campaign: a.utm_campaign, utm_content: a.utm_content, utm_term: a.utm_term,
     gclid: a.gclid, fbclid: a.fbclid,

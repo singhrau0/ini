@@ -82,3 +82,12 @@ test('sender name without an address gets the SMTP login address', async () => {
   assert.equal(mailFrom('iNikola <business@inikola.com>', 'x@y.com'), 'iNikola <business@inikola.com>')
   assert.equal(mailFrom('', 'business@inikola.com'), 'business@inikola.com')
 })
+
+test('sheet message does not repeat answers the landing page already wrote', async () => {
+  const { sheetMessage } = await import('../src/app.js')
+  const lp = sheetMessage({ message: 'Help\nTiming: Within 1 month\nBudget: Yes\nIndustry: Education\nRequested slot (IST): 2026-12-25 09:00', timing: 'Within 1 month', budget: 'Yes', industry: 'Education', requestedSlot: '2026-12-25 09:00' })
+  assert.equal(lp.match(/Timing:/g).length, 1)
+  assert.equal(lp.match(/Requested slot/g).length, 1)
+  const site = sheetMessage({ message: 'Hello', budget: 'Yes' })
+  assert.equal(site, 'Hello\nBudget: Yes')
+})
