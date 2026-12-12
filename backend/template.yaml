@@ -51,12 +51,14 @@ Parameters:
   WhatsappTestRecipients:
     Type: String
     Default: '919305009726'
-  TplEnquiryReceived: { Type: String, Default: '' }
-  TplEnquiryDetailed: { Type: String, Default: '' }
-  TplMeetingScheduled: { Type: String, Default: '' }
-  TplMeetingReminder: { Type: String, Default: '' }
-  TplMeetingCancelled: { Type: String, Default: '' }
-  TplConsultationFollowup: { Type: String, Default: '' }
+  # Meta (Facebook) template IDs of the approved Gupshup templates, from
+  # Gupshup → Templates → WhatsApp (list view). Repo variables WA_TPL_* override.
+  TplEnquiryReceived: { Type: String, Default: '2337772063731858' }
+  TplEnquiryDetailed: { Type: String, Default: '1152193530922447' }
+  TplMeetingScheduled: { Type: String, Default: '1028614552979108' }
+  TplMeetingReminder: { Type: String, Default: '2039553063360361' }
+  TplMeetingCancelled: { Type: String, Default: '992315463636693' }
+  TplConsultationFollowup: { Type: String, Default: '1671642301108995' }
   CalcomWebhookSecret:
     Type: String
     NoEcho: true

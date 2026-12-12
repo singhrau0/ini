@@ -30,13 +30,20 @@ document.addEventListener('click', event => {
   })
 })
 
+// The single "I agree" box covers contact about this request, including
+// WhatsApp confirmations and reminders. Its wording is stored as the consent record.
+const AGREE_TEXT = 'I agree to iNikola contacting me about this request by email, phone and WhatsApp, including meeting confirmations and reminders (reply STOP on WhatsApp at any time), and to the privacy policy.'
+
 export function submitCampaignLead(data) {
+  const agreed = data.agree === 'yes' || data.agree === 'on'
   return submitLead({
     ...data, ...attribution, landing_variant: variant,
+    whatsapp_consent: agreed && data.phone ? 'yes' : '',
+    consentText: agreed ? AGREE_TEXT : '',
     companySize: data.size, interest: data.need,
     message: [data.problem, `Timing: ${data.start}`, `Budget: ${data.budget}`,
       `Industry: ${data.industry}`, `Requested slot (IST): ${data.slot_date || ''} ${data.slot_time || ''}`,
-      `Call me: ${data.call_me || 'no'}`, `WhatsApp consent: ${data.whatsapp_consent || 'no'}`].join('\n'),
+      `Call me: ${data.call_me || 'no'}`].join('\n'),
   }, `lp-${variant}`)
 }
 
@@ -67,7 +74,7 @@ export function completeCampaignLead(data, result = {}) {
       name: data.name, slot_date: data.slot_date, slot_time: data.slot_time,
       call_me: data.call_me === 'yes' || data.call_me === 'on',
       ref: result.ref || '',
-      whatsapp: Boolean(data.whatsapp_consent && data.phone),
+      whatsapp: Boolean((data.agree === 'yes' || data.agree === 'on') && data.phone),
       meeting: m ? { status: m.status, startLocal: m.startLocal || '', joinUrl: m.joinUrl || '', bookingUrl: m.bookingUrl || '' } : null,
       landing_variant: variant, ag: attribution.ag, source: `lp-${variant}`,
       receivedAt: Date.now(), _tracked: false,

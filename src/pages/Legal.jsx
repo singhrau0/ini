@@ -22,7 +22,7 @@ const privacy = [
   {
     h: 'WhatsApp messages',
     p: [
-      'We message you on WhatsApp only if you tick the WhatsApp box on our form, message us first, or reply START. Those messages are about your enquiry or meeting: a receipt for your enquiry, a booking confirmation, a reminder before the meeting and a notice if it is cancelled.',
+      'We message you on WhatsApp only if you give us a phone number and tick "I agree" on our form, message us first, or reply START. Those messages are about your enquiry or meeting: a receipt for your enquiry, a booking confirmation, a reminder before the meeting and a notice if it is cancelled.',
       'Promotional messages are sent only if you also tick the separate marketing box, at most occasionally, and never between evening and mid-morning India time.',
       'Reply STOP at any time and we stop all automated WhatsApp messages to your number. You can also ask us by email.',
     ],

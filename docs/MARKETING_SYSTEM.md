@@ -88,7 +88,7 @@ The Google Sheet stays the team's familiar inbox. The CRM is lightweight
 1b. **Emails (server-side, no mail app)** → personalised reply to the lead (meeting
    time + join link if booked, otherwise next steps and the booking link) and a
    new-lead alert to `LEAD_NOTIFY_EMAIL` with Reply-To set to the lead.
-2. **If WhatsApp consent ticked** → one message now: the meeting confirmation
+2. **If "I agree" ticked and a phone number given** (one required box on every form; its text covers WhatsApp confirmations and reminders) → one message now: the meeting confirmation
    (with time and join link) when a slot was booked, otherwise
    `inikola_enquiry_details` / `inikola_enquiry_received`.
 3. **Booking webhook** → meeting stored and linked (Cal.com `metadata[leadRef]`
@@ -180,10 +180,7 @@ The backend forwards every lead to the existing Apps Script URL (the
 
 | Variable | Value |
 | --- | --- |
-| `WA_TPL_ENQUIRY_DETAILED` | numeric ID of `inikola_enquiry_details` once approved (preferred) |
-| `WA_TPL_ENQUIRY_RECEIVED` | ID of `inikola_enquiry_received` (fallback) |
-| `WA_TPL_MEETING_SCHEDULED`, `WA_TPL_MEETING_REMINDER`, `WA_TPL_MEETING_CANCELLED` | IDs once approved |
-| `WA_TPL_CONSULTATION_FOLLOWUP` | ID once approved (marketing) |
+| `WA_TPL_*` (optional) | override a built-in template ID (Facebook template ID) or `off`. Built in, all approved 11 Dec 2026: enquiry_details 1152193530922447, enquiry_received 2337772063731858, meeting_scheduled 1028614552979108, meeting_reminder 2039553063360361, meeting_cancelled 992315463636693, consultation_followup 1671642301108995 |
 | `WHATSAPP_TEST_MODE` | `true` to restrict sends to `WHATSAPP_TEST_RECIPIENTS`; default `false` |
 | `CAL_EVENT_TYPE_ID` | defaults to `7066799` (cal.com/amaninikola/30min) |
 | `GA4_MEASUREMENT_ID`, `VITE_WHATSAPP_NUMBER`, `GUPSHUP_USER_ID` | optional (user id defaults to `2000280333`) |
@@ -297,7 +294,7 @@ The Gupshup minimum wallet top-up was not visible in the console; check it under
 
 1. **Approve and run the backend deploy** (AWS credentials; production infra change).
 2. **Top up the Gupshup wallet** (financial).
-3. Wait for **Meta template approval**, then put the 5 template IDs in the stack.
+3. Meta templates: all six approved; IDs are built into `backend/src/config.js`.
 4. **Gupshup support (ticket 290371)**: Agent Assist account save returns HTTP 500
    from `gupshuptest.assist.gupshup.io`; channel status widget shows "Unavailable";
    MM Lite status; password-reset emails.

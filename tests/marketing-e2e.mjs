@@ -82,7 +82,7 @@ const backend = spawn('node', ['src/dev-server.js'], {
     ...process.env, PORT: '8787', ALLOWED_ORIGINS: 'http://localhost:4173', ADMIN_TOKEN: ADMIN,
     GUPSHUP_ENDPOINT: 'http://localhost:8790/GatewayAPI/rest', GUPSHUP_USER_ID: '2000280333', GUPSHUP_TOKEN: 'mock-token',
     GUPSHUP_WEBHOOK_TOKEN: 'hooktoken-abcdefghijklmnop', WHATSAPP_TEST_MODE: 'true', WHATSAPP_TEST_RECIPIENTS: '919305009726',
-    WA_TPL_ENQUIRY_RECEIVED: '111', WA_TPL_MEETING_SCHEDULED: '222', WA_TPL_MEETING_REMINDER: '333', WA_TPL_MEETING_CANCELLED: '444',
+    WA_TPL_ENQUIRY_RECEIVED: '111', WA_TPL_ENQUIRY_DETAILED: '555', WA_TPL_MEETING_SCHEDULED: '222', WA_TPL_MEETING_REMINDER: '333', WA_TPL_MEETING_CANCELLED: '444',
     CALCOM_WEBHOOK_SECRET: 'calsecret',
     SMTP_HOST: '127.0.0.1', SMTP_PORT: '2526', SMTP_USER: 'business@inikola.com', SMTP_PASS: 'mock', MAIL_FROM: 'iNikola <business@inikola.com>',
     LEAD_NOTIFY_EMAIL: 'team@inikola.com', CAL_API_BASE: 'http://localhost:8791', CAL_EVENT_TYPE_ID: '7066799',
@@ -120,14 +120,17 @@ try {
   await page.fill('#lf-email', 'aman.test@inikola.com')
   await page.fill('#lf-company', 'Inikola QA')
   await page.fill('#lf-role', 'Head of Engineering')
-  const waBox = page.locator('input[name="whatsapp_consent"]')
-  check('WhatsApp consent disabled until phone entered', await waBox.isDisabled())
+  const agreeBox = page.locator('input[name="agree"]')
+  check('single "I agree" box, no separate WhatsApp/marketing boxes',
+    (await agreeBox.count()) === 1 && (await page.locator('input[name="whatsapp_consent"], input[name="marketing_consent"]').count()) === 0)
   await page.fill('#lf-phone', '+91 93050 09726')
   await page.selectOption('#lf-size', { index: 3 })
   await page.fill('#lf-message', 'E2E test: we want a private copilot over internal policy documents with audit logging and SSO.')
   await page.waitForTimeout(2600) // human-speed form fill
-  check('WhatsApp consent enabled after phone', await waBox.isEnabled())
-  await waBox.check()
+  await page.click('form button[type="submit"]')
+  await page.waitForSelector('text=Please tick "I agree"', { timeout: 5000 })
+  check('form blocked until "I agree" is ticked', new URL(page.url()).pathname.startsWith('/contact'), page.url())
+  await agreeBox.check()
   await page.click('form button[type="submit"]')
   await page.waitForURL(/\/thank-you\?ref=INK-/, { timeout: 10000 })
   await page.waitForSelector('text=Your reference', { timeout: 10000 })
@@ -150,8 +153,9 @@ try {
 
   // 3. Backend side effects.
   await new Promise((r) => setTimeout(r, 500))
-  const ack = gupshupCalls.find((c) => c.body.whatsAppTemplateId === '111')
-  check('WhatsApp acknowledgement sent via Gateway API', Boolean(ack), ack ? `to=${ack.body.send_to} var1=${ack.body.var1} var2=${ack.body.var2}` : '')
+  const ack = gupshupCalls.find((c) => c.body.whatsAppTemplateId === '555')
+  check('WhatsApp acknowledgement sent via Gateway API (personalised template)', Boolean(ack) && ack.body.var1 === 'Aman' && ack.body.var3 === ref,
+    ack ? `to=${ack.body.send_to} var1=${ack.body.var1} var2=${ack.body.var2} var3=${ack.body.var3}` : '')
   check('Gateway API auth header is bearer', ack?.auth === 'Bearer mock-token')
   check('Gateway API params', ack?.body.method === 'SendMessage' && ack?.body.isTemplate === 'true' && ack?.body.userid === '2000280333')
   const leadMail = mails.find((m) => m.rcpt.includes('aman.test@inikola.com'))
@@ -224,7 +228,7 @@ try {
   await lp.locator('#f-size').selectOption({ index: 1 })
   await lp.locator('#f-industry-q').fill('Banking')
   await lp.locator('#indList .opt').first().click()
-  await lp.locator('#f-wa').check()
+  await lp.locator('#f-agree').check()
   await lp.locator('#bkNext').click()
   await lp.locator('[data-name="start"] button').first().click()
   await lp.locator('[data-name="budget"] button').first().click()
@@ -268,6 +272,7 @@ try {
   await off.fill('#lf-role', 'QA')
   await off.selectOption('#lf-size', { index: 2 })
   await off.fill('#lf-message', 'Checking what happens when the server is unreachable.')
+  await off.check('input[name="agree"]')
   await off.waitForTimeout(2600)
   await off.click('form button[type="submit"]')
   await off.waitForSelector('[role="alert"]', { timeout: 15000 })

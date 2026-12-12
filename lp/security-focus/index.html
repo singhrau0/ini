@@ -403,6 +403,11 @@ form.done .success { display: grid; }
 @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } .bk { padding: var(--s-300); } }
 .check { display: flex; gap: var(--s-100); align-items: center; cursor: pointer; }
 .check input { width: 18px; height: 18px; accent-color: var(--blue); }
+.check.agree { align-items: flex-start; }
+.check.agree input { margin-top: 2px; flex-shrink: 0; }
+.agree-main { font-weight: 600; }
+.agree-small { font-size: 12px; line-height: 1.5; color: var(--muted); }
+.agree-small a { color: inherit; text-decoration: underline; }
 .chips, .days, .slots { display: flex; flex-wrap: wrap; gap: var(--s-75); }
 .chips button, .days button, .slots button { font: 500 14px/20px var(--font); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-full); padding: var(--s-75) var(--s-200); cursor: pointer; transition: background-color 300ms var(--ease), border-color 300ms var(--ease), color 300ms var(--ease), transform 300ms var(--ease); }
 .chips button:hover, .days button:hover, .slots button:hover { border-color: #C9C9C2; }
@@ -757,7 +762,7 @@ footer { background: var(--night); color: var(--night-ink); padding: var(--s-700
             <div class="combo-box"><input id="f-industry-q" type="text" role="combobox" aria-expanded="false" aria-controls="indList" aria-autocomplete="list" autocomplete="off" placeholder="Search or choose your industry"><span class="combo-chev" aria-hidden="true">⌄</span></div>
             <ul class="combo-list" id="indList" role="listbox" aria-labelledby="l-ind" hidden></ul>
           </div><input type="hidden" name="industry" id="f-industry"><span class="err">Choose your industry.</span></div>
-        <label class="check body-6"><input type="checkbox" name="whatsapp_consent" id="f-wa" value="yes"> I agree to receive meeting updates on WhatsApp</label>
+        <div class="field full agree-field"><label class="check agree" for="f-agree"><input type="checkbox" name="agree" id="f-agree" value="yes" required><span><span class="agree-main">I agree</span> <span class="agree-small">to iNikola contacting me about this request by email, phone and WhatsApp, including meeting confirmations and reminders (reply STOP on WhatsApp at any time), and to the <a href="https://inikola.com/privacy" target="_blank" rel="noopener">privacy policy</a>.</span></span></label><span class="err">Tick &ldquo;I agree&rdquo; to continue.</span></div>
       </fieldset>
 
       <fieldset class="bk-step" data-step="3" hidden>
@@ -1088,7 +1093,7 @@ import { submitCampaignLead, trackCampaign, completeCampaignLead, fetchLiveSlots
     if (g) { var ok0 = !g.hasAttribute("data-required") || !!f.querySelector('input[name="' + g.dataset.name + '"]').value; f.dataset.invalid = ok0 ? "false" : "true"; return ok0; }
     var el = f.querySelector("input:not([type=hidden]), select, textarea");
     if (!el || !el.required) return true;
-    var v = el.value.trim(), ok = v !== "";
+    var v = el.value.trim(), ok = el.type === "checkbox" ? el.checked : v !== "";
     if (ok && f.dataset.min) ok = v.length >= +f.dataset.min;
     if (ok && el.type === "email") ok = emailRe.test(v);
     if (ok && el.type === "tel") ok = v.replace(/\D/g, "").length >= 10;

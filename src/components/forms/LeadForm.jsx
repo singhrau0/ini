@@ -6,8 +6,10 @@ import { submitLead } from '../../lib/leads'
 import { track } from '../../lib/analytics'
 import { site } from '../../data/site'
 
-const WA_CONSENT = 'Send me WhatsApp updates about this enquiry and any meeting I book (confirmations and reminders). Reply STOP any time.'
-const MKT_CONSENT = 'I am happy to hear about relevant iNikola services by WhatsApp or email. Optional; unsubscribe any time.'
+// One agreement covers being contacted about this enquiry, including WhatsApp
+// confirmations and reminders. Stored with the lead as the consent record.
+const AGREE_TEXT =
+  'I agree to iNikola contacting me about this enquiry by email, phone and WhatsApp, including meeting confirmations and reminders (reply STOP on WhatsApp at any time), and to the privacy policy.'
 
 const field =
   'w-full rounded-lg border border-ink/12 bg-white px-4 py-3 text-[15px] text-ink placeholder:text-ink-40 transition-colors focus:border-cobalt focus:outline-none focus:ring-2 focus:ring-cobalt/15'
@@ -41,7 +43,6 @@ export default function LeadForm({
   const [delivery, setDelivery] = useState('')
   const [errors, setErrors] = useState({})
   const [ref, setRef] = useState('')
-  const [hasPhone, setHasPhone] = useState(false)
   const startedAt = useRef(0)
   const navigate = useNavigate()
 
@@ -57,6 +58,7 @@ export default function LeadForm({
     if (!data.email?.trim()) e.email = 'We need an email to reply to'
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email)) e.email = 'That email does not look right'
     if (variant === 'full' && !data.message?.trim()) e.message = 'A sentence or two is plenty'
+    if (!data.agree) e.agree = 'Please tick "I agree" so we can reply to you'
     return e
   }
 
@@ -67,9 +69,10 @@ export default function LeadForm({
 
     // Honeypot: bots fill hidden fields, people do not.
     if (data.website) return
-    if (!data.phone?.trim()) delete data.whatsapp_consent
-    const consentText = [data.whatsapp_consent && WA_CONSENT, data.marketing_consent && MKT_CONSENT].filter(Boolean).join(' | ')
-    if (consentText) data.consentText = consentText
+    if (data.agree) {
+      data.consentText = AGREE_TEXT
+      if (data.phone?.trim()) data.whatsapp_consent = 'yes'
+    }
 
     const found = validate(data)
     setErrors(found)
@@ -159,8 +162,8 @@ export default function LeadForm({
         {variant === 'full' && (
           <>
             <div>
-              <Label htmlFor="lf-phone" optional>Phone</Label>
-              <input id="lf-phone" name="phone" type="tel" className={field} placeholder="+91 …" autoComplete="tel" onChange={(e) => setHasPhone(e.target.value.replace(/\D/g, '').length >= 10)} />
+              <Label htmlFor="lf-phone" optional>Phone / WhatsApp</Label>
+              <input id="lf-phone" name="phone" type="tel" className={field} placeholder="+91 …" autoComplete="tel" />
               {errors.phone && <p className="mt-1.5 text-[13px] text-red-600">{errors.phone}</p>}
             </div>
             <div>
@@ -196,16 +199,24 @@ export default function LeadForm({
       </div>
 
       <div className="mt-6 space-y-3">
-        {variant === 'full' && (
-          <label className={`flex items-start gap-3 text-[13.5px] leading-relaxed ${hasPhone ? 'text-ink-60' : 'text-ink-40'}`}>
-            <input type="checkbox" name="whatsapp_consent" value="yes" disabled={!hasPhone} className="mt-1 h-4 w-4 shrink-0 accent-[#1B3BE8]" />
-            <span>{WA_CONSENT}{!hasPhone && ' (add a phone number first)'}</span>
-          </label>
-        )}
-        <label className="flex items-start gap-3 text-[13.5px] leading-relaxed text-ink-60">
-          <input type="checkbox" name="marketing_consent" value="yes" className="mt-1 h-4 w-4 shrink-0 accent-[#1B3BE8]" />
-          <span>{MKT_CONSENT}</span>
+        <label className="flex items-start gap-3 text-ink-60">
+          <input
+            type="checkbox"
+            name="agree"
+            value="yes"
+            aria-invalid={Boolean(errors.agree)}
+            className="mt-[3px] h-4 w-4 shrink-0 accent-[#1B3BE8]"
+          />
+          <span className="leading-snug">
+            <span className="text-[14px] font-medium text-ink">I agree</span>{' '}
+            <span className="text-[12px] leading-relaxed text-ink-40">
+              to iNikola contacting me about this enquiry by email, phone and WhatsApp, including meeting
+              confirmations and reminders (reply STOP on WhatsApp at any time), and to the{' '}
+              <a href="/privacy" className="underline">privacy policy</a>.
+            </span>
+          </span>
         </label>
+        {errors.agree && <p className="text-[13px] text-red-600">{errors.agree}</p>}
       </div>
 
       {/* honeypot */}

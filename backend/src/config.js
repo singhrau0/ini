@@ -11,6 +11,13 @@ const int = (k, d) => {
   const n = Number.parseInt(env(k, String(d)), 10)
   return Number.isFinite(n) ? n : d
 }
+// Empty env var → use the built-in ID. Defaults are the Meta template IDs of the
+// approved Gupshup templates (Gupshup → Templates → WhatsApp → list view).
+// Set WA_TPL_* to "off" to disable one.
+const tpl = (k, d) => {
+  const v = env(k)
+  return v === 'off' ? '' : v || d
+}
 const bool = (k, d = false) => {
   const v = env(k, d ? 'true' : 'false').toLowerCase()
   return v === 'true' || v === '1' || v === 'yes'
@@ -47,13 +54,13 @@ export function loadConfig() {
       testMode: bool('WHATSAPP_TEST_MODE', true),
       testRecipients: list('WHATSAPP_TEST_RECIPIENTS'),
       templates: {
-        enquiryReceived: env('WA_TPL_ENQUIRY_RECEIVED'),
+        enquiryReceived: tpl('WA_TPL_ENQUIRY_RECEIVED', '2337772063731858'),
         // Preferred when set: also names what the lead asked about.
-        enquiryReceivedDetailed: env('WA_TPL_ENQUIRY_DETAILED'),
-        meetingScheduled: env('WA_TPL_MEETING_SCHEDULED'),
-        meetingReminder: env('WA_TPL_MEETING_REMINDER'),
-        meetingCancelled: env('WA_TPL_MEETING_CANCELLED'),
-        consultationFollowup: env('WA_TPL_CONSULTATION_FOLLOWUP'),
+        enquiryReceivedDetailed: tpl('WA_TPL_ENQUIRY_DETAILED', '1152193530922447'),
+        meetingScheduled: tpl('WA_TPL_MEETING_SCHEDULED', '1028614552979108'),
+        meetingReminder: tpl('WA_TPL_MEETING_REMINDER', '2039553063360361'),
+        meetingCancelled: tpl('WA_TPL_MEETING_CANCELLED', '992315463636693'),
+        consultationFollowup: tpl('WA_TPL_CONSULTATION_FOLLOWUP', '1671642301108995'),
       },
     },
 

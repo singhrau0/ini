@@ -52,12 +52,10 @@ backend), `VITE_LEAD_ENDPOINT` (optional Apps Script URL, kept as a fallback),
 | `GUPSHUP_TOKEN` | the API secret | Gupshup Conversation Cloud → **Integrations → APIs → WhatsApp API** → *Secret token* (copy) |
 | `GUPSHUP_WEBHOOK_TOKEN` | 48 random characters | Terminal: `openssl rand -hex 24` (you also put it in the Gupshup webhook URL) |
 
-The Client ID (`2000280333`) is already the default. WhatsApp only sends once the
-Gupshup wallet has credit **and** Meta has approved the templates; then add the
-template IDs as repository **Variables** (same page → *Variables* tab):
-`WA_TPL_ENQUIRY_DETAILED`, `WA_TPL_ENQUIRY_RECEIVED`, `WA_TPL_MEETING_SCHEDULED`,
-`WA_TPL_MEETING_REMINDER`, `WA_TPL_MEETING_CANCELLED`, `WA_TPL_CONSULTATION_FOLLOWUP`
-(Gupshup → WhatsApp → Templates → the numeric ID next to each approved template).
+The Client ID (`2000280333`) and the six approved template IDs are built in,
+so nothing else is needed here. WhatsApp sends once the Gupshup wallet has credit.
+(To use a different template later, set a repository **Variable** such as
+`WA_TPL_MEETING_SCHEDULED` to its Facebook template ID, or `off` to stop it.)
 
 ## 4. Recommended: Cal.com webhook
 

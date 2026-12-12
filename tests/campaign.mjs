@@ -33,6 +33,10 @@ try {
    await page.locator('#f-industry-q').fill('Banking')
    await page.locator('#indList .opt').first().click()
    await page.locator('#bkNext').click()
+   assert.equal(await page.locator('#f-agree').isVisible(), true, '"I agree" is required before step 3')
+   assert.equal(await page.locator('.agree-field').getAttribute('data-invalid'), 'true')
+   await page.locator('#f-agree').check()
+   await page.locator('#bkNext').click()
    await page.locator('[data-name="start"] button').first().click()
    await page.locator('[data-name="budget"] button').first().click()
    await page.locator('#bkNext').click()
@@ -43,7 +47,7 @@ try {
    }
    const beforeSubmit = await page.evaluate(() => window.dataLayer)
    assert(beforeSubmit.some(e => e.event === 'cta_click' && e.placement === 'header'))
-   assert.equal(await page.locator('#f-wa').isChecked(), false)
+   assert.equal(await page.locator('#f-agree').isChecked(), true)
    await page.locator('#submitBtn').click()
    if (!mobile) {
     await page.locator('#deliveryStatus').filter({ hasText: 'could not send this just now' }).waitFor()

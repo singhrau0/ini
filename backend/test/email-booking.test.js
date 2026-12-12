@@ -85,7 +85,7 @@ test('taken slot: lead still captured, gets receipt + booking link, team told', 
   assert.equal(wa.sent.length, 1)
   assert.equal(wa.sent[0].templateId, '1001') // enquiry receipt
   const ack = mailer.sent.find((m) => m.to === 'asha@acme.in')
-  assert.match(ack.text, /no longer available/)
+  assert.match(ack.text, /booked by someone else/)
   assert.match(ack.text, /cal\.com\/amaninikola\/30min/)
   const alert = mailer.sent.find((m) => m.to === 'business@inikola.com')
   assert.match(alert.text, /not available, lead was sent the booking link/)
@@ -181,4 +181,35 @@ test('GET /v1/slots and health report features', async () => {
   assert.deepEqual(JSON.parse(s.body).days[0].times, ['10:00', '10:30'])
   const h = JSON.parse((await route(app, ev('/v1/health'))).body)
   assert.deepEqual(h.features, { whatsapp: true, whatsappTestMode: false, email: true, teamAlerts: true, autoBooking: true })
+})
+
+test('approved WhatsApp template IDs are built in; env can override or switch off', async () => {
+  const { loadConfig } = await import('../src/config.js')
+  const keep = { ...process.env }
+  try {
+    process.env.WA_TPL_ENQUIRY_DETAILED = ''
+    process.env.WA_TPL_MEETING_SCHEDULED = '999'
+    process.env.WA_TPL_CONSULTATION_FOLLOWUP = 'off'
+    const t = loadConfig().gupshup.templates
+    assert.equal(t.enquiryReceivedDetailed, '1152193530922447')
+    assert.equal(t.enquiryReceived, '2337772063731858')
+    assert.equal(t.meetingReminder, '2039553063360361')
+    assert.equal(t.meetingCancelled, '992315463636693')
+    assert.equal(t.meetingScheduled, '999')
+    assert.equal(t.consultationFollowup, '')
+  } finally {
+    process.env = keep
+  }
+})
+
+test('emails read as company correspondence: branded header, signature, footer, no images', async () => {
+  const { leadAckEmail } = await import('../src/lib/emails.js')
+  const e = leadAckEmail({ lead: { id: 'INK-ABC123' }, first: 'Asha', topic: 'AI agents', meeting: { startTime: '2026-12-14T05:00:00Z', joinUrl: 'https://app.cal.com/video/x' },
+    bookingUrl: 'https://cal.com/amaninikola/30min', timeZone: 'Asia/Kolkata', siteUrl: 'https://inikola.com' })
+  assert.match(e.html, /Inikola \(OPC\) Private Limited/)
+  assert.match(e.html, /Team iNikola/)
+  assert.match(e.html, /Dear Asha,/)
+  assert.ok(!/<img/i.test(e.html), 'no images')
+  assert.match(e.text, /Date and time: Mon, 14 Dec 2026, 10:30 am IST/)
+  assert.match(e.text, /Inikola \(OPC\) Private Limited/)
 })
