@@ -71,12 +71,12 @@ export function fakeCal({ taken = new Set() } = {}) {
   }
 }
 
-export function makeApp({ config, wa, mailer = null, calcom = null, start = '2026-12-10T06:00:00.000Z' } = {}) {
+export function makeApp({ config, wa, mailer = null, calcom = null, fetchImpl = async () => ({ ok: true }), start = '2026-12-10T06:00:00.000Z' } = {}) {
   let t = new Date(start).getTime()
   const clock = { now: () => new Date(t), advance: (ms) => { t += ms } }
   const store = new MemoryStore()
   const gupshup = wa || fakeWa()
-  const app = new App({ config: config || makeConfig(), store, gupshup, mailer, calcom, fetchImpl: async () => ({ ok: true }), now: clock.now })
+  const app = new App({ config: config || makeConfig(), store, gupshup, mailer, calcom, fetchImpl, now: clock.now })
   return { app, store, wa: gupshup, clock }
 }
 

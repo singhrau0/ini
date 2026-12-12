@@ -201,7 +201,25 @@ export class App {
   }
 
   async activity(leadId, type, data = {}) {
-    await this.store.addActivity(leadId, { at: this.iso(), type, ...stripEmpty(data) })
+    const at = this.iso()
+    await this.store.addActivity(leadId, { at, type, ...stripEmpty(data) })
+    await this.#sheetEvent(leadId, type, data, at)
+  }
+
+  /** Mirror a lead event into the team's Google Sheet (best effort, never throws). */
+  async #sheetEvent(leadId, type, data, at) {
+    if (!this.cfg.sheet?.url) return
+    const text = activityText(type, data)
+    if (!text) return
+    try {
+      const lead = await this.store.getLead(leadId)
+      if (!lead) return
+      const m = lead.meeting
+      const meeting = m?.startTime ? `${formatLocal(m.startTime, this.cfg.timeZone)} IST (${m.status || 'scheduled'})` : ''
+      await forwardToSheet(this.cfg.sheet, { type: 'event', ref: leadId, at, name: lead.name, activity: text, status: lead.status, meeting }, this.fetch)
+    } catch (err) {
+      log.warn('sheet.event', { error: String(err.message).slice(0, 120) })
+    }
   }
 
   // =====================================================================
@@ -685,9 +703,46 @@ function summary(l) {
 }
 
 /** Shape expected by scripts/lead-endpoint.gs (unchanged columns + a few new ones). */
+const ACTIVITY_LABELS = {
+  meeting_scheduled: 'Meeting booked', meeting_rescheduled: 'Meeting rescheduled', meeting_cancelled: 'Meeting cancelled',
+  auto_booking_failed: 'Requested slot was taken; booking link sent',
+  whatsapp_inbound: 'WhatsApp message received', whatsapp_inbound_opt_out: 'Replied STOP on WhatsApp',
+  whatsapp_inbound_opt_in: 'Replied START on WhatsApp',
+}
+const MESSAGE_NAMES = {
+  leadAck: 'reply email to lead', teamAlert: 'team alert email', enquiryReceived: 'WhatsApp enquiry receipt',
+  meetingScheduled: 'WhatsApp meeting confirmation', meetingReminder: 'WhatsApp reminder',
+  meetingCancelled: 'WhatsApp cancellation notice', consultationFollowup: 'WhatsApp follow-up',
+}
+
+/** Plain-English line for the sheet's Activity tab; null = not worth a row. */
+export function activityText(type, d = {}) {
+  const what = MESSAGE_NAMES[d.kind] || d.kind || ''
+  switch (type) {
+    case 'email_sent': return `Sent ${what || 'email'}`
+    case 'email_failed': return `Email failed (${what}): ${String(d.error || '').slice(0, 80)}`
+    case 'whatsapp_sent': return `Sent ${what || 'WhatsApp'}`
+    case 'whatsapp_failed': return `WhatsApp failed (${what}): ${String(d.error || '').slice(0, 80)}`
+    case 'whatsapp_delivery_failed': return `WhatsApp not delivered (${what}): ${String(d.error || '').slice(0, 80)}`
+    case 'whatsapp_suppressed': return d.reason ? `WhatsApp not sent: ${d.reason}` : null
+    case 'updated': {
+      let c = {}
+      try { c = JSON.parse(d.changes || '{}') } catch { /* ignore */ }
+      if (Array.isArray(c.status)) return `Status changed to ${c.status[1]}${d.by ? ` by ${d.by}` : ''}`
+      return `Lead updated by team${c.owner ? ` (owner: ${c.owner})` : ''}`
+    }
+    case 'note': return `Note: ${String(d.text || '').slice(0, 120)}`
+    case 'whatsapp_inbound': return `WhatsApp message received: ${String(d.text || '').slice(0, 120)}`
+    case 'sheet_forward_failed': case 'form_submitted': return null
+    default: return ACTIVITY_LABELS[type] || null
+  }
+}
+
 function sheetRow(lead, input) {
   const a = input.attribution || {}
   return {
+    type: 'lead', requestedSlot: input.callRequested ? 'Call me to find a time' : input.requestedSlot,
+    status: lead.status, submissions: lead.submissions,
     ref: lead.id, submittedAt: lead.updatedAt, source: input.source, name: lead.name, email: lead.email,
     company: lead.company, role: lead.role, phone: lead.phone ? `+${lead.phone}` : input.phoneRaw,
     companySize: lead.companySize, interest: lead.interest,
