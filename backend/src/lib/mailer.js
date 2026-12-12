@@ -32,6 +32,18 @@ export class Mailer {
     return this.transport
   }
 
+  /** Connects and logs in to the SMTP server without sending anything. */
+  async verify() {
+    if (!this.configured) return { ok: false, error: 'not configured' }
+    try {
+      const t = await this.#getTransport()
+      if (typeof t.verify === 'function') await t.verify()
+      return { ok: true }
+    } catch (err) {
+      return { ok: false, code: err.responseCode || err.code || '', error: String(err.message || err).replace(/\s+/g, ' ').slice(0, 200) }
+    }
+  }
+
   /** { to, subject, text, html, replyTo } → { messageId } */
   async send(msg) {
     const t = await this.#getTransport()

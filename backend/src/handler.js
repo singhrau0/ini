@@ -68,6 +68,14 @@ export async function route(app, event) {
 
   try {
     // ---- public -----------------------------------------------------------
+    if (path === '/v1/health' && (event.queryStringParameters || {}).check === 'email') {
+      // SMTP login test (no email sent). Reports the server's error text, never the password.
+      const m = app.cfg.mail || {}
+      const v = app.mail?.verify ? await app.mail.verify() : { ok: false, error: 'mailer missing' }
+      const mask = (e) => (e ? e.replace(/^(.).*(@.*)$/, '$1***$2') : '')
+      return json(200, { ok: true, email: { ...v, host: m.host || '', port: m.port, user: mask(m.user), from: mask(String(m.from || '').replace(/.*</, '').replace(/>.*/, '')), notify: (m.notifyTo || []).map(mask), sendLeadAck: m.sendLeadAck } }, cors)
+    }
+
     if (path === '/v1/health' && (event.queryStringParameters || {}).check === 'whatsapp') {
       const st = app.wa?.status ? await app.wa.status() : { provider: 'gupshup', configured: Boolean(app.wa?.configured) }
       return json(200, { ok: true, whatsapp: st }, cors)

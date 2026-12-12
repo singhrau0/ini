@@ -105,7 +105,8 @@ export function parseLeadInput(body) {
   if (links > 3) spam.push('too_many_links')
   if (typeof b.website === 'string' && b.website.trim()) spam.push('honeypot')
   const elapsed = Number(b.elapsedMs)
-  if (Number.isFinite(elapsed) && elapsed > 0 && elapsed < 2500) spam.push('too_fast')
+  // Bots submit instantly; people with autofill can be quick, so keep this low.
+  if (Number.isFinite(elapsed) && elapsed > 0 && elapsed < 1500) spam.push('too_fast')
 
   return { lead, errors, spam }
 }

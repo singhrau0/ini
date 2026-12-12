@@ -244,3 +244,16 @@ test('emails read as company correspondence: branded header, signature, footer, 
   assert.match(e.text, /Date and time: Mon, 14 Dec 2026, 10:30 am IST/)
   assert.match(e.text, /Inikola \(OPC\) Private Limited/)
 })
+
+test('GET /v1/health?check=email logs in without sending and masks addresses', async () => {
+  const mailer = { configured: true, verify: async () => ({ ok: false, code: 535, error: '535 5.7.8 Username and Password not accepted' }) }
+  const { app } = makeApp({ config: cfg(), mailer, calcom: fakeCal() })
+  const r = await route(app, { rawPath: '/v1/health', queryStringParameters: { check: 'email' }, requestContext: { http: { method: 'GET' } }, headers: {} })
+  const b = JSON.parse(r.body).email
+  assert.equal(b.ok, false)
+  assert.equal(b.code, 535)
+  assert.equal(b.host, 'smtp.test')
+  assert.equal(b.user, 'u')
+  assert.deepEqual(b.notify, ['b***@inikola.com'])
+  assert.ok(!r.body.includes('"p"'), 'no password in output')
+})
