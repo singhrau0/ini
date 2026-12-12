@@ -63,7 +63,8 @@ function doPost(e) {
     var lock = LockService.getScriptLock()
     lock.waitLock(15000)
     try {
-      if (data.type === 'event') recordEvent_(data)
+      if (data.type === 'batch') recordBatch_(data)
+      else if (data.type === 'event') recordEvent_(data)
       else upsertLead_(data)
     } finally {
       lock.releaseLock()
@@ -111,6 +112,14 @@ function upsertLead_(d) {
     sheet.appendRow(LEAD_COLUMNS.map(function (c) { return clean_(values[c[0]]) }))
   }
   log_(d.ref, d.name, 'Form submitted (' + (d.source || 'website') + ')', values.status, '')
+}
+
+/** A new enquiry and what happened right after it (emails, WhatsApp, meeting), in one call. */
+function recordBatch_(d) {
+  upsertLead_(d.lead || {})
+  ;(d.events || []).forEach(function (ev) {
+    recordEvent_({ ref: d.ref, name: d.name, at: ev.at, activity: ev.activity, status: d.status, meeting: d.meeting })
+  })
 }
 
 /** Something happened to an existing lead: email, WhatsApp, meeting, status. */

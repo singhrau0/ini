@@ -33,9 +33,26 @@ export function getApp() {
       mailer: new Mailer(config.mail),
       calcom: new CalcomClient({ ...config.calcom, timeZone: config.timeZone }),
       fetchImpl: fetchWithTimeout,
+      sheetSyncer: sheetSyncer(config),
     })
   })()
   return appPromise
+}
+
+/**
+ * The Google Sheet is updated by a separate background run of the scheduler
+ * function, so the visitor's "thank you" page doesn't wait on Google (2–4 s).
+ */
+function sheetSyncer(config) {
+  const fn = process.env.SHEET_SYNC_FUNCTION
+  if (!fn || !config.sheet?.url) return null
+  let client
+  return async (job) => {
+    const { LambdaClient, InvokeCommand } = await import('@aws-sdk/client-lambda')
+    client ||= new LambdaClient({})
+    const res = await client.send(new InvokeCommand({ FunctionName: fn, InvocationType: 'Event', Payload: Buffer.from(JSON.stringify({ sheetSync: job })) }))
+    if (res.StatusCode !== 202) throw new Error(`invoke status ${res.StatusCode}`)
+  }
 }
 
 const MAX_BODY = 64 * 1024
@@ -45,8 +62,9 @@ export async function http(event) {
   return route(app, event)
 }
 
-export async function scheduler() {
+export async function scheduler(event) {
   const app = await getApp()
+  if (event?.sheetSync) return app.syncSheet(event.sheetSync)
   const results = await app.processDueJobs(50)
   if (results.length) log.info('scheduler.ran', { count: results.length, results: results.map((r) => ({ id: r.id, sent: r.sent, skipped: r.skipped, retry: r.retry, failed: r.failed })) })
   return { processed: results.length }

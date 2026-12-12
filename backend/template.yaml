@@ -206,8 +206,12 @@ Resources:
     Properties:
       CodeUri: .
       Handler: src/handler.http
+      Environment:
+        Variables:
+          SHEET_SYNC_FUNCTION: !Ref SchedulerFunction
       Policies:
         - DynamoDBCrudPolicy: { TableName: !Ref Table }
+        - LambdaInvokePolicy: { FunctionName: !Ref SchedulerFunction }
       Events:
         Proxy:
           Type: HttpApi

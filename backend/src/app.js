@@ -13,8 +13,12 @@ import { log, newLeadRef, newId, formatLocal, nextAllowedTime } from './lib/util
 export const STATUSES = ['new', 'contacted', 'qualified', 'meeting_scheduled', 'meeting_done', 'proposal', 'won', 'lost', 'spam']
 
 export class App {
-  constructor({ config, store, gupshup, mailer = null, calcom = null, fetchImpl, now = () => new Date() }) {
+  /** Leads whose sheet update is sent once, at the end of the submission. */
+  #sheetDeferred = new Set()
+
+  constructor({ config, store, gupshup, mailer = null, calcom = null, fetchImpl, now = () => new Date(), sheetSyncer = null }) {
     this.cfg = config
+    this.sheetSyncer = sheetSyncer // hands the sheet update to a background run so the visitor isn't kept waiting
     this.store = store
     this.wa = gupshup
     this.mail = mailer
@@ -55,8 +59,8 @@ export class App {
 
     let lead = await this.upsertLead(input, { kind: 'form_submitted' })
 
-    const sheet = await forwardToSheet(this.cfg.sheet, sheetRow(lead, input), this.fetch)
-    if (sheet.ok === false) await this.activity(lead.id, 'sheet_forward_failed', {})
+    const sheetSince = this.iso()
+    this.#sheetDeferred.add(lead.id)
 
     // Preferred slot from the landing page → real Cal.com booking. Cal.com then
     // sends calendar invitations to both the visitor and our team.
@@ -87,6 +91,9 @@ export class App {
       await this.schedule({ type: 'wa', kind: 'consultationFollowup', leadId: lead.id, dueAt: due.toISOString(),
         id: `wa:${lead.id}:consultationFollowup` })
     }
+
+    this.#sheetDeferred.delete(lead.id)
+    await this.#handOffSheet({ leadId: lead.id, since: sheetSince, row: sheetRow(await this.store.getLead(lead.id) || lead, input) })
 
     const res = { ok: true, ref: lead.id }
     if (meeting) {
@@ -207,8 +214,40 @@ export class App {
   }
 
   /** Mirror a lead event into the team's Google Sheet (best effort, never throws). */
-  async #sheetEvent(leadId, type, data, at) {
+  /** Send the new lead and everything that happened to it in one go, off the visitor's critical path. */
+  async #handOffSheet(job) {
     if (!this.cfg.sheet?.url) return
+    if (this.sheetSyncer) {
+      try { await this.sheetSyncer(job); return } catch (err) { log.warn('sheet.handoff', { error: String(err.message).slice(0, 120) }) }
+    }
+    await this.syncSheet(job)
+  }
+
+  /** One Apps Script call: the lead row plus its activity since `since`. Never throws. */
+  async syncSheet({ leadId, since, row }) {
+    if (!this.cfg.sheet?.url) return { skipped: true }
+    try {
+      const lead = await this.store.getLead(leadId)
+      if (!lead) return { skipped: true }
+      const acts = await this.store.listActivities(leadId)
+      const events = acts.filter((a) => !since || a.at >= since)
+        .map((a) => ({ at: a.at, activity: activityText(a.type, a) })).filter((e) => e.activity)
+      const m = lead.meeting
+      const meeting = m?.startTime ? `${formatLocal(m.startTime, this.cfg.timeZone)} IST (${m.status || 'scheduled'})` : ''
+      const out = await forwardToSheet(this.cfg.sheet, {
+        type: 'batch', ref: leadId, name: lead.name, status: lead.status, meeting,
+        lead: { ...(row || {}), ref: leadId, status: lead.status, meeting }, events,
+      }, this.fetch)
+      if (out.ok === false) await this.store.addActivity(leadId, { at: this.iso(), type: 'sheet_forward_failed' })
+      return out
+    } catch (err) {
+      log.warn('sheet.sync', { error: String(err.message).slice(0, 120) })
+      return { ok: false }
+    }
+  }
+
+  async #sheetEvent(leadId, type, data, at) {
+    if (!this.cfg.sheet?.url || this.#sheetDeferred.has(leadId)) return
     const text = activityText(type, data)
     if (!text) return
     try {

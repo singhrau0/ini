@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { makeApp, makeConfig, fakeMailer, fakeCal, leadBody } from './helpers.js'
 import { activityText } from '../src/app.js'
 
-test('Google Sheet gets the lead row and a readable activity trail', async () => {
+test('Google Sheet gets the lead row and its activity in one call', async () => {
   const posts = []
   const fetchImpl = async (url, opts) => {
     if (url === 'https://script.google.com/macros/s/TEST/exec') posts.push(JSON.parse(opts.body))
@@ -17,20 +17,49 @@ test('Google Sheet gets the lead row and a readable activity trail', async () =>
   const { app } = makeApp({ config, mailer: fakeMailer(), calcom: fakeCal(), fetchImpl })
   const r = await app.submitLead(leadBody({ slot_date: '2026-12-14', slot_time: '10:30' }))
 
-  const lead = posts.find((p) => p.type === 'lead')
-  assert.equal(lead.ref, r.body.ref)
-  assert.equal(lead.name, 'Asha Rao')
-  assert.equal(lead.requestedSlot, '2026-12-14 10:30')
-  assert.equal(lead._secret, 's3')
+  assert.equal(posts.length, 1, 'one Apps Script call per enquiry')
+  const b = posts[0]
+  assert.equal(b.type, 'batch')
+  assert.equal(b._secret, 's3')
+  assert.equal(b.ref, r.body.ref)
+  assert.equal(b.lead.name, 'Asha Rao')
+  assert.equal(b.lead.requestedSlot, '2026-12-14 10:30')
+  assert.equal(b.status, 'meeting_scheduled')
+  assert.match(b.meeting, /Mon, 14 Dec 2026, 10:30 am IST \(scheduled\)/)
+  const events = b.events.map((e) => e.activity)
+  for (const want of ['Meeting booked', 'Sent reply email to lead', 'Sent team alert email', 'Sent WhatsApp meeting confirmation']) {
+    assert.ok(events.includes(want), `${want} missing from ${events.join(' | ')}`)
+  }
+})
 
-  const events = posts.filter((p) => p.type === 'event').map((p) => p.activity)
-  assert.ok(events.includes('Meeting booked'), events.join(' | '))
-  assert.ok(events.includes('Sent reply email to lead'))
-  assert.ok(events.includes('Sent team alert email'))
-  assert.ok(events.includes('Sent WhatsApp meeting confirmation'))
-  const booked = posts.find((p) => p.activity === 'Sent reply email to lead')
-  assert.match(booked.meeting, /Mon, 14 Dec 2026, 10:30 am IST \(scheduled\)/)
-  assert.equal(booked.status, 'meeting_scheduled')
+test('with a background syncer the visitor never waits on the sheet', async () => {
+  const handed = []
+  let posted = 0
+  const config = makeConfig({ sheet: { url: 'https://script.google.com/macros/s/TEST/exec', secret: '' } })
+  const { app: plain } = makeApp({ config, fetchImpl: async () => { posted++; return { ok: true } } })
+  plain.sheetSyncer = async (job) => { handed.push(job) }
+  const r = await plain.submitLead(leadBody())
+  assert.equal(r.status, 200)
+  assert.equal(posted, 0)
+  assert.equal(handed.length, 1)
+  assert.equal(handed[0].leadId, r.body.ref)
+  assert.equal(handed[0].row.name, 'Asha Rao')
+
+  // the background run then makes the one call
+  await plain.syncSheet(handed[0])
+  assert.equal(posted, 1)
+})
+
+test('later events (webhooks, status changes) still update the sheet straight away', async () => {
+  const posts = []
+  const config = makeConfig({ sheet: { url: 'https://script.google.com/macros/s/TEST/exec', secret: '' } })
+  const { app } = makeApp({ config, fetchImpl: async (url, o) => { posts.push(JSON.parse(o.body)); return { ok: true } } })
+  const r = await app.submitLead(leadBody())
+  posts.length = 0
+  await app.activity(r.body.ref, 'note', { text: 'Called, interested' })
+  assert.equal(posts.length, 1)
+  assert.equal(posts[0].type, 'event')
+  assert.equal(posts[0].activity, 'Note: Called, interested')
 })
 
 test('sheet failures never break lead capture', async () => {
