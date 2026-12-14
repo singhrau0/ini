@@ -62,6 +62,9 @@ export class MetaWhatsAppClient {
         out.templates = t.ok
           ? Object.fromEntries((t.json.data || []).filter((x) => x.name.startsWith('inikola_')).map((x) => [x.name, x.status]))
           : { error: `${t.json?.error?.code || ''} ${t.json?.error?.message || ''}`.trim().slice(0, 160) }
+        // The app must be associated with (subscribed to) the paying messaging
+        // account; otherwise Meta resolves sends to the developer sandbox (131032).
+        out.appSubscribed = await this.#ensureSubscribed(get)
         if (t.ok && this.templateSourceWabaId && this.templateSourceWabaId !== this.wabaId) {
           const copied = await this.#copyMissingTemplates(out.templates, get)
           if (copied) { out.templatesCopied = copied; for (const [n, r] of Object.entries(copied)) if (r === 'submitted') out.templates[n] = 'PENDING' }
@@ -72,6 +75,20 @@ export class MetaWhatsAppClient {
     }
     this.cache = { at: Date.now(), value: out }
     return out
+  }
+
+  async #ensureSubscribed(get) {
+    try {
+      const cur = await get(`${this.wabaId}/subscribed_apps`)
+      if (cur.ok && (cur.json.data || []).length) return true
+      if (this.lastSubscribe && Date.now() - this.lastSubscribe < 10 * 60e3) return false
+      this.lastSubscribe = Date.now()
+      const res = await this.fetch(`${this.graph}/${this.wabaId}/subscribed_apps`, { method: 'POST', headers: { Authorization: `Bearer ${this.token}` } }, 10000)
+      const json = await res.json().catch(() => ({}))
+      return res.ok && json.success !== false ? 'subscribed now' : `error ${json?.error?.code || res.status}: ${(json?.error?.message || '').slice(0, 120)}`
+    } catch (err) {
+      return `error: ${String(err.message).slice(0, 80)}`
+    }
   }
 
   /**

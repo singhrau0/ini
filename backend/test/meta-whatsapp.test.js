@@ -118,7 +118,9 @@ test('sends name the paying messaging account, and retry without it if Meta reje
 test('self-check copies missing approved templates from the old account', async () => {
   const posts = []
   const fetchImpl = async (url, o = {}) => {
+    if (o.method === 'POST' && url.endsWith('/subscribed_apps')) { posts.push({ url, subscribe: true }); return { ok: true, status: 200, json: async () => ({ success: true }) } }
     if (o.method === 'POST') { posts.push({ url, body: JSON.parse(o.body) }); return { ok: true, status: 200, json: async () => ({ id: 'new' }) } }
+    if (url.endsWith('/NEW/subscribed_apps')) return { ok: true, status: 200, json: async () => ({ data: [] }) }
     if (url.includes('/1496685970195103?')) return { ok: true, status: 200, json: async () => ({ display_phone_number: '+91 70757 30094', status: 'CONNECTED' }) }
     if (url.includes('/NEW/message_templates')) return { ok: true, status: 200, json: async () => ({ data: [{ name: 'inikola_enquiry_received', status: 'PENDING', language: 'en' }] }) }
     if (url.includes('/OLD/message_templates')) return { ok: true, status: 200, json: async () => ({ data: [
@@ -130,11 +132,14 @@ test('self-check copies missing approved templates from the old account', async 
   }
   const c = new MetaWhatsAppClient({ token: 't', phoneNumberId: '1496685970195103', wabaId: 'NEW', templateSourceWabaId: 'OLD' }, fetchImpl)
   const st = await c.status()
-  assert.equal(posts.length, 1)
-  assert.match(posts[0].url, /\/NEW\/message_templates$/)
-  assert.equal(posts[0].body.name, 'inikola_meeting_reminder')
-  assert.equal(posts[0].body.category, 'UTILITY')
-  assert.deepEqual(posts[0].body.components[0], { type: 'BODY', text: 'Reminder {{1}}', example: { body_text: [['10am']] } })
+  assert.equal(st.appSubscribed, 'subscribed now')
+  assert.ok(posts[0].subscribe, 'app subscribed to the paying messaging account first')
+  const tpl = posts.filter((p) => p.body)
+  assert.equal(tpl.length, 1)
+  assert.match(tpl[0].url, /\/NEW\/message_templates$/)
+  assert.equal(tpl[0].body.name, 'inikola_meeting_reminder')
+  assert.equal(tpl[0].body.category, 'UTILITY')
+  assert.deepEqual(tpl[0].body.components[0], { type: 'BODY', text: 'Reminder {{1}}', example: { body_text: [['10am']] } })
   assert.equal(st.templatesCopied.inikola_meeting_reminder, 'submitted')
   assert.equal(st.templates.inikola_meeting_reminder, 'PENDING')
 })
