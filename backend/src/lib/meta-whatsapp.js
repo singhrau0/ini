@@ -25,10 +25,11 @@ export const TEMPLATE_NAMES = {
 const TRANSIENT_CODES = new Set([1, 2, 4, 80007, 130429, 131000, 131016, 131042, 131048, 131056, 133004])
 
 export class MetaWhatsAppClient {
-  constructor({ token, phoneNumberId, wabaId = '', apiVersion = 'v24.0', lang = 'en', graphBase = 'https://graph.facebook.com' }, fetchImpl = fetchWithTimeout) {
+  constructor({ token, phoneNumberId, wabaId = '', templateSourceWabaId = '', apiVersion = 'v24.0', lang = 'en', graphBase = 'https://graph.facebook.com' }, fetchImpl = fetchWithTimeout) {
     this.token = token
     this.phoneNumberId = phoneNumberId
     this.wabaId = wabaId
+    this.templateSourceWabaId = templateSourceWabaId // copy missing inikola_* templates from here
     this.graph = `${graphBase.replace(/\/$/, '')}/${apiVersion}`
     this.url = `${graphBase.replace(/\/$/, '')}/${apiVersion}/${phoneNumberId}/messages`
     this.lang = lang
@@ -61,12 +62,40 @@ export class MetaWhatsAppClient {
         out.templates = t.ok
           ? Object.fromEntries((t.json.data || []).filter((x) => x.name.startsWith('inikola_')).map((x) => [x.name, x.status]))
           : { error: `${t.json?.error?.code || ''} ${t.json?.error?.message || ''}`.trim().slice(0, 160) }
+        if (t.ok && this.templateSourceWabaId && this.templateSourceWabaId !== this.wabaId) {
+          const copied = await this.#copyMissingTemplates(out.templates, get)
+          if (copied) { out.templatesCopied = copied; for (const [n, r] of Object.entries(copied)) if (r === 'submitted') out.templates[n] = 'PENDING' }
+        }
       }
     } catch (err) {
       out.error = String(err.message).slice(0, 120)
     }
     this.cache = { at: Date.now(), value: out }
     return out
+  }
+
+  /**
+   * One-time setup for a new messaging account: re-submit the approved
+   * inikola_* templates from the old account (same name, text, examples).
+   * Runs from the self-check, at most every 10 minutes, only for missing ones.
+   */
+  async #copyMissingTemplates(have, get) {
+    if (this.lastCopy && Date.now() - this.lastCopy < 10 * 60e3) return null
+    this.lastCopy = Date.now()
+    const src = await get(`${this.templateSourceWabaId}/message_templates?fields=name,language,category,components,status&limit=100`)
+    if (!src.ok) return { error: `${src.json?.error?.code || ''} ${src.json?.error?.message || ''}`.trim().slice(0, 160) }
+    const result = {}
+    for (const t of src.json.data || []) {
+      if (!t.name?.startsWith('inikola_') || t.status !== 'APPROVED' || have[t.name]) continue
+      const res = await this.fetch(`${this.graph}/${this.wabaId}/message_templates`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${this.token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: t.name, language: t.language, category: t.category, components: cleanComponents(t.components) }),
+      }, 15000)
+      const json = await res.json().catch(() => ({}))
+      result[t.name] = res.ok ? 'submitted' : `error ${json?.error?.code || res.status}: ${(json?.error?.error_user_msg || json?.error?.message || '').slice(0, 140)}`
+    }
+    return Object.keys(result).length ? result : null
   }
 
   /** templateId may be a known template ID or a template name. */
@@ -87,18 +116,28 @@ export class MetaWhatsAppClient {
       },
     }
     if (clientMsgId) body.biz_opaque_callback_data = clientMsgId
+    // The number is shared by more than one messaging account: say which one pays.
+    if (this.wabaId && !this.noAccountParam) body.messaging_account_id = this.wabaId
 
-    let res
-    try {
-      res = await this.fetch(this.url, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${this.token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      }, 15000)
-    } catch (err) {
-      throw new TransientError(`meta network error: ${err.name}`)
+    const post = async (b) => {
+      try {
+        const r = await this.fetch(this.url, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${this.token}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify(b),
+        }, 15000)
+        return { res: r, data: await r.json().catch(() => ({})) }
+      } catch (err) {
+        throw new TransientError(`meta network error: ${err.name}`)
+      }
     }
-    const data = await res.json().catch(() => ({}))
+    let { res, data } = await post(body)
+    // Older API versions may not know the parameter: retry once without it.
+    if (!res.ok && body.messaging_account_id && /messaging_account_id/i.test(JSON.stringify(data?.error || {}))) {
+      this.noAccountParam = true
+      delete body.messaging_account_id
+      ;({ res, data } = await post(body))
+    }
     if (res.ok && data?.messages?.[0]?.id) {
       return { providerId: data.messages[0].id, details: data.messages[0].message_status || 'accepted' }
     }
@@ -110,6 +149,15 @@ export class MetaWhatsAppClient {
     }
     throw new Error(`meta rejected: ${details}`)
   }
+}
+
+/** Template components as returned by GET, trimmed to what the create API accepts. */
+export function cleanComponents(components = []) {
+  return components.map((c) => {
+    const out = { type: c.type }
+    for (const k of ['format', 'text', 'example', 'buttons', 'add_security_recommendation', 'code_expiration_minutes']) if (c[k] !== undefined) out[k] = c[k]
+    return out
+  })
 }
 
 /** Meta signs webhook bodies with the app secret: X-Hub-Signature-256: sha256=<hex>. */

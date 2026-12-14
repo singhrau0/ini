@@ -88,10 +88,53 @@ test('empty Meta phone/WABA env vars fall back to the built-in IDs', async () =>
     process.env.META_WA_WABA_ID = ''
     const m = loadConfig().meta
     assert.equal(m.phoneNumberId, '1496685970195103')
-    assert.equal(m.wabaId, '1180946871073706')
+    assert.equal(m.wabaId, '1800013904405310')
+    assert.equal(m.templateSourceWabaId, '1180946871073706')
+    process.env.META_WA_WABA_ID = '1180946871073706' // the sandbox account is replaced too
+    assert.equal(loadConfig().meta.wabaId, '1800013904405310')
     process.env.META_WA_PHONE_NUMBER_ID = '1510195615509205' // the old test number is replaced too
     assert.equal(loadConfig().meta.phoneNumberId, '1496685970195103')
     process.env.META_WA_PHONE_NUMBER_ID = '999'
     assert.equal(loadConfig().meta.phoneNumberId, '999')
   } finally { process.env = keep }
+})
+
+
+test('sends name the paying messaging account, and retry without it if Meta rejects the parameter', async () => {
+  const bodies = []
+  let first = true
+  const fetchImpl = async (url, o) => {
+    bodies.push(JSON.parse(o.body))
+    if (first) { first = false; return { ok: false, status: 400, json: async () => ({ error: { code: 100, message: '(#100) Param messaging_account_id is not valid' } }) } }
+    return { ok: true, status: 200, json: async () => ({ messages: [{ id: 'wamid.1' }] }) }
+  }
+  const c = new MetaWhatsAppClient({ token: 't', phoneNumberId: '1496685970195103', wabaId: '1800013904405310' }, fetchImpl)
+  const r = await c.sendTemplate({ to: '919305009726', templateId: 'inikola_enquiry_received', vars: ['Aman'] })
+  assert.equal(r.providerId, 'wamid.1')
+  assert.equal(bodies[0].messaging_account_id, '1800013904405310')
+  assert.equal(bodies[1].messaging_account_id, undefined)
+})
+
+test('self-check copies missing approved templates from the old account', async () => {
+  const posts = []
+  const fetchImpl = async (url, o = {}) => {
+    if (o.method === 'POST') { posts.push({ url, body: JSON.parse(o.body) }); return { ok: true, status: 200, json: async () => ({ id: 'new' }) } }
+    if (url.includes('/1496685970195103?')) return { ok: true, status: 200, json: async () => ({ display_phone_number: '+91 70757 30094', status: 'CONNECTED' }) }
+    if (url.includes('/NEW/message_templates')) return { ok: true, status: 200, json: async () => ({ data: [{ name: 'inikola_enquiry_received', status: 'PENDING', language: 'en' }] }) }
+    if (url.includes('/OLD/message_templates')) return { ok: true, status: 200, json: async () => ({ data: [
+      { name: 'inikola_enquiry_received', status: 'APPROVED', language: 'en', category: 'UTILITY', components: [{ type: 'BODY', text: 'Hi {{1}}', example: { body_text: [['Asha']] } }] },
+      { name: 'inikola_meeting_reminder', status: 'APPROVED', language: 'en', category: 'UTILITY', components: [{ type: 'BODY', text: 'Reminder {{1}}', example: { body_text: [['10am']] } }, { type: 'FOOTER', text: 'iNikola' }] },
+      { name: 'other_template', status: 'APPROVED', language: 'en', category: 'UTILITY', components: [] },
+    ] }) }
+    return { ok: false, status: 404, json: async () => ({}) }
+  }
+  const c = new MetaWhatsAppClient({ token: 't', phoneNumberId: '1496685970195103', wabaId: 'NEW', templateSourceWabaId: 'OLD' }, fetchImpl)
+  const st = await c.status()
+  assert.equal(posts.length, 1)
+  assert.match(posts[0].url, /\/NEW\/message_templates$/)
+  assert.equal(posts[0].body.name, 'inikola_meeting_reminder')
+  assert.equal(posts[0].body.category, 'UTILITY')
+  assert.deepEqual(posts[0].body.components[0], { type: 'BODY', text: 'Reminder {{1}}', example: { body_text: [['10am']] } })
+  assert.equal(st.templatesCopied.inikola_meeting_reminder, 'submitted')
+  assert.equal(st.templates.inikola_meeting_reminder, 'PENDING')
 })
