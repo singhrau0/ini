@@ -51,7 +51,9 @@ export function loadConfig() {
       token: env('META_WA_TOKEN'),
       // Until +91 70757 30094 moves off Gupshup, this is the Meta test number
       // of the directly-owned WhatsApp account; set META_WA_PHONE_NUMBER_ID after the move.
-      phoneNumberId: env('META_WA_PHONE_NUMBER_ID') || '1510195615509205',
+      // +91 70757 30094 (Meta linked it to our "Inikola" messaging account). The old
+      // Meta test number 1510195615509205 never activated, so it is replaced too.
+      phoneNumberId: [undefined, '', '1510195615509205'].includes(env('META_WA_PHONE_NUMBER_ID')) ? '1496685970195103' : env('META_WA_PHONE_NUMBER_ID'),
       wabaId: env('META_WA_WABA_ID') || '1180946871073706',
       apiVersion: env('META_GRAPH_VERSION', 'v24.0'),
       lang: env('META_WA_TEMPLATE_LANG', 'en'),

@@ -87,7 +87,11 @@ test('empty Meta phone/WABA env vars fall back to the built-in IDs', async () =>
     process.env.META_WA_PHONE_NUMBER_ID = ''
     process.env.META_WA_WABA_ID = ''
     const m = loadConfig().meta
-    assert.equal(m.phoneNumberId, '1510195615509205')
+    assert.equal(m.phoneNumberId, '1496685970195103')
     assert.equal(m.wabaId, '1180946871073706')
+    process.env.META_WA_PHONE_NUMBER_ID = '1510195615509205' // the old test number is replaced too
+    assert.equal(loadConfig().meta.phoneNumberId, '1496685970195103')
+    process.env.META_WA_PHONE_NUMBER_ID = '999'
+    assert.equal(loadConfig().meta.phoneNumberId, '999')
   } finally { process.env = keep }
 })
