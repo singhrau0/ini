@@ -65,7 +65,17 @@ export class MetaWhatsAppClient {
         // The app must be associated with (subscribed to) the paying messaging
         // account; otherwise Meta resolves sends to the developer sandbox (131032).
         out.appSubscribed = await this.#ensureSubscribed(get)
-        if (t.ok && this.templateSourceWabaId && this.templateSourceWabaId !== this.wabaId) {
+        // Meta's own sent/delivered counts for the last 3 days (works without webhooks).
+        try {
+          const end = Math.floor(Date.now() / 1000), start = end - 3 * 86400
+          const a = await get(`${this.wabaId}?fields=analytics.start(${start}).end(${end}).granularity(DAY)`)
+          const pts = a.json?.analytics?.data_points
+          out.delivery3d = a.ok && Array.isArray(pts)
+            ? pts.filter((d) => d.sent || d.delivered).map((d) => ({ day: new Date(d.start * 1000).toISOString().slice(0, 10), sent: d.sent || 0, delivered: d.delivered || 0 }))
+            : { error: `${a.json?.error?.code || ''} ${a.json?.error?.message || ''}`.trim().slice(0, 160) }
+        } catch (err) { out.delivery3d = { error: String(err.message).slice(0, 80) } }
+        const haveAll = t.ok && Object.keys(out.templates || {}).length >= 5
+        if (t.ok && !haveAll && this.templateSourceWabaId && this.templateSourceWabaId !== this.wabaId) {
           const copied = await this.#copyMissingTemplates(out.templates, get)
           if (copied) { out.templatesCopied = copied; for (const [n, r] of Object.entries(copied)) if (r === 'submitted') out.templates[n] = 'PENDING' }
         }
