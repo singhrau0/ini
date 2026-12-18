@@ -46,7 +46,9 @@ export function normalizeCalcom(body) {
     tracking: pickUtm({ ...(p.tracking || {}), ...meta }),
     title: p.title || p.eventTitle || '',
     reason: p.cancellationReason || '',
+    whatsappConsent: consentAnswer(val('whatsappConsent') || val('whatsapp_consent') || val('whatsappUpdates')),
   }
+  if (!base.invitee.phone) base.invitee.phone = val('whatsapp') || val('whatsappNumber') || val('phone') || ''
 
   switch (trigger) {
     case 'BOOKING_CREATED': return { ...base, action: 'scheduled' }
@@ -54,6 +56,16 @@ export function normalizeCalcom(body) {
     case 'BOOKING_CANCELLED': return { ...base, action: 'cancelled' }
     default: return { ...base, action: 'ignored' }
   }
+}
+
+/** true / false for yes-no style answers, undefined when the question wasn't asked. */
+function consentAnswer(v) {
+  if (v === '' || v === undefined || v === null) return undefined
+  if (typeof v === 'boolean') return v
+  const s = String(v).trim().toLowerCase()
+  if (['yes', 'true', 'on', 'i agree', 'agree'].includes(s)) return true
+  if (['no', 'false', 'off'].includes(s)) return false
+  return undefined
 }
 
 // ---------- Calendly ------------------------------------------------------

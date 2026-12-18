@@ -21,6 +21,63 @@ export const TEMPLATE_NAMES = {
   '1671642301108995': 'inikola_consultation_followup',
 }
 
+/**
+ * Professional v2 templates (header, signed body, footer). The backend submits
+ * them to Meta from the self-check and switches to each one as soon as Meta
+ * approves it; until then the approved v1 template with the same variables is used.
+ * Variable order matches v1 exactly.
+ */
+const FOOTER = { type: 'FOOTER', text: 'iNikola · Enterprise AI · Reply STOP to opt out' }
+const SITE_BUTTON = { type: 'BUTTONS', buttons: [{ type: 'URL', text: 'Visit iNikola', url: 'https://inikola.com/' }] }
+export const V2_TEMPLATES = [
+  {
+    name: 'inikola_enquiry_details_v2', replaces: 'inikola_enquiry_details',
+    components: [
+      { type: 'HEADER', format: 'TEXT', text: 'iNikola | Enquiry received' },
+      { type: 'BODY', text: 'Dear {{1}},\n\nThank you for contacting iNikola. We have received your enquiry.\n\nArea of interest: {{2}}\nReference: {{3}}\n\nOne of our AI solution architects will review your requirements and get back to you within one business day. If you would like to share more details in the meantime, simply reply to this message.\n\nWarm regards,\nTeam iNikola',
+        example: { body_text: [['Asha', 'AI agents and workflow automation', 'INK-7K2Q9P']] } },
+      FOOTER, SITE_BUTTON,
+    ],
+  },
+  {
+    name: 'inikola_enquiry_received_v2', replaces: 'inikola_enquiry_received',
+    components: [
+      { type: 'HEADER', format: 'TEXT', text: 'iNikola | Enquiry received' },
+      { type: 'BODY', text: 'Dear {{1}},\n\nThank you for contacting iNikola. We have received your enquiry (reference {{2}}).\n\nOne of our AI solution architects will review your requirements and get back to you within one business day. If you would like to share more details in the meantime, simply reply to this message.\n\nWarm regards,\nTeam iNikola',
+        example: { body_text: [['Asha', 'INK-7K2Q9P']] } },
+      FOOTER, SITE_BUTTON,
+    ],
+  },
+  {
+    name: 'inikola_meeting_scheduled_v2', replaces: 'inikola_meeting_scheduled',
+    components: [
+      { type: 'HEADER', format: 'TEXT', text: 'iNikola | Consultation confirmed' },
+      { type: 'BODY', text: 'Dear {{1}},\n\nYour consultation with iNikola is confirmed.\n\nDate and time: {{2}} IST\nJoining link: {{3}}\n\nA calendar invitation has also been sent to your email. Our team will review your requirements before the call so that the session is focused on your use case.\n\nWarm regards,\nTeam iNikola',
+        example: { body_text: [['Asha', 'Mon, 21 Dec 2026, 11:00 am', 'https://cal.com/video/abc123']] } },
+      FOOTER,
+    ],
+  },
+  {
+    name: 'inikola_meeting_reminder_v2', replaces: 'inikola_meeting_reminder',
+    components: [
+      { type: 'HEADER', format: 'TEXT', text: 'iNikola | Consultation reminder' },
+      { type: 'BODY', text: 'Dear {{1}},\n\nThis is a reminder of your upcoming consultation with iNikola.\n\nDate and time: {{2}} IST\nJoining link: {{3}}\n\nIf you need to reschedule, please use the link in your calendar invitation or reply to this message.\n\nWarm regards,\nTeam iNikola',
+        example: { body_text: [['Asha', 'Mon, 21 Dec 2026, 11:00 am', 'https://cal.com/video/abc123']] } },
+      FOOTER,
+    ],
+  },
+  {
+    name: 'inikola_meeting_cancelled_v2', replaces: 'inikola_meeting_cancelled',
+    components: [
+      { type: 'HEADER', format: 'TEXT', text: 'iNikola | Consultation cancelled' },
+      { type: 'BODY', text: 'Dear {{1}},\n\nYour consultation with iNikola scheduled for {{2}} IST has been cancelled.\n\nIf you would like to choose a new time, you can book a convenient slot here: {{3}}\n\nWarm regards,\nTeam iNikola',
+        example: { body_text: [['Asha', 'Mon, 21 Dec 2026, 11:00 am', 'https://cal.com/amaninikola/30min']] } },
+      FOOTER,
+    ],
+  },
+]
+const V2_FOR = Object.fromEntries(V2_TEMPLATES.map((t) => [t.replaces, t.name]))
+
 // Cloud API error codes worth retrying later (throttling, temporary, billing).
 const TRANSIENT_CODES = new Set([1, 2, 4, 80007, 130429, 131000, 131016, 131042, 131048, 131056, 133004])
 
@@ -76,7 +133,12 @@ export class MetaWhatsAppClient {
             ? pts.filter((d) => d.sent || d.delivered).map((d) => ({ day: new Date(d.start * 1000).toISOString().slice(0, 10), sent: d.sent || 0, delivered: d.delivered || 0 }))
             : { error: `${a.json?.error?.code || ''} ${a.json?.error?.message || ''}`.trim().slice(0, 160) }
         } catch (err) { out.delivery3d = { error: String(err.message).slice(0, 80) } }
-        const haveAll = t.ok && Object.keys(out.templates || {}).length >= 5
+        if (t.ok) {
+          this.#rememberApproved(t.json.data || [])
+          const created = await this.#createMissingV2(out.templates)
+          if (created) { out.templatesV2Submitted = created; for (const [n, r] of Object.entries(created)) if (r === 'submitted') out.templates[n] = 'PENDING' }
+        }
+        const haveAll = t.ok && Object.keys(out.templates || {}).filter((n) => !n.endsWith('_v2')).length >= 5
         if (t.ok && !haveAll && this.templateSourceWabaId && this.templateSourceWabaId !== this.wabaId) {
           const copied = await this.#copyMissingTemplates(out.templates, get)
           if (copied) { out.templatesCopied = copied; for (const [n, r] of Object.entries(copied)) if (r === 'submitted') out.templates[n] = 'PENDING' }
@@ -87,6 +149,43 @@ export class MetaWhatsAppClient {
     }
     this.cache = { at: Date.now(), value: out }
     return out
+  }
+
+  #rememberApproved(list) {
+    this.approved = new Set(list.filter((x) => x.status === 'APPROVED').map((x) => x.name))
+    this.approvedAt = Date.now()
+  }
+
+  async #createMissingV2(have) {
+    if (this.lastV2 && Date.now() - this.lastV2 < 10 * 60e3) return null
+    this.lastV2 = Date.now()
+    const result = {}
+    for (const t of V2_TEMPLATES) {
+      if (have[t.name]) continue
+      const res = await this.fetch(`${this.graph}/${this.wabaId}/message_templates`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${this.token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: t.name, language: 'en', category: 'UTILITY', components: t.components }),
+      }, 15000)
+      const json = await res.json().catch(() => ({}))
+      result[t.name] = res.ok ? 'submitted' : `error ${json?.error?.code || res.status}: ${(json?.error?.error_user_msg || json?.error?.message || '').slice(0, 160)}`
+    }
+    return Object.keys(result).length ? result : null
+  }
+
+  /** Use the professional v2 template once Meta has approved it (checked every 10 min). */
+  async #pickName(name) {
+    const v2 = V2_FOR[name]
+    if (!v2 || !this.wabaId) return name
+    if (!this.approved || Date.now() - (this.approvedAt || 0) > 10 * 60e3) {
+      try {
+        const res = await this.fetch(`${this.graph}/${this.wabaId}/message_templates?fields=name,status&limit=100`, { headers: { Authorization: `Bearer ${this.token}` } }, 8000)
+        const json = await res.json().catch(() => ({}))
+        if (res.ok) this.#rememberApproved(json.data || [])
+        else this.approvedAt = Date.now() // don't hammer on errors; keep using v1
+      } catch { this.approvedAt = Date.now() }
+    }
+    return this.approved?.has(v2) ? v2 : name
   }
 
   /**
@@ -157,8 +256,9 @@ export class MetaWhatsAppClient {
   /** templateId may be a known template ID or a template name. */
   async sendTemplate({ to, templateId, vars = [], clientMsgId }) {
     if (!this.configured) throw new Error('Meta WhatsApp is not configured')
-    const name = TEMPLATE_NAMES[String(templateId)] || String(templateId)
-    if (!/^[a-z0-9_]{1,512}$/.test(name)) throw new Error(`unknown WhatsApp template: ${templateId}`)
+    const base = TEMPLATE_NAMES[String(templateId)] || String(templateId)
+    if (!/^[a-z0-9_]{1,512}$/.test(base)) throw new Error(`unknown WhatsApp template: ${templateId}`)
+    const name = await this.#pickName(base)
 
     const body = {
       messaging_product: 'whatsapp',

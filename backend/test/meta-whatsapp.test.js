@@ -72,7 +72,8 @@ test('Meta self-check reports token, number and template status without secrets'
   const s = await c.status()
   assert.equal(s.tokenValid, true)
   assert.equal(s.phone.status, 'CONNECTED')
-  assert.deepEqual(s.templates, { inikola_meeting_scheduled: 'APPROVED' })
+  assert.equal(s.templates.inikola_meeting_scheduled, 'APPROVED')
+  assert.equal(s.templates.inikola_meeting_scheduled_v2, 'PENDING') // professional version submitted
   assert.ok(!JSON.stringify(s).includes('secret-token'))
   assert.match(calls[0], /graph\.facebook\.com\/v24\.0\/1510195615509205\?fields=/)
 
@@ -134,7 +135,7 @@ test('self-check copies missing approved templates from the old account', async 
   const st = await c.status()
   assert.equal(st.appSubscribed, 'subscribed now')
   assert.ok(posts[0].subscribe, 'app subscribed to the paying messaging account first')
-  const tpl = posts.filter((p) => p.body)
+  const tpl = posts.filter((p) => p.body && !p.body.name.endsWith('_v2'))
   assert.equal(tpl.length, 1)
   assert.match(tpl[0].url, /\/NEW\/message_templates$/)
   assert.equal(tpl[0].body.name, 'inikola_meeting_reminder')

@@ -90,13 +90,27 @@ test('booking → lead linked, confirmation sent, reminders scheduled; reschedul
   assert.equal(lead.meeting.status, 'cancelled')
 })
 
-test('booking from someone without a lead creates one (no WhatsApp without consent)', async () => {
+test('direct Cal.com booking with a WhatsApp number gets the WhatsApp confirmation', async () => {
   const { app, store, wa } = makeApp()
-  const r = await app.handleBooking(normalizeCalcom(calBody('BOOKING_CREATED', { attendees: [{ name: 'New', email: 'new@co.com' }] })))
+  const r = await app.handleBooking(normalizeCalcom(calBody('BOOKING_CREATED', { uid: 'direct1', attendees: [{ name: 'New Person', email: 'new@co.com' }] })))
   const lead = await store.getLead(r.leadId)
-  assert.equal(lead.source, undefined)
   assert.ok(lead.sources.includes('booking-calcom'))
+  assert.equal(lead.consent.whatsapp.granted, true)
+  assert.equal(wa.sent.length, 1)
+  assert.equal(wa.sent[0].vars[0], 'New')
+})
+
+test('direct booking without a phone, or after STOP, gets no WhatsApp', async () => {
+  const { app, store, wa } = makeApp()
+  await app.handleBooking(normalizeCalcom(calBody('BOOKING_CREATED', { uid: 'nophone', attendees: [{ name: 'No Phone', email: 'np@co.com' }], responses: {} })))
   assert.equal(wa.sent.length, 0)
+  const r = await app.handleBooking(normalizeCalcom(calBody('BOOKING_CREATED', { uid: 'stop1', attendees: [{ name: 'Stopper', email: 'stop@co.com' }] })))
+  const lead = await store.getLead(r.leadId)
+  lead.whatsappOptOut = true
+  await store.putLead(lead)
+  const before = wa.sent.length
+  await app.handleBooking(normalizeCalcom(calBody('BOOKING_CREATED', { uid: 'stop2', startTime: '2026-12-13T09:00:00.000Z', attendees: [{ name: 'Stopper', email: 'stop@co.com' }] })))
+  assert.equal(wa.sent.length, before)
 })
 
 test('HTTP: Cal.com webhook rejects bad signatures, accepts good ones', async () => {

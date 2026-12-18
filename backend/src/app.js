@@ -184,7 +184,8 @@ export class App {
     for (const type of ['whatsapp', 'marketing']) {
       if (input.consent?.[type]) {
         lead.consent[type] = { granted: true, at, source: input.source, text: input.consent.text || '' }
-        if (type === 'whatsapp') lead.whatsappOptOut = false
+        // A booking form never overrides an earlier STOP; only an explicit form tick or START does.
+        if (type === 'whatsapp' && !String(input.source || '').startsWith('booking-')) lead.whatsappOptOut = false
       }
     }
 
@@ -344,13 +345,13 @@ export class App {
         break
       case 'meetingScheduled':
         if (!meeting || meeting.status !== 'scheduled') return { skipped: 'meeting_not_scheduled' }
-        vars = [first, formatLocal(meeting.startTime, tz), meeting.joinUrl || 'the link in your calendar invitation']
+        vars = [first, formatLocal(meeting.startTime, tz), meeting.joinUrl || 'shared in your calendar invitation']
         break
       case 'meetingReminder':
         // Stale reminder from before a reschedule/cancel: drop it.
         if (!meeting || meeting.status !== 'scheduled' || meeting.startTime !== job.meetingStart) return { skipped: 'stale_reminder' }
         if (new Date(meeting.startTime) <= this.now()) return { skipped: 'meeting_started' }
-        vars = [first, formatLocal(meeting.startTime, tz), meeting.joinUrl || 'the link in your calendar invitation']
+        vars = [first, formatLocal(meeting.startTime, tz), meeting.joinUrl || 'shared in your calendar invitation']
         break
       case 'meetingCancelled':
         vars = [first, formatLocal(job.meetingStart, tz), this.cfg.bookingUrl]
@@ -437,8 +438,13 @@ export class App {
     if (!lead) {
       lead = await this.upsertLead({
         name: b.invitee.name, email: b.invitee.email, phone, source: `booking-${b.provider}`,
-        attribution: b.tracking, consent: {},
+        attribution: b.tracking, consent: bookingConsent(b, phone),
       }, { kind: 'booking_contact' })
+    } else if (phone && !lead.consent?.whatsapp?.granted && bookingConsent(b, phone).whatsapp) {
+      // Booked from our page without ticking WhatsApp there, but gave the number on the booking form.
+      lead.phone ||= phone
+      lead.consent = { ...(lead.consent || {}), whatsapp: { granted: true, at: this.iso(), source: `booking-${b.provider}`, text: BOOKING_WA_TEXT } }
+      await this.store.putLead(lead)
     }
 
     // Prior meeting superseded by a reschedule.
@@ -692,6 +698,18 @@ function scoreFields(lead) {
 }
 
 /** Short, human description of what the lead asked about, for message personalisation. */
+const BOOKING_WA_TEXT = 'Gave their WhatsApp number on the booking form, which states it is used for booking confirmation and reminders.'
+
+/**
+ * A WhatsApp number entered on the booking form is consent for booking updates
+ * (the form field says so). An explicit "No" to a whatsapp consent question wins.
+ */
+export function bookingConsent(b, phone) {
+  if (!phone) return {}
+  if (b.whatsappConsent === false) return {}
+  return { whatsapp: true, text: BOOKING_WA_TEXT }
+}
+
 export function topicOf(lead) {
   const raw = String(lead.interest || '').trim()
   if (!raw || /^something else$/i.test(raw)) return 'your AI requirements'
