@@ -62,6 +62,8 @@ export function loadConfig() {
       apiVersion: env('META_GRAPH_VERSION', 'v24.0'),
       lang: env('META_WA_TEMPLATE_LANG', 'en'),
       appSecret: env('META_APP_SECRET'),
+      appId: env('META_APP_ID', '1482214731643852'), // "inikola connect"
+      webhookUrl: env('META_WEBHOOK_URL', 'https://3ff8fripik.execute-api.ap-south-1.amazonaws.com/v1/webhooks/meta'),
       verifyToken: env('META_WA_VERIFY_TOKEN'),
     },
 

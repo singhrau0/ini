@@ -26,7 +26,7 @@ export function parseWhatsappWebhook(body) {
           out.push({
             kind: 'status', id: s.id, status: s.status, recipient: s.recipient_id,
             gsId: s.gs_id || s.meta_msg_id || '',
-            error: s.errors?.[0] ? `${s.errors[0].code} ${s.errors[0].title || s.errors[0].message || ''}`.trim() : '',
+            error: s.errors?.[0] ? `${s.errors[0].code} ${s.errors[0].title || s.errors[0].message || ''} ${s.errors[0].error_data?.details || ''}`.trim() : '',
             at: tsToIso(s.timestamp),
           })
         }

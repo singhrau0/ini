@@ -538,11 +538,13 @@ export class App {
     const msg = await this.store.getMessage(msgId)
     if (!msg) return { skipped: 'unknown_message' }
     const rank = { submitted: 0, sent: 1, delivered: 2, read: 3, failed: 4 }
+    const wasDelivered = ['delivered', 'read'].includes(msg.status)
     msg.statusHistory = [...(msg.statusHistory || []), { status: e.status, at: e.at, error: e.error || undefined }]
     if ((rank[e.status] ?? -1) >= (rank[msg.status] ?? -1)) msg.status = e.status
     if (e.error) msg.error = e.error
     await this.store.putMessage(msg)
     if (e.status === 'failed') await this.activity(msg.leadId, 'whatsapp_delivery_failed', { kind: msg.kind, error: e.error })
+    if (e.status === 'delivered' && !wasDelivered) await this.activity(msg.leadId, 'whatsapp_delivered', { kind: msg.kind })
     return { ok: true, messageId: msgId, status: msg.status }
   }
 
@@ -762,6 +764,7 @@ export function activityText(type, d = {}) {
     case 'email_failed': return `Email failed (${what}): ${String(d.error || '').slice(0, 80)}`
     case 'whatsapp_sent': return `Sent ${what || 'WhatsApp'}`
     case 'whatsapp_failed': return `WhatsApp failed (${what}): ${String(d.error || '').slice(0, 80)}`
+    case 'whatsapp_delivered': return `WhatsApp delivered (${what})`
     case 'whatsapp_delivery_failed': return `WhatsApp not delivered (${what}): ${String(d.error || '').slice(0, 80)}`
     case 'whatsapp_suppressed': return d.reason ? `WhatsApp not sent: ${d.reason}` : null
     case 'updated': {

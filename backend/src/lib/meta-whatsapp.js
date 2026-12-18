@@ -25,8 +25,9 @@ export const TEMPLATE_NAMES = {
 const TRANSIENT_CODES = new Set([1, 2, 4, 80007, 130429, 131000, 131016, 131042, 131048, 131056, 133004])
 
 export class MetaWhatsAppClient {
-  constructor({ token, phoneNumberId, wabaId = '', templateSourceWabaId = '', apiVersion = 'v24.0', lang = 'en', graphBase = 'https://graph.facebook.com' }, fetchImpl = fetchWithTimeout) {
+  constructor({ token, phoneNumberId, wabaId = '', templateSourceWabaId = '', appId = '', appSecret = '', verifyToken = '', webhookUrl = '', apiVersion = 'v24.0', lang = 'en', graphBase = 'https://graph.facebook.com' }, fetchImpl = fetchWithTimeout) {
     this.token = token
+    Object.assign(this, { appId, appSecret, verifyToken, webhookUrl })
     this.phoneNumberId = phoneNumberId
     this.wabaId = wabaId
     this.templateSourceWabaId = templateSourceWabaId // copy missing inikola_* templates from here
@@ -65,6 +66,7 @@ export class MetaWhatsAppClient {
         // The app must be associated with (subscribed to) the paying messaging
         // account; otherwise Meta resolves sends to the developer sandbox (131032).
         out.appSubscribed = await this.#ensureSubscribed(get)
+        out.webhook = await this.#ensureWebhook()
         // Meta's own sent/delivered counts for the last 3 days (works without webhooks).
         try {
           const end = Math.floor(Date.now() / 1000), start = end - 3 * 86400
@@ -85,6 +87,33 @@ export class MetaWhatsAppClient {
     }
     this.cache = { at: Date.now(), value: out }
     return out
+  }
+
+  /**
+   * Delivery receipts and failures (and customer replies) only arrive by
+   * webhook. Register ours on the app with the app access token, once.
+   */
+  async #ensureWebhook() {
+    if (!this.appId || !this.webhookUrl) return 'not configured'
+    if (!this.appSecret || !this.verifyToken) return 'missing META_APP_SECRET or META_WA_VERIFY_TOKEN'
+    const appToken = encodeURIComponent(`${this.appId}|${this.appSecret}`)
+    try {
+      const cur = await this.fetch(`${this.graph}/${this.appId}/subscriptions?access_token=${appToken}`, {}, 8000)
+      const cj = await cur.json().catch(() => ({}))
+      const sub = (cj.data || []).find((x) => x.object === 'whatsapp_business_account')
+      const hasMessages = sub && (sub.fields || []).some((f) => (f.name || f) === 'messages')
+      if (sub?.active && sub.callback_url === this.webhookUrl && hasMessages) return true
+      if (this.lastWebhook && Date.now() - this.lastWebhook < 10 * 60e3) return 'pending'
+      this.lastWebhook = Date.now()
+      const form = new URLSearchParams({ object: 'whatsapp_business_account', callback_url: this.webhookUrl, verify_token: this.verifyToken, fields: 'messages', include_values: 'true' })
+      const res = await this.fetch(`${this.graph}/${this.appId}/subscriptions?access_token=${appToken}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form.toString(),
+      }, 20000)
+      const json = await res.json().catch(() => ({}))
+      return res.ok && json.success !== false ? 'registered now' : `error ${json?.error?.code || res.status}: ${(json?.error?.message || '').slice(0, 140)}`
+    } catch (err) {
+      return `error: ${String(err.message).slice(0, 80)}`
+    }
   }
 
   async #ensureSubscribed(get) {

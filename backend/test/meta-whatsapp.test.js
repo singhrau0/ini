@@ -143,3 +143,28 @@ test('self-check copies missing approved templates from the old account', async 
   assert.equal(st.templatesCopied.inikola_meeting_reminder, 'submitted')
   assert.equal(st.templates.inikola_meeting_reminder, 'PENDING')
 })
+
+
+test('self-check registers the delivery webhook on the app when missing', async () => {
+  const calls = []
+  const fetchImpl = async (url, o = {}) => {
+    calls.push({ url, o })
+    if (url.includes('/APP/subscriptions') && o.method === 'POST') return { ok: true, status: 200, json: async () => ({ success: true }) }
+    if (url.includes('/APP/subscriptions')) return { ok: true, status: 200, json: async () => ({ data: [] }) }
+    if (url.includes('/subscribed_apps')) return { ok: true, status: 200, json: async () => ({ data: [{ id: 'app' }] }) }
+    if (url.includes('/message_templates')) return { ok: true, status: 200, json: async () => ({ data: [] }) }
+    return { ok: true, status: 200, json: async () => ({}) }
+  }
+  const c = new MetaWhatsAppClient({ token: 't', phoneNumberId: 'P', wabaId: 'W', appId: 'APP', appSecret: 'sec', verifyToken: 'vt', webhookUrl: 'https://api.example/v1/webhooks/meta' }, fetchImpl)
+  const st = await c.status()
+  assert.equal(st.webhook, 'registered now')
+  const post = calls.find((x) => x.o.method === 'POST' && x.url.includes('/APP/subscriptions'))
+  const body = new URLSearchParams(post.o.body)
+  assert.equal(body.get('callback_url'), 'https://api.example/v1/webhooks/meta')
+  assert.equal(body.get('verify_token'), 'vt')
+  assert.equal(body.get('fields'), 'messages')
+  assert.match(post.url, /access_token=APP%7Csec/)
+
+  const none = new MetaWhatsAppClient({ token: 't', phoneNumberId: 'P', wabaId: 'W', appId: 'APP', webhookUrl: 'u' }, fetchImpl)
+  assert.equal((await none.status()).webhook, 'missing META_APP_SECRET or META_WA_VERIFY_TOKEN')
+})
